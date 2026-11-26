@@ -1,0 +1,352 @@
+\section{Packet-Sprayed Routing and Max-Min Fair Realization}
+\label{sec:packet-spraying-mmf}
+
+The fractional packing algorithm of Section~\ref{sec:dualcoll-algorithm} computes an explicit bandwidth allocation under the scheduler-routed (SP) model. Namely, it returns a set of logical trees $T_1,\ldots,T_k$ and assigns each tree a continuous bandwidth $a_i$, with each logical edge mapped to a single chosen physical path. In that model, the scheduler directly controls both the route of every flow and the bandwidth of every tree, subject to the physical capacity constraints.
+
+Real deployments differ from this idealization in two respects. First, when source-based packet spraying is used, the fabric spreads a logical flow across several physical paths rather than allowing the scheduler to choose a path. Second, systems usually do not provide explicit per-tree bandwidth control; instead, bandwidth is allocated dynamically by the transport protocol and by the network, often according to a max-min fairness principle. This section addresses both. We first describe the routing mechanics of the packet-spraying model, which are independent of how bandwidth is subsequently allocated. We then define the tree-coupled version of max-min fairness appropriate for collective communication, generalize it to packet-sprayed flows, and finally show that by duplicating trees, the protocol model can approximate any explicit fractional allocation arbitrarily well.
+
+\subsection{Packet-Spraying Routing}
+\label{sec:ps}
+
+We first describe packet spraying purely as a routing mechanism, independent of how bandwidth is later allocated. Modern datacenter networks often contain several shortest paths between a pair of endpoints. In packet spraying, traffic between a pair of endpoints is split across the shortest paths. Since collective communication transfers large data chunks, we model this splitting fractionally: if a logical flow is divided evenly among several shortest paths, each path carries the corresponding fraction of the flow.
+
+For a logical flow $F$, let $p_e(F) \in [0,1]$ denote the fraction of $F$ that traverses physical link $e$. If $F$ does not use $e$, then $p_e(F)=0$. If all of $F$ uses $e$, then $p_e(F)=1$. Under packet spraying, intermediate values are possible. For example, if a logical flow is split evenly across two shortest paths and only one of them contains $e$, then $p_e(F)=1/2$.
+
+The even split arises naturally from how packet spraying operates. When a packet reaches a switch $c$, the switch forwards it along one of the outgoing links that continue on a shortest path toward the destination, chosen at random. Because a collective transfers a very large number of packets, the law of large numbers implies that the flow divides in essentially equal proportions among these outgoing links. Concretely, if switch $c$ receives an incoming flow fraction $\phi$ destined along shortest paths, and $c$ has $d_c$ outgoing links that continue on a shortest path toward the destination, then each such outgoing link carries
+\begin{equation}
+\frac{\phi}{d_c}
+\label{eq:ps_split}
+\end{equation}
+of the flow. Applying this rule at every switch along the shortest-path subgraph determines the fraction $p_e(F)$ on each physical link $e$.
+
+This fractional routing also changes how the oracle of Section~\ref{sec:dualcoll-algorithm} constructs its dual-cost graph. Under the scheduler-routed model, the logical edge weight $W_{u,v}$ is the single shortest-path dual cost, computed by Dijkstra. Under packet spraying, the logical flow between $u$ and $v$ is spread across the shortest paths, so $W_{u,v}$ is instead the split-weighted aggregate of the dual weights over those paths. Under a mild symmetry assumption on the topology, all such weights from a fixed source can still be computed with a single traversal rather than a separate one per pair.
+
+\subsection{Efficient Computation of Projection Weights}
+\label{app:proj}
+
+In the scheduler-routed (SP) model, the projection weight $W_{v,w}$ is the shortest-path distance from $v$ to $w$ under the dual weights $y_e$, computed by running Dijkstra from every source in $\ComplexityDijkstraAllRanks$ total. This subsection treats the packet-spraying (PS) model of Section~\ref{sec:ps}, where the weight is instead an aggregate over the evenly-split sub-flows. The oracle must compute, for a fixed source rank $v$, the projection weight $W_{v,w}$ to every other node $w$, where $W_{v,w}$ is the packet-spraying-weighted sum of dual weights $y_e$ along the shortest paths from $v$ to $w$. A naive method computes each $W_{v,w}$ by a separate traversal, costing an extra factor of $|V|$. We show that under a mild symmetry assumption on the topology, all weights from a fixed source can be obtained with a single breadth-first search (BFS).
+
+\paragraph{Symmetry assumption.}
+Consider all shortest paths from $v$ to $w$. Group the physical edges on these paths by the BFS level they cross, i.e., the edges connecting nodes at distance $i$ from $v$ to nodes at distance $i+1$. We assume that the packet-spraying load splits evenly across the edges crossing each such level. This holds for the symmetric multi-tier topologies common in datacenter fabrics. If the assumption does not hold, we simply fall back to the naive per-pair method and pay an additional factor of $|V|$.
+
+\paragraph{Single-BFS computation.}
+We run one BFS rooted at $v$ over the physical graph $G$ (including switches), assigning each node a level equal to its hop distance from $v$. We compute a value $D(w)$ for every node $w$ in increasing level order, where $D(v)=0$. For a node $w$ at level $i$, let its incoming edges from level $i-1$ be $e_1,\ldots,e_d$, where $e_j$ connects $w$ to the level-$(i-1)$ node $v_j$. We set
+\begin{equation*}
+D(w)
+=
+\frac{1}{d}
+\sum_{j=1}^{d}
+\bigl( D(v_j) + y_{e_j} \bigr) .
+\end{equation*}
+Intuitively, arriving at $w$ costs the average, over all shortest-path predecessors $v_j$, of the cost of reaching $v_j$ plus the dual weight of the crossing edge $e_j$. The division by $d$ is exactly the even packet-spraying split across the $d$ edges crossing this level, so no separate scaling by the split fraction $p_e$ is needed: the accumulated value is the projection weight itself. For every compute node $w \in R$, we then have $W_{v,w} = D(w)$.
+
+\paragraph{Cost.}
+Each edge of $G$ is examined once per BFS, so a single-source computation costs $O(|V|+|E|)$. Repeating it for all sources yields all projection weights in $\ComplexityProjectionBFSAll$, replacing the naive per-pair traversal and giving the $T_{\mathrm{proj}}$ term used in the oracle runtime of Section~\ref{sec:dualcoll-algorithm}.
+
+\subsection{Max-Min Fair Realization}
+
+We now turn to how bandwidth is allocated once trees are instantiated. We first define tree-coupled max-min fairness for single-path routing, and then generalize it to packet-sprayed flows.
+
+In ordinary flow-level max-min fairness, each flow is treated independently. A collective tree is different: it is not a single physical flow, but a collection of physical flows corresponding to the logical edges of the tree. Moreover, the tree can only make progress at the rate of its slowest flow. If one edge of the tree is bottlenecked, the whole tree pipeline slows down to that rate.
+
+We therefore use a \emph{tree-coupled max-min fairness} model. Each tree $T_i$ consists of a set of physical flows induced by routing its logical edges over the physical topology. The bandwidth $B(T_i)$ of the tree is the common rate at which all of its flows operate. If any flow of $T_i$ becomes bottlenecked, then all other flows of $T_i$ are clamped to the same rate. This captures the synchronous nature of a tree-based collective: a tree cannot complete its assigned data chunk faster than its slowest required communication path.
+
+Assume first that every logical edge is routed over a unique physical path. The tree-coupled max-min allocation can be described by the following iterative procedure.
+
+It is important to note that this procedure describes \emph{how the resulting allocation is calculated}, not a computation that the network carries out. The bandwidth given to each tree is determined by the network itself, dynamically, according to its transport and congestion-control protocol. The network does not run this algorithm; rather, the algorithm is our model for predicting the rates that the network's max-min fair sharing will produce, so that the scheduler can reason about them when choosing which trees to instantiate.
+
+\paragraph{Bottleneck selection.}
+For every physical link $e$, compute the ratio between its remaining capacity and the number of active tree flows that traverse it. Let
+\begin{equation}
+B^* =
+\min_{e \in E}
+\frac{C_e^{\mathrm{rem}}}{n_e},
+\label{eq:tree_coupled_bottleneck}
+\end{equation}
+where $C_e^{\mathrm{rem}}$ is the remaining capacity on link $e$, and $n_e$ is the number of active tree flows using $e$.
+
+\paragraph{Tree clamping.}
+Let $e^*$ be a link attaining the minimum in Equation~\eqref{eq:tree_coupled_bottleneck}. Every active tree that uses $e^*$ is assigned bandwidth $B^*$. Once a tree is assigned this bandwidth, all of its flows, on all physical links, are clamped to rate $B^*$.
+
+\paragraph{Capacity update.}
+For every newly clamped tree, subtract its bandwidth consumption from every physical link used by that tree. Remove the clamped trees from the active set, and repeat the procedure until all trees have been assigned bandwidths.
+
+This procedure differs from ordinary flow-level max-min fairness only in the clamping step. In ordinary fairness, a bottlenecked flow is fixed but unrelated flows remain independent. In tree-coupled fairness, once one flow of a tree is bottlenecked, the entire tree is fixed to the same rate.
+
+A basic property of this procedure, which we use later when analyzing tree duplication, is that the rate at which trees are clamped never decreases as the algorithm proceeds. We state and prove this monotonicity in Section~\ref{sec:duplication}, in the general form that also covers packet spraying.
+
+\begin{figure*}[tbp]
+\centering
+\input{figures/tree_coupled_figure}
+\caption{\textbf{Tree-coupled max-min fairness on a $2 \times 3$ partial-mesh topology.}
+Three logical trees, shown in (a), (b), and (c), are mapped to a physical topology in which all edges are undirected and have capacity 6.
+In (d), each physical link is labeled by the ratio between its capacity and the number of active tree flows that traverse it. The minimum ratio is 2, attained by link $(0,1)$, and therefore Trees 1 and 2 are bottlenecked at bandwidth 2.
+In (e), the remaining capacity is shown after fixing Trees 1 and 2. Tree 3 is then assigned bandwidth 4.}
+\label{fig:maxmin}
+\end{figure*}
+
+Figure~\ref{fig:maxmin} illustrates the procedure on a $2 \times 3$ partial mesh with six nodes, where all physical links are undirected and have capacity 6. The schedule contains three logical trees. After mapping logical edges to physical shortest paths, we compute for each physical link the ratio between its capacity and the number of active tree flows that traverse it. The minimum ratio is 2, attained by link $(0,1)$. Therefore, all trees that use this link are bottlenecked; in the example, these are Trees 1 and 2. Both are assigned bandwidth 2, and all of their flows are clamped to rate 2. After subtracting their bandwidth consumption from the network, Tree 3 remains. Its minimum residual capacity is 4, and hence it is assigned bandwidth 4.
+
+\paragraph{Generalization to packet spraying.}
+The bottleneck computation above assumes each logical edge is routed over a single physical path. Under the packet-spraying model of Section~\ref{sec:ps}, a logical flow $F$ instead loads each physical link $e$ fractionally by $p_e(F)$. The bottleneck computation from Equation~\eqref{eq:tree_coupled_bottleneck} generalizes by replacing the number of active flows on a link with the total fractional load induced by active flows:
+\begin{equation}
+B^* =
+\min_{e \in E}
+\frac{C_e^{\mathrm{rem}}}
+{\sum_{F \in \mathcal{F}_{\mathrm{active}}} p_e(F)} .
+\label{eq:ecmp_bottleneck}
+\end{equation}
+Here, $\mathcal{F}_{\mathrm{active}}$ is the set of constituent logical flows belonging to trees that have not yet been clamped.
+
+Suppose link $e^*$ attains the minimum in Equation~\eqref{eq:ecmp_bottleneck}. Any active tree with a constituent flow $F$ such that $p_{e^*}(F)>0$ is bottlenecked at bandwidth $B^*$. The amount of physical bandwidth consumed by this flow on link $e^*$ is then $p_{e^*}(F)B^*$, and the total rate of the parent logical flow is $B^*$. Thus, the same tree-coupled clamping rule established for single-path routing applies: once a tree is bottlenecked on any fraction of any constituent flow, the entire tree is assigned the bottleneck rate $B^*$. In particular, all trees sharing the bottlenecked link $e^*$ are clamped to the \emph{same} tree-level rate $B^*$, even though their individual sub-flows on $e^*$ may consume different physical amounts $p_{e^*}(F)B^*$; the equal-rate property holds at the level of the original trees, as shown for the single-path case.
+
+The full procedure, including both the single-path and packet-spraying cases, is summarized in Algorithm~\ref{alg:tree-coupled-maxmin}.
+
+\input{algorithms/max-min-fairness}
+
+\paragraph{Correctness under fractional loads.}
+The clamping procedure above is an instance of the water-filling algorithm: it repeatedly raises a common rate on all unclamped trees until a link saturates, then freezes the trees on that link and continues. To justify that this yields the max-min fair allocation even when the loads $p_e(F)$ are fractional, we appeal to the general treatment of water-filling on abstract feasible sets. It is shown that water-filling computes the max-min fair allocation on any feasible set with the \emph{free-disposal} property~\cite[Theorem~3]{radunovic2007}, defined as a set in which each coordinate is bounded below and any single coordinate may be decreased, subject to that lower bound, without leaving the set. We show that our feasible set of tree rates has this property regardless of whether the per-link loads are integer or fractional.
+
+Formally, writing $\vec e_i$ for the unit vector along coordinate $i$, a set $\mathcal{X} \subseteq \mathbb{R}^N$ has the \emph{free-disposal} property if there is a lower-bound vector $\vec m$ with $\vec x \ge \vec m$ for all $\vec x \in \mathcal{X}$, and for every $\vec x \in \mathcal{X}$, every coordinate $i$, and every $\alpha \ge 0$ with $\vec x - \alpha\, \vec e_i \ge \vec m$, the decreased vector $\vec x - \alpha\, \vec e_i$ is also in $\mathcal{X}$. In words, lowering a single coordinate, as long as it stays above its lower bound, never leaves the set.
+ 
+\begin{lemma}[Free disposal of the tree-rate polytope]
+\label{lem:free_disposal}
+Let the feasible set of tree-rate vectors be
+\begin{equation*}
+\mathcal{B} =
+\Bigl\{\,\vec B \ge 0 \ : \
+\textstyle\sum_{F} p_e(F)\, B_F \le C_e \ \ \forall e \in E \,\Bigr\},
+\end{equation*}
+where $p_e(F) \ge 0$ for every flow $F$ and link $e$. Then $\mathcal{B}$ has the free-disposal property.
+\end{lemma}
+ 
+\begin{proof}
+Each coordinate is bounded below by $0$, so the required lower bound holds with $\vec m = \vec 0$. Let $\vec B \in \mathcal{B}$, fix a coordinate $F_0$, and let $\vec B' = \vec B - \alpha\, \vec e_{F_0}$ for some $\alpha$ with $\vec B' \ge \vec 0$, i.e.\ $\vec B'$ lowers the rate of a single tree while keeping it non-negative. For every link $e$,
+\begin{equation*}
+\sum_{F} p_e(F)\, B'_F
+=
+\sum_{F} p_e(F)\, B_F \ -\ \alpha\, p_e(F_0)
+\ \le\
+\sum_{F} p_e(F)\, B_F
+\ \le\
+C_e,
+\end{equation*}
+where the first inequality uses $\alpha \ge 0$ and $p_e(F_0) \ge 0$. Hence every capacity constraint remains satisfied and $\vec B' \in \mathcal{B}$. Since this holds for any coordinate and any admissible $\alpha$, the set $\mathcal{B}$ has the free-disposal property. The argument uses only $p_e(F) \ge 0$ and is therefore unaffected by whether the loads are integer or fractional.
+\end{proof}
+ 
+By Lemma~\ref{lem:free_disposal}, $\mathcal{B}$ is free-disposal, so water-filling computes its max-min fair allocation for arbitrary non-negative $p_e(F)$; the fractional loads of packet spraying thus require no change to Equation~\eqref{eq:ecmp_bottleneck}.
+
+\begin{figure*}[htbp]
+\centering
+\input{figures/tree_max_min_figure}
+\caption{\textbf{Tree-coupled max-min fairness under packet spraying.}
+(a) A $2 \times 2$ physical mesh with non-uniform link capacities.
+(b) Tree 1 is routed using explicit physical paths.
+(c) Tree 2 contains the logical edge $(0,3)$, which is split by packet spraying across the two shortest physical paths from node 0 to node 3.
+(d) The resulting sum of physical flow fractions after accounting for the packet-spraying split.
+(e) The fair-share ratio, computed as capacity divided by accumulated flow fraction, identifies link $(0,2)$ as the global bottleneck.}
+\label{fig:ecmp}
+\end{figure*}
+
+Figure~\ref{fig:ecmp} gives an example on a $2 \times 2$ mesh. Tree 2 contains a logical edge from node 0 to node 3. Since there is no direct physical edge between them, packet spraying splits this logical flow equally between the two shortest paths, $0$--$1$--$3$ and $0$--$2$--$3$. Therefore, this logical flow contributes $1/2$ unit of load to each physical link on these two paths. After summing the fractional contributions of all active tree flows, the minimum fair-share ratio is attained by link $(0,2)$ and equals 2. Since both trees use this link, either fully or fractionally, both trees are clamped to bandwidth 2.
+
+\subsection{Emulating Explicit Bandwidths by Tree Duplication}
+\label{sec:duplication}
+
+We now show how to emulate an explicit bandwidth allocation using only max-min fair sharing. The key idea is tree duplication. If one tree should receive twice as much bandwidth as another, we instantiate two identical copies of the first tree and one copy of the second. Under max-min fairness, identical competing copies receive equal rates; the total bandwidth assigned to the original tree is the sum of the rates of its copies.
+
+For example, suppose the explicit allocation assigns bandwidth 100 to Tree A and bandwidth 50 to Tree B. If only these two trees are instantiated, a max-min fair protocol may not produce the desired ratio. Instead, we instantiate two copies of Tree A and one copy of Tree B. If the three instantiated trees receive equal bandwidth 50, then the two copies of Tree A together achieve bandwidth $50+50=100$, while Tree B receives bandwidth 50.
+
+We now formalize this idea. Let the explicit fractional solution contain $k$ trees, with bandwidths
+\begin{equation*}
+a_1,\ldots,a_k .
+\end{equation*}
+Fix an integer scale factor $y \ge 1$. Our goal is to create roughly $yk$ tree copies, each of which should receive a common bandwidth $X$. For a candidate value $X$, define
+\begin{equation}
+m_i(X) =
+\left\lfloor \frac{a_i}{X} \right\rfloor .
+\label{eq:duplicate_count}
+\end{equation}
+We create $m_i(X)$ copies of tree $T_i$. Since
+\begin{equation*}
+m_i(X)X \le a_i
+\end{equation*}
+for every $i$, the duplicated schedule with per-copy bandwidth $X$ does not consume more capacity than the original explicit solution. Therefore, if the explicit allocation is feasible, then the duplicated allocation is also feasible.
+
+We choose the largest value $X^*$ such that the number of generated tree copies is at least $yk$:
+\begin{equation}
+\sum_{i=1}^k
+\left\lfloor \frac{a_i}{X^*} \right\rfloor
+\ge yk .
+\label{eq:duplication_constraint}
+\end{equation}
+The choice of the \emph{largest} such $X^*$ deserves explanation, since it balances two competing pressures. The per-copy rate $X$ controls the granularity of the approximation: each tree $T_i$ is approximated by $\lfloor a_i / X \rfloor$ copies, so the emulated bandwidth $\lfloor a_i/X\rfloor X$ falls short of the target $a_i$ by the rounding remainder, which is at most $X$. A smaller $X$ makes this remainder smaller and the approximation finer, but it also increases the number of copies $\sum_i \lfloor a_i / X \rfloor$, and instantiating too many tree copies is itself costly. Conversely, a larger $X$ uses fewer copies but coarsens the approximation and risks under-approximating each $a_i$ by a larger margin. Requiring at least $yk$ copies fixes a target granularity, and among all rates achieving that granularity we take the largest $X^*$, which uses the fewest copies consistent with it. As the theorem below shows, this choice makes the total emulated bandwidth $ykX^*$ approach the explicit optimum $\sum_i a_i$ as the scale factor $y$ grows, so increasing $y$ trades more copies for a provably better approximation.
+
+This value can be found by binary search over $X$. We then instantiate the corresponding tree copies. To conclude that this duplicated schedule achieves the desired bandwidth, we first establish that the rate at which trees are clamped under tree-coupled max-min fairness never decreases as the procedure proceeds. This holds under both single-path routing and packet spraying.
+
+\begin{lemma}[Monotonicity of the clamp rate]
+\label{lem:monotone_clamp}
+Let $B^*_1, B^*_2, \ldots$ be the sequence of bottleneck values $B^*$ computed in successive iterations of the tree-coupled max-min procedure. Then this sequence is non-decreasing: $B^*_{t} \le B^*_{t+1}$ for every iteration $t$.
+\end{lemma}
+
+\begin{proof}
+Under packet spraying, a link $e$ carries a fractional load $\ell_e = \sum_{F} p_e(F)$, summed over the flows of active trees, and its fair-share ratio is $C^{\mathrm{rem}}_e / \ell_e$. Single-path routing is the special case in which every $p_e(F) \in \{0,1\}$, so that $\ell_e = n_e$ is an integer; it therefore suffices to prove the claim for the fractional case. We caution that the rate at which individual sub-flows are clamped need not be monotonic, since removing a clamped tree subtracts fractional loads that differ across links; the quantity shown to be monotonic is the tree-level bottleneck value $B^*$, taken as the global minimum over all links in each iteration.
+
+Consider two consecutive iterations $t$ and $t+1$, with bottleneck value $B^*_t$ attained at some link at iteration $t$. Let $e$ be any link that is still active at iteration $t+1$. Between the two iterations, the capacity-update step removed the trees clamped at iteration $t$, each of which had been assigned rate exactly $B^*_t$. Let $\delta_e \ge 0$ be the total fractional load these clamped trees contributed on link $e$. Removing them subtracts $\delta_e B^*_t$ from the remaining capacity of $e$ (the physical bandwidth they consumed) and $\delta_e$ from its fractional load. Writing the iteration-$t$ ratio of $e$ as $C/\ell$, the iteration-$(t+1)$ ratio is
+\begin{equation*}
+\frac{C - \delta_e B^*_t}{\ell - \delta_e}.
+\end{equation*}
+Because $e$ was not the bottleneck at iteration $t$, its iteration-$t$ ratio satisfied $C/\ell \ge B^*_t$, i.e., $C \ge \ell B^*_t$. Substituting,
+\begin{equation*}
+\frac{C - \delta_e B^*_t}{\ell - \delta_e}
+\ge
+\frac{\ell B^*_t - \delta_e B^*_t}{\ell - \delta_e}
+=
+B^*_t .
+\end{equation*}
+Thus every link still active at iteration $t+1$ has fair-share ratio at least $B^*_t$. Since $B^*_{t+1}$ is the minimum of these ratios, $B^*_{t+1} \ge B^*_t$.
+\end{proof}
+
+We now use this to show that a feasible uniform allocation is a lower bound on what tree-coupled max-min fairness delivers.
+
+\begin{lemma}
+\label{lem:maxmin_lower_bound}
+Consider a set of active tree copies under tree-coupled max-min fairness. If there exists a feasible allocation in which every copy receives rate at least $X$, then the tree-coupled max-min fair allocation assigns every copy rate at least $X$.
+\end{lemma}
+
+\begin{proof}
+Assume for contradiction that some tree copy receives a rate below $X$ under tree-coupled max-min fairness. Consider the first iteration of the tree-coupled procedure at which a copy is clamped to a rate below $X$, and let this rate be $B^* < X$, attained at bottleneck link $e$. Because this is the \emph{first} such iteration, every copy clamped at an earlier iteration received a rate at least $X > B^*$. By the monotonicity of the clamp rate (Lemma~\ref{lem:monotone_clamp}), the clamp rates are non-decreasing, so no earlier copy could have been clamped at a rate exceeding $B^*$; combined with the previous sentence, this means no copy was clamped before this iteration at all, and every copy using $e$ is still active and about to be clamped at $B^*$.
+
+At this iteration, the fair-share ratio of $e$ is
+\begin{equation*}
+B^* = \frac{C_e^{\mathrm{rem}}}{\sum_{F} p_e(F)} < X,
+\end{equation*}
+where the sum is over the constituent flows of the copies still active on $e$, and $C_e^{\mathrm{rem}} = C_e$ since no copy has yet been clamped and had its consumption removed. Rearranging, $\sum_F p_e(F)\, X > C_e$. But this states exactly that if every active copy on $e$ were assigned rate $X$, the total physical load on $e$ would exceed its capacity $C_e$. This contradicts the assumed existence of a feasible allocation in which every copy receives rate at least $X$, since that allocation would also violate the capacity of $e$. Hence no copy is clamped below $X$, and tree-coupled max-min fairness assigns every copy rate at least $X$.
+\end{proof}
+
+Since assigning bandwidth $X^*$ to every copy is feasible, Lemma~\ref{lem:maxmin_lower_bound} guarantees that tree-coupled max-min fairness assigns every copy bandwidth at least $X^*$. Thus, the achieved aggregate bandwidth is at least $ykX^*$. The following theorem bounds the loss relative to the original explicit allocation.
+
+\begin{theorem}[Approximation by tree duplication]
+\label{thm:duplication_bound}
+Let $a_1,\ldots,a_k$ be the tree bandwidths in a feasible explicit allocation, and let $X^*$ be the largest value satisfying Equation~\eqref{eq:duplication_constraint}. Then the number of instantiated tree copies satisfies
+\begin{equation}
+yk \le \sum_{i=1}^k \left\lfloor \frac{a_i}{X^*} \right\rfloor \le yk+k-1 < (y+1)k ,
+\label{eq:copy_count_bound}
+\end{equation}
+and the achieved bandwidth satisfies
+\begin{equation}
+\frac{\sum_{i=1}^k a_i}{ykX^*}
+<
+\frac{yk+k-1}{yk}.
+\label{eq:duplication_ratio}
+\end{equation}
+Consequently, the scheme uses at most $(y+1)k$ tree copies, and as $y$ grows the bandwidth achieved by tree duplication approaches the explicit fractional bandwidth.
+\end{theorem}
+
+\begin{proof}
+Let
+\begin{equation*}
+m_i =
+\left\lfloor \frac{a_i}{X^*} \right\rfloor .
+\end{equation*}
+Since $X^*$ is the largest value satisfying Equation~\eqref{eq:duplication_constraint}, increasing $X^*$ by an arbitrarily small amount must make the constraint fail. That is, for every sufficiently small $\epsilon>0$,
+\begin{equation*}
+\sum_{i=1}^k
+\left\lfloor \frac{a_i}{X^*+\epsilon} \right\rfloor
+\le yk-1 .
+\end{equation*}
+
+Let $c$ be the number of indices $i$ for which $a_i/X^*$ is an integer. These are exactly the terms whose floor value decreases under an infinitesimal increase of $X^*$. Therefore,
+\begin{equation*}
+\sum_{i=1}^k m_i - c \le yk-1,
+\end{equation*}
+and hence
+\begin{equation}
+\sum_{i=1}^k m_i \le yk+c-1 .
+\label{eq:floor_sum_bound}
+\end{equation}
+Since $c \le k$, this gives the upper bound $\sum_i m_i \le yk+k-1 < (y+1)k$ on the number of instantiated copies; the matching lower bound $\sum_i m_i \ge yk$ is Equation~\eqref{eq:duplication_constraint} itself. This establishes Equation~\eqref{eq:copy_count_bound}. Intuitively, if the scheme used $(y+1)k$ or more copies, then some larger value of $X$ would already yield at least $yk$ copies, contradicting the maximality of $X^*$.
+
+We now upper-bound the explicit bandwidth. For the $c$ indices that lie exactly on an integer boundary, we have $a_i=m_iX^*$. For the remaining $k-c$ indices, we have $a_i<(m_i+1)X^*$. Therefore,
+\begin{equation*}
+\sum_{i=1}^k a_i
+<
+X^*\sum_{i=1}^k m_i
++
+X^*(k-c).
+\end{equation*}
+Using Equation~\eqref{eq:floor_sum_bound},
+\begin{align*}
+\sum_{i=1}^k a_i
+&<
+X^*(yk+c-1)
++
+X^*(k-c) \\
+&=
+X^*(yk+k-1).
+\end{align*}
+Dividing by $ykX^*$ gives
+\begin{equation*}
+\frac{\sum_{i=1}^k a_i}{ykX^*}
+<
+\frac{yk+k-1}{yk}.
+\end{equation*}
+This proves the claimed bound.
+\end{proof}
+
+\begingroup\color{blue}
+\begin{theorem}[Tightness of the duplication bound]
+\label{thm:duplication_tightness}
+The bound of Theorem~\ref{thm:duplication_bound} is tight: for every integer scale factor $y\ge 1$ and every $\epsilon>0$, there is a feasible explicit allocation for which the achieved bandwidth ratio exceeds
+\begin{equation*}
+\frac{yk+k-1}{yk} - \frac{\epsilon(k-1)}{yk}.
+\end{equation*}
+\end{theorem}
+
+\begin{proof}
+Fix $y\ge 1$ and a small $\epsilon>0$. We construct an instance whose ratio approaches the upper bound of Theorem~\ref{thm:duplication_bound} as $\epsilon\to 0^+$. Let the explicit allocation contain $k$ trees with bandwidths
+\begin{equation*}
+a_1 = yk-k+1,
+\qquad
+a_i = 2-\epsilon \quad \text{for } i\in\{2,\ldots,k\}.
+\end{equation*}
+The first tree sits exactly on an integer boundary, so that $c=1$ absorbs the drop forced by an infinitesimal increase of $X$, while the remaining $k-1$ trees sit just below the next integer boundary, maximizing their uncounted fractional contribution.
+
+We first verify that $X^*=1$ is the largest value satisfying Equation~\eqref{eq:duplication_constraint}. Evaluating the copy count at $X=1$,
+\begin{equation*}
+\left\lfloor \frac{yk-k+1}{1} \right\rfloor
++ \sum_{i=2}^k \left\lfloor \frac{2-\epsilon}{1} \right\rfloor
+= (yk-k+1) + (k-1)
+= yk .
+\end{equation*}
+Increasing $X$ past $1$ by any amount drops the floor of the first term, reducing the sum to $yk-1$. Hence $X^*=1$ is the largest value for which the copy count is at least $yk$.
+
+We now evaluate the bandwidth ratio at this instance. The total explicit bandwidth is
+\begin{align*}
+\sum_{i=1}^k a_i
+&= (yk-k+1) + (k-1)(2-\epsilon) \\
+&= yk+k-1 - \epsilon(k-1).
+\end{align*}
+Dividing by $ykX^* = yk$,
+\begin{equation*}
+\frac{\sum_{i=1}^k a_i}{ykX^*}
+=
+\frac{yk+k-1 - \epsilon(k-1)}{yk}
+=
+\frac{yk+k-1}{yk} - \frac{\epsilon(k-1)}{yk}.
+\end{equation*}
+As $\epsilon\to 0^+$, this ratio approaches $\frac{yk+k-1}{yk}$, the upper bound of Theorem~\ref{thm:duplication_bound}. The bound is therefore tight.
+\end{proof}
+\endgroup
+
+The approximation factor in Theorem~\ref{thm:duplication_bound} is
+\begin{equation*}
+\frac{yk+k-1}{yk}
+=
+1+\frac{k-1}{yk}.
+\end{equation*}
+Thus, increasing the duplication scale $y$ makes the protocol-level schedule arbitrarily close to the explicit fractional allocation. Equivalently, for any desired accuracy parameter $\epsilon>0$, choosing
+\begin{equation*}
+y \ge \frac{k-1}{k\epsilon}
+\end{equation*}
+gives an approximation factor at most $1+\epsilon$.

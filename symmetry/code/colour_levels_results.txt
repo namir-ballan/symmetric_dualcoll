@@ -1,0 +1,15 @@
+single switch n=6                            n=  6 colours=  1 | DAG: 1 levels, ultrametric YES | closure greedy: unit sizes [6] (1 levels), longest chain 1
+leaf-spine L=4 S=2 hosts/leaf=3              n= 12 colours=  2 | DAG: 2 levels, ultrametric YES | closure greedy: unit sizes [3, 12] (2 levels), longest chain 2
+fat-tree k=4                                 n= 16 colours=  3 | DAG: 3 levels, ultrametric YES | closure greedy: unit sizes [2, 4, 16] (3 levels), longest chain 3
+fat-tree k=6                                 n= 54 colours=  3 | DAG: 3 levels, ultrametric YES | closure greedy: unit sizes [3, 9, 54] (3 levels), longest chain 3
+rail-optimized 4 servers x 4 GPUs            n= 16 colours=  3 | DAG: 2 levels, ultrametric NO (288 bad triangles) | closure greedy: unit sizes [4, 16] (2 levels), longest chain 2
+rail-optimized 3 servers x 5 GPUs            n= 15 colours=  3 | DAG: 2 levels, ultrametric NO (240 bad triangles) | closure greedy: unit sizes [3, 15] (2 levels), longest chain 2
+rail-optimized, 2 units x 3 servers x 4 GPUs n= 24 colours=  4 | DAG: 3 levels, ultrametric NO (288 bad triangles) | closure greedy: unit sizes [3, 12, 24] (3 levels), longest chain 3
+HyperX 3x4, 2 hosts/switch                   n= 24 colours=  4 | DAG: 3 levels, ultrametric NO (1152 bad triangles) | closure greedy: unit sizes [2, 6, 24] (3 levels), longest chain 3
+torus 4x4                                    n= 16 colours=  4 | DAG: 3 levels, ultrametric YES | closure greedy: unit sizes [2, 8, 16] (3 levels), longest chain 3
+torus 3x5                                    n= 15 colours=  5 | DAG: 2 levels, ultrametric NO (240 bad triangles) | closure greedy: unit sizes [3, 15] (2 levels), longest chain 2
+torus 6x6                                    n= 36 colours=  9 | DAG: 3 levels, ultrametric NO (2880 bad triangles) | closure greedy: unit sizes [2, 4, 36] (3 levels), longest chain 3
+hypercube d=4                                n= 16 colours=  4 | DAG: 3 levels, ultrametric YES | closure greedy: unit sizes [2, 8, 16] (3 levels), longest chain 3
+ring n=12                                    n= 12 colours=  6 | DAG: 3 levels, ultrametric NO (240 bad triangles) | closure greedy: unit sizes [2, 4, 12] (3 levels), longest chain 3
+dragonfly a=2 h=1 p=1 (g=3)                  n=  6 colours=  5 | DAG: 1 levels, ultrametric YES | closure greedy: unit sizes [2, 6] (2 levels), longest chain 2
+cube-connected cycles d=3                    n= 24 colours= 13 | DAG: 2 levels, ultrametric NO (768 bad triangles) | closure greedy: unit sizes [2, 4, 8, 24] (4 levels), longest chain 4

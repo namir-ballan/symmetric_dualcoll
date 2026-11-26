@@ -1,0 +1,87 @@
+% (a) Topology: 5 ranks on a string, every link of capacity 4
+\begin{subfigure}[t]{0.46\textwidth}
+  \centering
+  \begin{tikzpicture}[scale=0.7, transform shape]
+    \node[circle, draw, minimum size=0.6cm] (0) at (0, 0) {0};
+    \node[circle, draw, minimum size=0.6cm] (1) at (2, 0) {1};
+    \node[circle, draw, minimum size=0.6cm] (2) at (4, 0) {2};
+    \node[circle, draw, minimum size=0.6cm] (3) at (6, 0) {3};
+    \node[circle, draw, minimum size=0.6cm] (4) at (8, 0) {4};
+    \draw[thick] (0) -- node[above] {\small 4} (1);
+    \draw[thick] (1) -- node[above] {\small 4} (2);
+    \draw[thick] (2) -- node[above] {\small 4} (3);
+    \draw[thick] (3) -- node[above] {\small 4} (4);
+  \end{tikzpicture}
+  \caption{Topology: five ranks on a path, every link of capacity~4 in
+  each direction.}
+  \label{fig:ce-topology}
+\end{subfigure}
+\hfill
+% (b) The twisted AllGather tree rooted at 0
+\begin{subfigure}[t]{0.46\textwidth}
+  \centering
+  \begin{tikzpicture}[scale=0.7, transform shape]
+    \node[circle, draw, minimum size=0.6cm] (0) at (0, 0) {0};
+    \node[circle, draw, minimum size=0.6cm] (1) at (2, 0) {1};
+    \node[circle, draw, minimum size=0.6cm] (2) at (4, 0) {2};
+    \node[circle, draw, minimum size=0.6cm] (3) at (6, 0) {3};
+    \node[circle, draw, minimum size=0.6cm] (4) at (8, 0) {4};
+    \draw[thick, gray!40] (0) -- (1);
+    \draw[thick, gray!40] (1) -- (2);
+    \draw[thick, gray!40] (2) -- (3);
+    \draw[thick, gray!40] (3) -- (4);
+    % logical edge 0 -> 2 routed over 0-1-2
+    \draw[very thick, blue, ->, bend left=45] (0) to (2);
+    \draw[very thick, blue, ->] (2) -- (1);
+    \draw[very thick, blue, ->] (2) -- (3);
+    \draw[very thick, blue, ->] (3) -- (4);
+  \end{tikzpicture}
+  \caption{The AllGather tree $T_0$: the logical edge $0\!\to\!2$ is
+  routed over $0$--$1$--$2$, then $2\!\to\!1$, $2\!\to\!3$, $3\!\to\!4$.}
+  \label{fig:ce-t0}
+\end{subfigure}
+
+\vspace{0.6em}
+
+% (c) A typical AllGather tree
+\begin{subfigure}[t]{0.46\textwidth}
+  \centering
+  \begin{tikzpicture}[scale=0.7, transform shape]
+    \node[circle, draw, minimum size=0.6cm] (0) at (0, 0) {0};
+    \node[circle, draw, minimum size=0.6cm] (1) at (2, 0) {1};
+    \node[circle, draw, minimum size=0.6cm] (2) at (4, 0) {2};
+    \node[circle, draw, minimum size=0.6cm] (3) at (6, 0) {3};
+    \node[circle, draw, minimum size=0.6cm] (4) at (8, 0) {4};
+    \draw[thick, gray!40] (0) -- (1);
+    \draw[thick, gray!40] (1) -- (2);
+    \draw[thick, gray!40] (2) -- (3);
+    \draw[thick, gray!40] (3) -- (4);
+    \draw[very thick, red, ->] (3) -- (2);
+    \draw[very thick, red, ->] (2) -- (1);
+    \draw[very thick, red, ->] (1) -- (0);
+    \draw[very thick, red, ->] (3) -- (4);
+  \end{tikzpicture}
+  \caption{A typical AllGather tree, here $T_3$: data spreads outward
+  from the root along the path.}
+  \label{fig:ce-t3}
+\end{subfigure}
+\hfill
+% (d) The direct AllReduce tree
+\begin{subfigure}[t]{0.46\textwidth}
+  \centering
+  \begin{tikzpicture}[scale=0.7, transform shape]
+    \node[circle, draw, minimum size=0.6cm] (0) at (0, 0) {0};
+    \node[circle, draw, minimum size=0.6cm] (1) at (2, 0) {1};
+    \node[circle, draw, minimum size=0.6cm] (2) at (4, 0) {2};
+    \node[circle, draw, minimum size=0.6cm] (3) at (6, 0) {3};
+    \node[circle, draw, minimum size=0.6cm] (4) at (8, 0) {4};
+    \draw[very thick, teal] (0) -- (1);
+    \draw[very thick, teal] (1) -- (2);
+    \draw[very thick, teal] (2) -- (3);
+    \draw[very thick, teal] (3) -- (4);
+  \end{tikzpicture}
+  \caption{The single AllReduce tree: the path itself, reducing toward a
+  root and broadcasting back along the same edges. It attains
+  bandwidth~4.}
+  \label{fig:ce-direct}
+\end{subfigure}

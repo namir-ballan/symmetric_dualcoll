@@ -1,0 +1,3 @@
+S=4 servers x g=4 GPUs (clique):  link classes under A = 5 (full symmetry group: 3);  load classes (T44): clique 3, outside 1;  after merging reverses (T46a): clique 2, outside 1
+S=4 servers x g=8 GPUs (clique):  link classes under A = 9 (full symmetry group: 3);  load classes (T44): clique 7, outside 1;  after merging reverses (T46a): clique 4, outside 1
+S=3 servers x g=8 GPUs (clique):  link classes under A = 9 (full symmetry group: 3);  load classes (T44): clique 7, outside 1;  after merging reverses (T46a): clique 4, outside 1

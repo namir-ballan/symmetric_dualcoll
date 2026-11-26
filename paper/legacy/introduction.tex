@@ -1,0 +1,118 @@
+\section{Introduction}
+
+Large-scale distributed training relies heavily on collective
+communication. In data-parallel training, for example, each worker
+computes gradients locally and then participates in an
+\textsc{AllReduce} operation so that all workers obtain the same
+aggregated result. Similar communication patterns arise in tensor
+parallelism, pipeline parallelism, expert-parallel training, and
+distributed inference. As model sizes, accelerator counts, and local
+computation rates continue to grow, collective operations increasingly
+become bandwidth-bound. In this regime, the primary objective is to move
+large data volumes through the network at the highest sustainable rate.
+
+Achieving high collective throughput is challenging because modern
+accelerator clusters are heterogeneous. Links may have different
+capacities, different levels of oversubscription may exist across the
+network hierarchy, and intra-node links such as NVLink or NVSwitch may
+be substantially faster than inter-node Ethernet or InfiniBand links.
+Consequently, collective algorithms designed for homogeneous networks,
+such as ring-based schedules, may underutilize available capacity or
+overload a subset of the links.
+
+A useful abstraction for bandwidth-bound collective communication is a
+collection of communication trees. For \textsc{AllReduce}, each tree
+can perform a reduce phase toward a root followed by a broadcast phase
+away from the root. The input data can be partitioned into chunks, with
+different chunks assigned to different trees. If each tree is assigned
+a continuous bandwidth, the optimal data partition is proportional to
+the assigned tree bandwidths, and the resulting collective throughput
+is the sum of the bandwidths of the active trees.
+
+ForestColl~\cite{forestcoll} established fractional tree packing as a
+throughput-optimal abstraction for collective communication on
+heterogeneous network fabrics. In this formulation, each candidate
+tree is associated with a continuous rate, and the sum of the rates is
+maximized subject to the capacity constraints of the physical links
+used by the trees. This avoids explicit step-by-step communication
+synthesis and provides a polynomial-time approach to constructing
+throughput-optimal collective schedules.
+
+DualColl builds directly on this foundation. It retains ForestColl's
+fractional tree-packing objective, tree-based communication model, and
+explicit bandwidth-allocation abstraction, but develops a different
+algorithmic framework for solving the resulting optimization problem.
+The motivation is computational: although ForestColl provides a
+polynomial-time solution, its stated worst-case complexity is high,
+which may limit its suitability for large fabrics or online schedule
+generation.
+
+The central algorithmic idea in DualColl is to solve the fractional
+tree-packing problem using a Garg--K\"onemann-style multiplicative
+weights framework. The algorithm maintains a dynamic price for every
+physical link and repeatedly requests a minimum-cost collective tree
+under the current prices. DualColl implements this request through an
+efficient oracle: physical link prices are projected onto a logical
+graph containing only the participating compute nodes, after which a
+minimum spanning tree computation identifies the next tree to add to
+the packing. This avoids enumerating the exponentially many candidate
+collective trees and yields an approximation scheme whose running time
+is substantially lower than the polynomial bound stated for
+ForestColl.
+
+Beyond computational scalability, DualColl studies how the fractional
+tree-packing abstraction can be applied under more realistic network
+operation. In many datacenter fabrics, traffic is not assigned to one
+scheduler-selected path. Instead, packets may be distributed across
+multiple equal-cost paths. DualColl extends the tree-incidence model to
+such packet-sprayed routing by allowing each logical communication edge
+to consume fractional capacity on multiple physical links.
+
+A second practical challenge is that an optimal fractional packing
+specifies an explicit bandwidth for every selected tree, whereas real
+networks generally allocate bandwidth dynamically through congestion
+control. DualColl introduces a tree-coupled max-min bandwidth-sharing
+model, in which all constituent flows of a collective tree operate at a
+common tree rate. It then shows how an explicit fractional allocation
+can be approximated by duplicating trees: multiple identical copies of
+a tree act as an effective weight under max-min sharing, allowing the
+aggregate bandwidth of the copies to approach the bandwidth assigned
+to the original tree by the explicit solution.
+
+DualColl also extends the framework to multiple concurrent collective
+groups that share the same physical network. In this setting, the
+capacity constraints naturally couple the trees belonging to different
+groups, allowing the framework to optimize either aggregate collective
+throughput or the progress of the bottleneck collective group.
+Extensions to additional collective operations, including
+\textsc{AllGather} and \textsc{ReduceScatter}, are also considered.
+
+The main contributions of this paper are as follows:
+
+\begin{itemize}
+    \item Starting from ForestColl's fractional tree-packing formulation, we develop a scalable Garg--K\"onemann-style approximation algorithm whose key problem-specific component is an efficient minimum-cost collective-tree oracle based on dual-cost projection and a minimum spanning tree computation. Together, these techniques avoid explicit enumeration of the exponentially many candidate trees.
+
+    \item We extend the resource-incidence model from
+    scheduler-selected single-path routing to packet-sprayed routing,
+    in which a logical flow may consume fractional capacity on several
+    physical links.
+
+    \item We introduce a tree-coupled max-min bandwidth-allocation
+    model and a tree-duplication construction that approximates an
+    explicit fractional tree allocation without requiring direct
+    per-tree bandwidth control.
+
+    \item We extend the framework to multiple concurrent collective
+    groups and discuss its application to other collective operations.
+\end{itemize}
+
+The remainder of the paper is organized as follows. Section~\ref{sec:model} presents
+the network model, reviews the ForestColl fractional tree-packing
+foundation, and states the base optimization problem. Section~\ref{sec:dualcoll-algorithm}
+develops the DualColl approximation algorithm, including the
+minimum-cost collective-tree oracle and its complexity and
+approximation guarantees. Section~\ref{sec:packet-spraying-mmf} extends the framework to
+packet-sprayed routing and tree-coupled max-min realization.
+Section~\ref{sec:other-collectives} considers multiple concurrent collective groups and other
+collective operations. Section~\ref{sec:related-work} reviews related
+work, and Section~\ref{sec:conclusion} concludes the paper.

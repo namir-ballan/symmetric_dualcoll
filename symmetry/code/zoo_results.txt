@@ -1,0 +1,26 @@
+choice preference: continue
+topology                                    n    N  |A| regular  abel cyclic factors  m_A m_CR refine  dead    sec
+ring n=12                                  12   12   12    True  True             12    2    1      2     0    0.0
+ring n=15                                  15   15   15    True  True             15    2    1      2     0    0.0
+torus 4x4                                  16   16   16    True  True          4x2x2    4    1      7     0    0.0
+torus 5x5                                  25   25   25    True  True            5x5    4    1      5     0    0.0
+torus 4x6                                  24   24   24    True  True          6x2x2    4    1      6     0    0.0
+torus 6x6 caps=(1, 2)                      36   36   36    True  True            6x6    4    2      5     0    0.0
+torus 4x4x4                                64   64   64    True  True        4x4x2x2    6    1     13     0    0.0
+hypercube d=3                               8    8    8    True  True            4x2    3    1      4     0    0.0
+hypercube d=4                              16   16   16    True  True          4x2x2    4    1      7     0    0.0
+hypercube d=6                              64   64   64    True  True        4x4x2x2    6    1     13     0    0.0
+single switch n=8                           8    9    8    True  True              8    2    2      7     0    0.0
+single switch n=30                         30   31   30    True  True             30    2    2     29     0    0.0
+leaf-spine L=4 S=2 hosts/leaf=3            12   18   12    True  True            3x4    4    4     14     0    0.0
+leaf-spine L=6 S=3 hosts/leaf=8            48   57   48    True  True            8x6    4    4     51     0    0.0
+fat-tree k=4                               16   36   16    True  True          2x2x4    6    6     27     0    0.0
+fat-tree k=6                               54   99   54    True  True          3x3x6    6    6     73     0    0.1
+fat-tree k=8                              128  208  128    True  True          4x4x8    6    6    157     0    0.4
+HyperX 3x4, 2 hosts/switch                 24   36   24    True  True          2x4x3    7    3     27     0    0.0
+HyperX 4x4, 4 hosts/switch                 64   80   64    True  True          4x4x4    8    3     68     0    0.1
+dragonfly a=2 h=1 p=1 (g=3)                 6   12    6    True False            3x2    4    4     40     0    0.0
+dragonfly a=4 h=2 p=2 (g=9)                72  108   36   False False          2x9x2   14    4   4000  2125    3.4
+cube-connected cycles d=3                  24   24   24    True False        2x2x2x3    3    2    386    13    0.1
+cube-connected cycles d=4                  64   64   64    True False      2x2x4x2x2    3    2   1782     4    1.1
+Petersen graph (vertex-transitive, no re   10   10    5   False  True              5    6    1    173    43    0.0

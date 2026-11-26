@@ -1,0 +1,204 @@
+\section{Model and ForestColl Foundation}
+\label{sec:model}
+
+This section introduces the network and collective-communication model
+used by DualColl. We then restate the fractional tree-packing
+formulation underlying ForestColl, which serves as the starting point
+for our work. Throughout this section, we consider the baseline
+scheduler-routed model in which every logical communication edge is
+mapped to a single chosen physical path. The extensions considered later are
+introduced separately in Section~\ref{sec:packet-spraying-mmf}.
+
+\subsection{Physical Network Model}
+\label{sec:network-model}
+
+We model the physical network as a directed graph
+\[
+G=(V\cup S,E),
+\]
+where \(V\) is the set of compute nodes, or ranks, and \(S\) is the set
+of switches. Each directed physical edge \(e\in E\) has capacity
+\(C_e>0\).
+
+A full-duplex physical link is represented by two directed edges, one
+for each direction. This representation allows the two directions to
+have independent capacities and accounts separately for traffic sent
+during the reduction and broadcast phases of a collective operation.
+
+For a given collective operation, let \(R\subseteq V\) denote the set
+of participating ranks. We initially consider a single collective group
+and assume \(R=V\) for notational simplicity. Multiple concurrent
+collective groups are considered in Section~\ref{sec:other-collectives}.
+
+\subsection{Tree-Based AllReduce}
+\label{sec:tree-allreduce}
+
+In an \textsc{AllReduce} operation, every participating rank initially
+holds an input array, and every rank must obtain the element-wise
+reduction of all input arrays.
+
+A tree-based \textsc{AllReduce} schedule performs this operation in two
+phases. First, data is reduced from the leaves of a rooted logical tree
+toward its root. Intermediate ranks combine the values received from
+their children with their own local values. Second, the root broadcasts
+the reduced result back to all ranks along the tree.
+
+A logical tree contains only participating compute nodes. Switches are
+not represented as logical vertices; they appear only in the physical
+network over which the logical edges are routed.
+
+Let \(T\) be a logical spanning tree over \(R\). Each logical edge of
+\(T\) is mapped by the scheduler to a single physical path in \(G\).
+The complete routing of the logical edges determines how much capacity
+the tree consumes on every physical edge.
+
+A schedule may use several logical trees in parallel. The input array
+is divided into disjoint chunks, and each chunk is assigned to one
+tree. Let
+\[
+\mathcal{T}=\{T_1,T_2,\ldots,T_k\}
+\]
+be the set of selected trees, and let \(\lambda_T\geq 0\) denote the
+bandwidth assigned to tree \(T\), per direction, so that the reduce and
+broadcast phases each operate simultaneously at rate \(\lambda_T\).
+\subsection{Physical-Link Incidence}
+\label{sec:incidence}
+For every physical edge \(e\in E\) (a single directed edge) and logical
+tree \(T\), define \(A_{e,T}\) as the amount of capacity consumed on
+\(e\) when \(T\) operates at one unit of bandwidth in both directions
+simultaneously.
+
+Under the scheduler-routed single-path model considered in this
+section, \(A_{e,T}\) is the number of routed logical tree edges whose
+physical paths traverse \(e\). It may be greater than one if several
+logical edges of the same tree use the same physical edge.
+
+If tree \(T\) is assigned bandwidth \(\lambda_T\), then its capacity
+consumption on physical edge \(e\) is
+\[
+A_{e,T}\lambda_T.
+\]
+
+Consequently, the aggregate bandwidth assigned to all trees must
+satisfy
+\[
+\sum_{T\in\mathcal{T}} A_{e,T}\lambda_T \leq C_e,
+\qquad \forall e\in E.
+\]
+
+\subsection{ForestColl Fractional Tree-Packing Formulation}
+\label{sec:forestcoll-formulation}
+
+ForestColl established fractional tree packing as a
+throughput-optimal abstraction for bandwidth-bound collective
+communication. DualColl adopts this abstraction as its base
+optimization problem.
+
+Let \(\mathcal{S}\) denote the set of all feasible logical spanning
+trees over the participating ranks, including their physical-path
+mappings. A continuous variable \(\lambda_T\) specifies the bandwidth
+assigned to every candidate tree \(T\in\mathcal{S}\).
+
+The fractional tree-packing problem is
+\begin{align}
+\max_{\lambda}\quad
+    & \sum_{T\in\mathcal{S}} \lambda_T
+    \label{eq:fractional-packing-objective}\\
+\text{subject to}\quad
+    & \sum_{T\in\mathcal{S}} A_{e,T}\lambda_T
+      \leq C_e,
+      && \forall e\in E,
+    \label{eq:fractional-packing-capacity}\\
+    & \lambda_T\geq 0,
+      && \forall T\in\mathcal{S}.
+    \label{eq:fractional-packing-nonnegative}
+\end{align}
+
+The objective maximizes the aggregate bandwidth of the selected trees,
+while the constraints ensure that their combined physical-link
+consumption does not exceed any link capacity.
+
+Although the formulation contains one variable for every possible
+tree, only trees with \(\lambda_T>0\) are instantiated in the resulting
+schedule. Because the number of capacity constraints is polynomial in
+the network size,there exists an optimal solution that uses only a polynomial
+number of trees, even though the candidate set \(\mathcal{S}\) may be
+exponentially large.
+
+\subsection{Throughput and Data Partitioning}
+\label{sec:data-partitioning}
+
+We next explain why the objective in
+Equation~\eqref{eq:fractional-packing-objective} corresponds to
+maximizing the throughput of a bandwidth-bound \textsc{AllReduce}.
+
+Suppose the total amount of data processed by the collective is \(X\).
+Let \(x_T\) be the amount of data assigned to tree \(T\), so that
+\[
+\sum_{T\in\mathcal{T}}x_T=X.
+\]
+
+A tree assigned bandwidth \(\lambda_T\) completes its chunk in time
+\[
+\tau_T=\frac{x_T}{\lambda_T}.
+\]
+
+Because all trees execute in parallel, the collective completion time
+is determined by the slowest tree. It is minimized when all active
+trees complete simultaneously. This is achieved by assigning data in
+proportion to the tree bandwidths:
+\[
+x_T
+=
+X
+\frac{\lambda_T}
+     {\sum_{T'\in\mathcal{T}}\lambda_{T'}}.
+\]
+
+Under this allocation, every active tree completes after
+\[
+\tau
+=
+\frac{X}
+     {\sum_{T\in\mathcal{T}}\lambda_T}.
+\]
+
+Therefore, minimizing the completion time of a bandwidth-bound
+\textsc{AllReduce} is equivalent to maximizing the aggregate tree
+bandwidth:
+\[
+\sum_{T\in\mathcal{T}}\lambda_T.
+\]
+
+This equivalence assumes that the transferred data is sufficiently
+large for bandwidth to dominate startup latency and that the trees can
+operate concurrently at their assigned rates.
+
+\subsection{Computational Motivation for DualColl}
+\label{sec:computational-motivation}
+
+DualColl retains the ForestColl fractional tree-packing objective and
+the scheduler-routed baseline model described above. Its initial
+contribution is a more scalable method for computing a high-throughput
+fractional packing.
+
+The principal computational difficulty is the exponential number of
+candidate trees. A direct linear-programming implementation would
+require explicitly generating or processing a variable for every tree
+in \(\mathcal{S}\), which is impractical for large networks.
+
+ForestColl provides a polynomial-time algorithm for this problem, but
+its stated worst-case complexity is high. This may limit its
+applicability to large fabrics or to settings in which collective
+schedules must be generated online.
+
+DualColl addresses this computational limitation using a
+Garg--K\"onemann-style fractional-packing framework. Rather than
+enumerating all candidate trees, the algorithm iteratively invokes a
+minimum-cost collective-tree oracle under dynamically updated physical
+link prices. The complete algorithm, oracle construction,
+approximation guarantee, and time complexity are presented in
+Section~\ref{sec:dualcoll-algorithm}.
+
+
+

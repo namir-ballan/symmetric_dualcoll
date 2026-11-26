@@ -1,0 +1,20 @@
+\begin{algorithm}[t]
+\caption{Compute the duplication rate $X^*$}
+\label{alg:xstar}
+\begin{algorithmic}[1]
+\Require Tree bandwidths $a_1,\ldots,a_k > 0$; scale factor $y \ge 1$
+\Ensure Rate $X^*$ and per-tree copy counts $b_1,\ldots,b_k$
+\State $b_i \gets 0$ for all $i$; \ $\mathrm{total} \gets 0$
+\State \textbf{init} max-heap $H$ with keys $t_i \gets a_i$ for all $i$
+       \Comment{first breakpoint of each tree}
+\While{$\mathrm{total} < yk$}
+    \State $X^* \gets$ maximum key in $H$
+           \Comment{next breakpoint}
+    \ForAll{$i$ with $t_i = X^*$}
+        \State $b_i \gets b_i + 1$; \ $\mathrm{total} \gets \mathrm{total} + 1$
+        \State update key of $i$ in $H$ to $t_i \gets a_i/(b_i+1)$
+    \EndFor
+\EndWhile
+\State \Return $X^*,\ (b_1,\ldots,b_k)$
+\end{algorithmic}
+\end{algorithm}

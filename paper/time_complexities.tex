@@ -1,0 +1,116 @@
+% ============================================================================
+%  complexities.tex
+%  Single source of truth for all time-complexity bounds in the paper.
+%  Define each bound ONCE here; reference it in its home section via the macro.
+%  Changing a bound here updates every place it appears.
+%
+%  NOTATION: unified to n and N throughout.
+%    n = |R|        number of participating ranks   (single-group case: R=V)
+%    N = |V \cup S| total number of network vertices (compute nodes + switches)
+%  Defined once in Section 2.1 (Physical Network Model).
+%
+%  DIJKSTRA: single-source shortest path with a BINARY HEAP is
+%    O((|E|+N) log N).  (The O(|E|+N log N) form requires a Fibonacci heap.)
+%
+%  ITERATIONS: the Garg-Konemann packing bound (their Section 3, Thm 3.1) is
+%    N_iter = m ceil( (1/eps) log_{1+eps} m )  with m = |E|,
+%    which is O( (|E|/eps^2) log|E| ) since log_{1+eps}|E| = O(log|E| / eps).
+% ============================================================================
+% ====================  Section 3.4 : Oracle Complexity  =====================
+% (1) One single-source shortest-path computation (Dijkstra, binary heap).
+\newcommand{\ComplexityDijkstraSingle}{%
+  O\!\left((|E|+N)\log N\right)%
+}
+% (2) Directed shortest-path distances from every participating rank.
+\newcommand{\ComplexityDijkstraAllRanks}{%
+  O\!\left(n(|E|+N)\log N\right)%
+}
+% (3) One full oracle invocation: shortest paths + dense-graph MST.
+\newcommand{\ComplexityOracle}{%
+  O\!\left(n(|E|+N)\log N+n^2\right)%
+}
+% ================  Section 3.5 : Total DualColl Running Time  ================
+% Explicit Garg-Konemann iteration count, m = |E|.
+\newcommand{\ComplexityNiter}{%
+  O\!\left(\frac{|E|\log|E|}{\epsilon^2}\right)%
+}
+% Total DualColl runtime: iterations x oracle cost.
+\newcommand{\ComplexityTotal}{%
+  O\!\left(
+    \frac{|E|\log|E|}{\epsilon^2}
+    \left[
+      n(|E|+N)\log N+n^2
+    \right]
+  \right)%
+}
+% ==========  Section 4.2 : Efficient Projection-Weight Computation  ==========
+% ==================  AllGather  =============================================
+% Per-oracle-call cost: projection (destination-rooted DP, once per rank)
+% plus n minimum spanning out-arborescences on the dense projected graph.
+% Chu-Liu/Edmonds on a dense graph is O(n^2), so n roots give O(n^3).
+\newcommand{\ComplexityAllgatherArb}{%
+  O\!\left(n^3\right)%
+}
+\newcommand{\ComplexityAllgatherOracle}{%
+  O\!\left(n\bigl(N+|E|\bigr)+n^3\right)%
+}
+\newcommand{\ComplexityAllgather}{%
+  O\!\left(
+    \frac{|E|\log|E|}{\epsilon^2}
+    \left[\, n\bigl(N+|E|\bigr)\log N+n^3 \,\right]
+  \right)%
+}
+% =========  Section 6.3 : Multiple Concurrent Allreduce-Sets  ===============
+% Multi-set runtime: k independent per-set oracles per iteration.
+\newcommand{\ComplexityMultiSet}{%
+  O\!\left(
+    \frac{|E|\log|E|}{\epsilon^2}
+    \left[
+      n(|E|+N)\log N+k \cdot n^2
+    \right]
+  \right)%
+}
+% ==================  Section 8.1 : Time-Complexity Comparison  ===============
+% ForestColl's own stated (loose) Allgather-emulation bound.
+% Converted to n (single-group case R=V) for notational consistency.
+\newcommand{\ComplexityForestColl}{%
+  O\!\left(n^8\right)%
+}
+% ==========  Packet spraying: projection, oracle, total  ====================
+% PS projection: one destination-rooted DP sweep per destination rank.
+\newcommand{\ComplexityProjectionDPSingle}{%
+  O\!\left(N+|E|\right)%
+}
+\newcommand{\ComplexityProjectionDPAll}{%
+  O\!\left(n\bigl(N+|E|\bigr)\right)%
+}
+% PS oracle: 2n Chu-Liu/Edmonds runs on the dense projected graph, each O(n^2).
+\newcommand{\ComplexityPSArborescences}{%
+  O\!\left(n^3\right)%
+}
+\newcommand{\ComplexityOraclePS}{%
+  O\!\left(n\bigl(N+|E|\bigr)+n^3\right)%
+}
+\newcommand{\ComplexityTotalPS}{%
+  O\!\left(
+    \frac{|E|\log|E|}{\epsilon^2}
+    \left[\, n\bigl(N+|E|\bigr)+n^3 \,\right]
+  \right)%
+}
+% ==========  Section 4.4 : Tree Duplication -- End to End  ==================
+% Cost of Algorithm 3 (breakpoint sweep) with y = ceil((k-1)/(k eps)):
+%   O(yk log k) = O((k/eps) log k).
+\newcommand{\ComplexityDuplication}{%
+  O\!\left(\frac{k}{\epsilon}\log k\right)%
+}
+% End-to-end (PS DualColl + duplication).  These do NOT dominate each other:
+% DualColl term ~ 1/eps^2, duplication term ~ 1/eps^3 (via k <= N_iter).
+% Duplication term with k <= |E|log|E|/eps^2 substituted:
+%   (k/eps) log k = O( (|E| log|E| / eps^3) * log(|E|/eps) ).
+\newcommand{\ComplexityEndToEndPS}{%
+  O\!\left(
+    \frac{|E|\log|E|}{\epsilon^2}
+    \left[\, n\bigl(N+|E|\bigr)+n^3 \,\right]
+    + \frac{|E|\log|E|\,\log(|E|/\epsilon)}{\epsilon^3}
+  \right)%
+}

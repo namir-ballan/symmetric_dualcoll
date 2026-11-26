@@ -1,0 +1,25 @@
+=== fat-tree k=4 caps=('1', '1', '1'): n=16
+  level of (u, h^d u) depends only on d: True;  L_e(d) depends only on the level: True;  nondecreasing: True
+  hierarchical tree edge counts by level: {1: 8, 2: 4, 3: 3};  distinct images under the n powers: 16
+  delivered by the n pairs with equal rates: 8/15 = 0.53333;  row formula: 8/15;  T17 closed form: 8/15 = 0.53333
+=== fat-tree k=4 caps=('1', '1/4', '1/10'): n=16
+  level of (u, h^d u) depends only on d: True;  L_e(d) depends only on the level: True;  nondecreasing: True
+  hierarchical tree edge counts by level: {1: 8, 2: 4, 3: 3};  distinct images under the n powers: 16
+  delivered by the n pairs with equal rates: 4/15 = 0.26667;  row formula: 4/15;  T17 closed form: 4/15 = 0.26667
+=== fat-tree k=6 caps=('1', '1', '1'): n=54
+  level of (u, h^d u) depends only on d: True;  L_e(d) depends only on the level: True;  nondecreasing: True
+  hierarchical tree edge counts by level: {1: 36, 2: 12, 3: 5};  distinct images under the n powers: 54
+  delivered by the n pairs with equal rates: 27/53 = 0.50943;  row formula: 27/53;  T17 closed form: 27/53 = 0.50943
+=== fat-tree k=6 caps=('2', '1', '1/2'): n=54
+  level of (u, h^d u) depends only on d: True;  L_e(d) depends only on the level: True;  nondecreasing: True
+  hierarchical tree edge counts by level: {1: 36, 2: 12, 3: 5};  distinct images under the n powers: 54
+  delivered by the n pairs with equal rates: 54/53 = 1.01887;  row formula: 54/53;  T17 closed form: 54/53 = 1.01887
+=== leaf-spine 4x3 (2 spines): n=12
+  level of (u, h^d u) depends only on d: True;  L_e(d) depends only on the level: True;  nondecreasing: True
+  hierarchical tree edge counts by level: {1: 8, 2: 3};  distinct images under the n powers: 12
+  delivered by the n pairs with equal rates: 6/11 = 0.54545;  row formula: 6/11
+=== leaf-spine 6x8 (3 spines): n=48
+  level of (u, h^d u) depends only on d: True;  L_e(d) depends only on the level: True;  nondecreasing: True
+  hierarchical tree edge counts by level: {1: 42, 2: 5};  distinct images under the n powers: 48
+  delivered by the n pairs with equal rates: 24/47 = 0.51064;  row formula: 24/47
+=== Kruskal by gcd vs ordinary Kruskal on Z_n: 0 mismatches in 320 random trials

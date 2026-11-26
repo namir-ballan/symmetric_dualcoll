@@ -1,0 +1,119 @@
+% TOP ROW: T1, T2, T3
+\begin{subfigure}[t]{0.30\linewidth}
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}
+    \useasboundingbox (-0.6,-2.1) rectangle (3.6,0.6);
+    \node[circle, draw] (0) at (0, 0) {0};
+    \node[circle, draw] (1) at (1.5, 0) {1};
+    \node[circle, draw] (2) at (3, 0) {2};
+    \node[circle, draw] (3) at (0, -1.5) {3};
+    \node[circle, draw] (4) at (1.5, -1.5) {4};
+    \node[circle, draw] (5) at (3, -1.5) {5};
+    \draw[thick, blue] (0) -- (1);
+    \draw[thick, blue, bend left=30] (0) to (2);
+    \draw[thick, blue] (0) -- (3);
+    \draw[thick, blue] (3) -- (4);
+    \draw[thick, blue] (2) -- (5);
+  \end{tikzpicture}%
+  }
+  \caption{Tree 1.}
+  \label{fig:maxmin-t1}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.30\linewidth}
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}
+    \useasboundingbox (-0.6,-2.1) rectangle (3.6,0.6);
+    \node[circle, draw] (0) at (0, 0) {0};
+    \node[circle, draw] (1) at (1.5, 0) {1};
+    \node[circle, draw] (2) at (3, 0) {2};
+    \node[circle, draw] (3) at (0, -1.5) {3};
+    \node[circle, draw] (4) at (1.5, -1.5) {4};
+    \node[circle, draw] (5) at (3, -1.5) {5};
+    \draw[thick, red] (0) -- (1);
+    \draw[thick, red] (1) -- (2);
+    \draw[thick, red] (0) -- (3);
+    \draw[thick, red] (1) -- (4);
+    \draw[thick, red] (4) -- (5);
+  \end{tikzpicture}%
+  }
+  \caption{Tree 2.}
+  \label{fig:maxmin-t2}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.30\linewidth}
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}
+    \useasboundingbox (-0.6,-2.1) rectangle (3.6,0.6);
+    \node[circle, draw] (0) at (0, 0) {0};
+    \node[circle, draw] (1) at (1.5, 0) {1};
+    \node[circle, draw] (2) at (3, 0) {2};
+    \node[circle, draw] (3) at (0, -1.5) {3};
+    \node[circle, draw] (4) at (1.5, -1.5) {4};
+    \node[circle, draw] (5) at (3, -1.5) {5};
+    \draw[thick, green!70!black] (0) -- (3);
+    \draw[thick, green!70!black] (3) -- (4);
+    \draw[thick, green!70!black] (4) -- (5);
+    \draw[thick, green!70!black] (5) -- (2);
+    \draw[thick, green!70!black] (1) -- (4);
+  \end{tikzpicture}%
+  }
+  \caption{Tree 3.}
+  \label{fig:maxmin-t3}
+\end{subfigure}
+
+\vspace{0.15cm}
+
+% BOTTOM ROW: Topology Cap/Flows, Remaining BW
+\begin{subfigure}[t]{0.45\linewidth}
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}
+    \useasboundingbox (-1.1,-2.8) rectangle (5.1,0.8);
+    \node[circle, draw] (0) at (0, 0) {0};
+    \node[circle, draw] (1) at (2, 0) {1};
+    \node[circle, draw] (2) at (4, 0) {2};
+    \node[circle, draw] (3) at (0, -2) {3};
+    \node[circle, draw] (4) at (2, -2) {4};
+    \node[circle, draw] (5) at (4, -2) {5};
+
+    \draw[thick] (0) -- node[above] {\small $6/3 = 2$} (1);
+    \draw[thick] (1) -- node[above] {\small $6/2 = 3$} (2);
+    \draw[thick] (0) -- node[left] {\small $9/3 = 3$} (3);
+    \draw[thick] (1) -- node[left] {\small $6/2 = 3$} (4);
+    \draw[thick] (2) -- node[right] {\small $6/2 = 3$} (5);
+    \draw[thick] (3) -- node[below] {\small $6/2 = 3$} (4);
+    \draw[thick] (4) -- node[below] {\small $6/2 = 3$} (5);
+  \end{tikzpicture}%
+  }
+  \caption{Bandwidth-to-flow ratios before allocation.}
+  \label{fig:maxmin-initial}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.45\linewidth}
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}
+    \useasboundingbox (-1.1,-2.8) rectangle (5.1,0.8);
+    \node[circle, draw] (0) at (0, 0) {0};
+    \node[circle, draw] (1) at (2, 0) {1};
+    \node[circle, draw] (2) at (4, 0) {2};
+    \node[circle, draw] (3) at (0, -2) {3};
+    \node[circle, draw] (4) at (2, -2) {4};
+    \node[circle, draw] (5) at (4, -2) {5};
+
+    \draw[thick, dashed, gray] (0) -- node[above, text=black] {\small 0} (1);
+    \draw[thick] (1) -- node[above] {\small 2} (2);
+    \draw[thick] (0) -- node[left] {\small 5} (3);
+    \draw[thick] (1) -- node[left] {\small 4} (4);
+    \draw[thick] (2) -- node[right] {\small 4} (5);
+    \draw[thick] (3) -- node[below] {\small 4} (4);
+    \draw[thick] (4) -- node[below] {\small 4} (5);
+  \end{tikzpicture}%
+  }
+  \caption{Remaining bandwidth after fixing Trees 1 and 2.}
+  \label{fig:maxmin-remaining}
+\end{subfigure}

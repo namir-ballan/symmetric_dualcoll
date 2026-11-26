@@ -1,0 +1,15 @@
+=== rail-optimized 4 servers x 4 GPUs, C_nv=8, C_rail=1, C_spine=1 (n=16); reversal (R) violated on 1152 incidences
+  servers first (star in each server, then same-rail star of servers):
+    value 2.6667; binding links ['gpu-rail', 'rail-gpu']; pair (T,T) cost on that row 6.0000, minimum over all pairs 6.0000 -> certificate HOLDS (optimal)
+  rails first (star of servers on each rail, then in-server star in server 0):
+    value 0.6667; binding links ['gpu-rail', 'rail-gpu']; pair (T,T) cost on that row 24.0000, minimum over all pairs 6.0000 -> certificate fails
+=== rail-optimized 4 servers x 4 GPUs, C_nv=8, C_rail=1, C_spine=4 (n=16); reversal (R) violated on 1152 incidences
+  servers first (star in each server, then same-rail star of servers):
+    value 2.6667; binding links ['gpu-rail', 'rail-gpu']; pair (T,T) cost on that row 6.0000, minimum over all pairs 6.0000 -> certificate HOLDS (optimal)
+  rails first (star of servers on each rail, then in-server star in server 0):
+    value 0.6667; binding links ['gpu-rail', 'rail-gpu']; pair (T,T) cost on that row 24.0000, minimum over all pairs 6.0000 -> certificate fails
+=== rail-optimized 4 servers x 4 GPUs, C_nv=1/2, C_rail=1, C_spine=4 (n=16); reversal (R) violated on 1152 incidences
+  servers first (star in each server, then same-rail star of servers):
+    value 0.3333; binding links ['gpu-nvswitch', 'nvswitch-gpu']; pair (T,T) cost on that row 24.0000, minimum over all pairs 4.5000 -> certificate fails
+  rails first (star of servers on each rail, then in-server star in server 0):
+    value 0.6667; binding links ['gpu-rail', 'rail-gpu']; pair (T,T) cost on that row 24.0000, minimum over all pairs 6.0000 -> certificate fails

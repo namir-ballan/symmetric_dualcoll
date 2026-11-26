@@ -1,0 +1,29 @@
+\begin{algorithm}[h]
+\caption{DualColl fractional tree-packing framework}
+\label{alg:dualcoll-framework}
+\begin{algorithmic}[1]
+\Require Physical network \(G=(V\cup S,E)\), capacities
+         \(\{C_e\}_{e\in E}\), participating ranks \(R\), and
+         accuracy parameter \(0<\epsilon<1\)
+\Ensure A feasible fractional tree packing \(\{\hat\lambda_T\}\)
+\State \(\gamma \gets (1+\epsilon)\bigl((1+\epsilon)m\bigr)^{-1/\epsilon}\)
+       \Comment{$m=|E|$}
+\State \(y_e \gets \gamma / C_e\) for every \(e\in E\)
+\State \(\lambda_T \gets 0\) for all trees
+\While{\(D(y)=\sum_{e\in E} C_e\, y_e < 1\)}
+    \State \(T^\star \gets \Call{MinCostCollectiveTree}{G,R,y}\)
+    \State \(\Delta \gets \min_{e:\,A_{e,T^\star}>0}
+            \dfrac{C_e}{A_{e,T^\star}}\)
+           \Comment{bottleneck augmentation}
+    \State \(\lambda_{T^\star} \gets \lambda_{T^\star}+\Delta\)
+    \ForAll{\(e\in E\) with \(A_{e,T^\star}>0\)}
+        \State \(y_e \gets y_e\Bigl(1+\epsilon\,
+               \dfrac{A_{e,T^\star}\,\Delta}{C_e}\Bigr)\)
+    \EndFor
+\EndWhile
+\State \(\hat\lambda_T \gets \lambda_T \big/
+       \log_{1+\epsilon}\tfrac{1+\epsilon}{\gamma}\)
+       for all \(T\)
+\State \Return \(\{\hat\lambda_T\}\)
+\end{algorithmic}
+\end{algorithm}

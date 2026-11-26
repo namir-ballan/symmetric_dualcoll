@@ -1,0 +1,5 @@
+torus 16x16                              n=  256 N=  256 |A|=  256 regular=True abelian=True factors=16x16 m_A=4 m_CR=1 refinements=5 dead=0 sec=1.8
+hypercube d=9                            n=  512 N=  512 |A|=  512 regular=True abelian=True factors=4x4x4x4x2 m_A=9 m_CR=1 refinements=25 dead=0 sec=5.9
+fat-tree k=12                            n=  432 N=  612 |A|=  432 regular=True abelian=True factors=6x6x12 m_A=6 m_CR=6 refinements=487 dead=0 sec=4.0
+torus 8x8x8                              n=  512 N=  512 |A|=  512 regular=True abelian=True factors=8x8x8 m_A=6 m_CR=1 refinements=9 dead=0 sec=6.3
+fat-tree k=16                            n= 1024 N= 1344 |A|= 1024 regular=True abelian=True factors=8x8x16 m_A=6 m_CR=6 refinements=1113 dead=0 sec=24.9

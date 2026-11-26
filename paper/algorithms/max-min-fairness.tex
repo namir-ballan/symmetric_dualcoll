@@ -1,0 +1,46 @@
+\begin{algorithm}[t]
+\caption{Tree-coupled max-min fair allocation under packet spraying}
+\label{alg:tree-coupled-maxmin}
+\begin{algorithmic}[1]
+\Require Trees $\{T_1,\ldots,T_k\}$ with constituent flows and split
+         coefficients $p_e(F)$ for every flow $F$ and link $e$; link
+         capacities $\{C_e\}_{e\in E}$
+\Ensure Per-tree bandwidths $\{B(T_i)\}_{i=1}^k$
+\State $\mathcal{A} \gets \{T_1,\ldots,T_k\}$
+       \Comment{active (unclamped) trees}
+\State $C_e^{\mathrm{rem}} \gets C_e$ for every $e \in E$
+       \Comment{residual capacities}
+\While{$\mathcal{A} \neq \emptyset$}
+    \State $\mathcal{F}_{\mathrm{active}} \gets
+           \{\,F : F \text{ is a flow of some } T \in \mathcal{A}\,\}$
+    \ForAll{$e \in E$ with $\sum_{F\in\mathcal{F}_{\mathrm{active}}} p_e(F) > 0$}
+        \State $r_e \gets
+               \dfrac{C_e^{\mathrm{rem}}}
+                     {\sum_{F\in\mathcal{F}_{\mathrm{active}}} p_e(F)}$
+               \Comment{fair-share ratio of link $e$}
+    \EndFor
+    \State $B^\star \gets \min_e r_e$
+
+    \State $e^\star \gets \arg\min_e r_e$
+           \Comment{bottleneck link}
+    \State $\mathcal{C} \gets
+           \{\,T \in \mathcal{A} : \exists\, \text{flow } F \text{ of } T
+           \text{ with } p_{e^\star}(F) > 0\,\}$
+
+    \ForAll{$T \in \mathcal{C}$}
+        \State $B(T) \gets B^\star$
+               \Comment{clamp the whole tree}
+    \EndFor
+    \ForAll{$e \in E$}
+        \State $C_e^{\mathrm{rem}} \gets
+               C_e^{\mathrm{rem}} - B^\star
+               \sum_{F \text{ a flow of some } T \in \mathcal{C}}
+               p_e(F)$
+     
+    \EndFor
+    \State $\mathcal{A} \gets \mathcal{A} \setminus \mathcal{C}$
+           \Comment{deactivate clamped trees}
+\EndWhile
+\State \Return $\{B(T_i)\}_{i=1}^k$
+\end{algorithmic}
+\end{algorithm}

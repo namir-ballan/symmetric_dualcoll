@@ -1,0 +1,114 @@
+%% arXiv preprint: ACM sigconf layout, not an ACM publication.
+%% Requires acmart.cls and ACM-Reference-Format.bst (both in TeX Live).
+%%
+%% Options:
+%%   sigconf -- two-column, 9pt, letterpaper layout
+%%   nonacm  -- preprint mode: no ACM reference format block, no copyright
+%%              box, no conference name in the running headers
+%%
+%% arXiv compiles with pdfLaTeX and needs the .bbl uploaded with the source,
+%% named IEEETrans.bbl to match this file.
+\documentclass[sigconf,nonacm]{acmart}
+
+%% ---------------------------------------------------------------
+%% acmart already loads: amsmath, amssymb, amsthm, graphicx,
+%% booktabs, hyperref, xcolor, and sets the fonts and page geometry.
+%% Do NOT load newtxtext/newtxmath or any geometry/font package:
+%% they would override the mandated ACM layout.
+%% ---------------------------------------------------------------
+
+% --------- packages acmart does not provide ----------
+\usepackage{enumitem}
+\usepackage{multirow}
+\usepackage{subcaption}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{placeins}
+\usepackage{comment}
+\usepackage{balance}
+
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+
+% cleveref must come after hyperref, which acmart already loaded
+\usepackage{cleveref}
+
+% --------- theorems ----------
+%% acmart already defines theorem, lemma, corollary, proposition,
+%% definition, conjecture and example, so nothing needs declaring here.
+%% If you later need an environment acmart lacks, declare it after the
+%% document has begun, e.g. \newtheorem{construction}[theorem]{Construction}
+
+\newif\ifLongversion
+\Longversionfalse
+\newif\ifappendix
+\appendixfalse
+
+\input{time_complexities}
+
+%% Page numbers.
+\settopmatter{printfolios=true}
+
+% so that lines dont overflow
+\setlength{\emergencystretch}{3em}
+
+\begin{document}
+
+\title{DualColl: Throughput-Optimal Bandwidth-Bound Collective
+Communications via Fractional Tree Packing}
+
+\author{Namir Ballan}
+\affiliation{%
+  \institution{Technion -- Israel Institute of Technology}
+  \city{Haifa}
+  \country{Israel}}
+\email{namir.ballan@campus.technion.ac.il}
+
+\author{Reuven Cohen}
+\affiliation{%
+  \institution{Technion -- Israel Institute of Technology}
+  \city{Haifa}
+  \country{Israel}}
+\email{rcohen@cs.technion.ac.il}
+
+%% In acmart the abstract and keywords precede \maketitle.
+\begin{abstract}
+Large-scale distributed training increasingly makes collective
+communication bandwidth-bound. In modern GPU clusters, communication
+libraries such as NCCL implement collectives including AllReduce over
+heterogeneous interconnects such as NVLink, InfiniBand, and Ethernet,
+making efficient use of available network bandwidth a central systems
+challenge.
+
+ForestColl showed that collective communication on such fabrics can be
+formulated using fractional tree packing; its scalable polynomial-time
+construction is developed for AllGather, with AllReduce obtained by
+composing AllGather and ReduceScatter. We present DualColl, which
+targets bandwidth-bound AllReduce directly. Under the tree-based
+AllReduce model, DualColl applies a Garg--K\"onemann-style
+multiplicative-weights algorithm and, for any $0<\epsilon<1$, computes
+a feasible schedule whose throughput is at least
+$(1-\epsilon)^2$ of the optimal AllReduce throughput.
+Its key component is an exact minimum-cost collective-tree oracle that
+projects physical-link dual prices onto a logical graph of participating
+ranks, reducing each iteration to shortest-path computations followed
+by a minimum spanning tree.
+
+We further extend the framework to local equal-next-hop packet-sprayed
+routing and to networks without explicit per-tree bandwidth control.
+For the latter, we introduce a tree-coupled max-min bandwidth-sharing
+model and show that tree duplication approximates an explicit fractional
+allocation with a provable accuracy-complexity tradeoff. Finally, we
+extend the fractional-packing framework to additional collective
+operations and multiple concurrent collective groups.
+\end{abstract}
+
+\keywords{collective communication, AllReduce, fractional tree packing,
+multiplicative weights, packet spraying, max-min fairness, GPU clusters,
+datacenter networks}
+
+\maketitle
+%% main.tex holds the body, then the bibliography, then the appendix.
+\input{main}
+
+\end{document}

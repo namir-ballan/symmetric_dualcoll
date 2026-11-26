@@ -1,0 +1,22 @@
+single switch n=8                              n=   8  unit sizes []  crossing 0  group 8/8 REGULAR  cycles 8  refinements 7  dead ends 0  modes ['central+D']  0.0s
+leaf-spine L=4 S=2 hosts/leaf=3                n=  12  unit sizes [3]  crossing 0  group 12/12 REGULAR  cycles 3x4  refinements 14  dead ends 0  modes ['central+D']  0.0s
+leaf-spine L=6 S=3 hosts/leaf=8                n=  48  unit sizes [8]  crossing 0  group 48/48 REGULAR  cycles 8x6  refinements 51  dead ends 0  modes ['central+D']  0.1s
+fat-tree k=4                                   n=  16  unit sizes [2, 4]  crossing 0  group 16/16 REGULAR  cycles 2x2x4  refinements 27  dead ends 0  modes ['central+D']  0.0s
+fat-tree k=6                                   n=  54  unit sizes [3, 9]  crossing 0  group 54/54 REGULAR  cycles 3x3x6  refinements 73  dead ends 0  modes ['central+D']  0.2s
+fat-tree k=8                                   n= 128  unit sizes [4, 16]  crossing 0  group 128/128 REGULAR  cycles 4x4x8  refinements 157  dead ends 0  modes ['central+D']  0.9s
+rail-optimized 4 servers x 4 GPUs              n=  16  unit sizes [4]  crossing 1  group 16/16 REGULAR  cycles 4x4  refinements 8  dead ends 0  modes ['central+D']  0.0s
+rail-optimized 8 servers x 8 GPUs              n=  64  unit sizes [8]  crossing 1  group 64/64 REGULAR  cycles 8x8  refinements 20  dead ends 0  modes ['central+D']  0.1s
+rail-optimized, 2 units x 3 servers x 4 GPUs,  n=  24  unit sizes [3, 12]  crossing 0  group 24/24 REGULAR  cycles 3x4x2  refinements 19  dead ends 0  modes ['central+D']  0.0s
+rail-optimized, 4 units x 4 servers x 8 GPUs,  n= 128  unit sizes [4, 32]  crossing 0  group 128/128 REGULAR  cycles 4x8x4  refinements 71  dead ends 0  modes ['central+D']  0.6s
+HyperX 3x4, 2 hosts/switch                     n=  24  unit sizes [2, 6]  crossing 0  group 24/24 REGULAR  cycles 2x3x4  refinements 28  dead ends 0  modes ['central+D']  0.0s
+HyperX 4x4, 4 hosts/switch                     n=  64  unit sizes [4]  crossing 0  group 64/64 REGULAR  cycles 4x4x4  refinements 68  dead ends 0  modes ['central+D']  0.1s
+torus 4x4                                      n=  16  unit sizes [2, 8]  crossing 0  group 16/16 REGULAR  cycles 2x4x2  refinements 8  dead ends 0  modes ['central+D']  0.0s
+torus 6x6                                      n=  36  unit sizes [2, 4]  crossing 0  group 36/36 REGULAR  cycles 2x2x3x3  refinements 12  dead ends 0  modes ['central+D']  0.0s
+torus 4x4x4                                    n=  64  unit sizes [2, 32]  crossing 0  group 64/64 REGULAR  cycles 2x4x4x2  refinements 15  dead ends 0  modes ['central+D']  0.1s
+hypercube d=4                                  n=  16  unit sizes [2, 8]  crossing 0  group 16/16 REGULAR  cycles 2x4x2  refinements 8  dead ends 0  modes ['central+D']  0.0s
+hypercube d=6                                  n=  64  unit sizes [2, 32]  crossing 0  group 64/64 REGULAR  cycles 2x4x4x2  refinements 15  dead ends 0  modes ['central+D']  0.2s
+ring n=12                                      n=  12  unit sizes [2, 4]  crossing 0  group 12/12 REGULAR  cycles 2x2x3  refinements 6  dead ends 1  modes ['central+D']  0.0s
+dragonfly a=2 h=1 p=1 (g=3)                    n=   6  unit sizes [2]  crossing 2  group 1/6 not regular  cycles   refinements 3  dead ends 0  modes []  0.0s
+dragonfly a=4 h=2 p=2 (g=9)                    n=  72  unit sizes [2, 4, 8, 24]  crossing 0  group 2/72 not regular  cycles 2  refinements 79  dead ends 0  modes ['central']  10.7s
+cube-connected cycles d=3                      n=  24  unit sizes [2, 4, 8]  crossing 2  group 1/24 not regular  cycles   refinements 3  dead ends 0  modes []  0.0s
+Petersen graph (vertex-transitive, no regular  n=  10  unit sizes []  crossing 0  group 5/10 not regular  cycles 5  refinements 173  dead ends 43  modes ['central']  0.0s

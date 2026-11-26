@@ -1,0 +1,72 @@
+\section{Extensions to Other Collective Operations}
+\label{sec:other-collectives}
+
+\subsection{The Allgather Operation}
+\label{subsection:allgather}
+In the Allgather operation, every node starts with a unique data buffer and must broadcast it to all other nodes in the network. For each node $v_i$, there exists at least one distinct tree rooted at $v_i$ that spans all other nodes to broadcast its data. Let $\mathcal{T}_i$ represent the set of all trees rooted at node $v_i$. The logical structure for a specific root must strictly be a tree (containing no cycles) to avoid redundant data transmission. Each directed logical edge maps to a single unidirectional flow in the physical topology.
+
+Every node must broadcast its full data buffer of size $X$ to every other node. The total bandwidth actively broadcasting node $v_i$'s data is the sum of the bandwidths of the trees rooted at $v_i$, denoted as $B_i = \sum_{T \in \mathcal{T}_i} B(T)$. The time for node $v_i$ to finish its broadcast is $X / B_i$. The total global completion time is strictly determined by the slowest node to finish its broadcast:
+\begin{equation}
+    \text{Total Time} = \max_i \frac{X}{B_i} = \frac{X}{\min_i \sum_{T \in \mathcal{T}_i} B(T)}
+\end{equation}
+To minimize the total time, we must maximize the denominator, caring exclusively about the node with the minimum aggregate broadcast bandwidth. This necessitates a max-min objective function: $\max \min_i \sum_{T \in \mathcal{T}_i} B(T)$. As with Allreduce, a secondary objective is to minimize the total number of unique trees used.
+
+\textbf{Our Solution.} To solve Allgather, we make the variable in the fractional packing problem be any set of $N = |V|$ trees, each one rooted at a different node. To find this variable during the oracle step, our oracle finds the minimum weight directed arborescence rooted at every individual compute node. Once we find this $N$-tuple of trees, we allocate each one equal bandwidth. Here the projection weights are computed only once per oracle call; the oracle then runs an MST $N=|V|$ times, once per root. Regardless of the routing model, the projection cost is dominated by the $|V|$ MST runs, giving $\ComplexityAllgatherOracle$ per oracle call. Thus, the overall time complexity for the FPTAS to solve the Allgather problem becomes $\ComplexityAllgather$.
+
+\subsection{The Reduce-Scatter Operation}
+
+In the Reduce-Scatter operation, every node starts with a full input vector and ends with a specific reduced block of the data. As in Allgather, there is a set of trees $\mathcal{T}_i$ associated with each node $v_i$; here, however, the edges in each tree are directed \emph{towards} the root $v_i$, representing the flow of partial results being aggregated from the leaves to the root. The completion time is again governed by the node whose aggregation is slowest, so the objective is the same max-min objective as in Allgather, $\max \min_i \sum_{T \in \mathcal{T}_i} B(T)$.
+
+\paragraph{Our Solution.}
+Rather than solving Reduce-Scatter from scratch, we observe that it is the directional dual of Allgather: the two problems have identical optimal solutions up to a reversal of every logical edge. We state this equivalence formally as a theorem and then reuse the Allgather algorithm of ~\ref{subsection:allgather} unchanged.
+
+\begin{lemma}[Reversal bijection]
+\label{lem:rs_bijection}
+Reversal is a bijection between feasible Allgather tree-sets and feasible Reduce-Scatter tree-sets over the same participating ranks.
+\end{lemma}
+ 
+\begin{proof}
+Let $\mathcal{T}_{\mathrm{AG}}$ be a feasible set of Allgather trees, and let $\mathcal{T}_{\mathrm{RS}}$ be its reversal. A tree rooted at $v_i$ whose edges point away from $v_i$ becomes, after reversal, a tree rooted at $v_i$ whose edges point toward $v_i$, which is exactly a valid Reduce-Scatter tree at the same root. Applying reversal again to $\mathcal{T}_{\mathrm{RS}}$ restores every edge to its original orientation and recovers $\mathcal{T}_{\mathrm{AG}}$. Reversal is therefore its own inverse, and hence a bijection between the feasible tree-sets of the two problems.
+\end{proof}
+ 
+\begin{lemma}[Feasibility and bandwidth preservation]
+\label{lem:rs_bandwidth}
+Let $\mathcal{T}_{\mathrm{RS}}$ be the reversal of an Allgather tree-set $\mathcal{T}_{\mathrm{AG}}$, and consider any per-tree rate assignment. The assignment is feasible for $\mathcal{T}_{\mathrm{AG}}$ if and only if the corresponding assignment on the reversed trees is feasible for $\mathcal{T}_{\mathrm{RS}}$, and each tree keeps the same bandwidth $B(T)$ under reversal.
+\end{lemma}
+ 
+\begin{proof}
+Consider a logical flow $F$ of rate $f$ between $u$ and $v$. Under the routing model, $F$ places a fraction $p_e(F)$ of its traffic on each physical link $e$, so its load on $e$ is $p_e(F)\,f$; under single-path routing every $p_e(F)\in\{0,1\}$, while under packet spraying the fractions may be split across several shortest paths. Reversing $F$ produces a flow $F'$ of the same rate $f$ from $v$ to $u$ that follows the same physical links in the opposite direction, so $F'$ places fraction $p_e(F)$ on the reverse directed edge $\bar e$ of each link $e$ used by $F$; that is, $p_{\bar e}(F') = p_e(F)$. Because the topology is full-duplex with equal capacity in both directions, $\bar e$ has the same capacity as $e$, so $F'$ consumes on $\bar e$ exactly the load $p_e(F)\,f$ that $F$ consumed on $e$.
+ 
+Summing over all flows of all trees, the load on each reverse directed edge $\bar e$ under $\mathcal{T}_{\mathrm{RS}}$ equals the load on the corresponding forward directed edge $e$ under $\mathcal{T}_{\mathrm{AG}}$, and the two edges have equal capacity. Hence every capacity constraint is satisfied by $\mathcal{T}_{\mathrm{RS}}$ if and only if it is satisfied by $\mathcal{T}_{\mathrm{AG}}$, and the rate of every flow, and therefore every tree bandwidth $B(T)$, is unchanged.
+\end{proof}
+ 
+\begin{lemma}[Max-min preservation]
+\label{lem:rs_maxmin}
+Under the tree-coupled max-min fair model, reversal maps the max-min fair allocation of one problem to the max-min fair allocation of the other, giving each reversed tree the same rate as its Allgather counterpart.
+\end{lemma}
+ 
+\begin{proof}
+In the explicit bandwidth-allocation model the tree bandwidths are chosen, so Lemma~\ref{lem:rs_bandwidth} applies directly. Under the tree-coupled max-min fair model the bandwidths are instead determined by the network, and we must verify that reversal carries one max-min allocation to the other. Identify each Allgather tree with its reversed Reduce-Scatter counterpart. By Lemma~\ref{lem:rs_bandwidth}, a rate assignment giving tree $T$ bandwidth $B$ is feasible for Allgather if and only if the assignment giving the reversed tree bandwidth $B$ is feasible for Reduce-Scatter. Consequently the two problems have the same set of achievable per-tree rate vectors under this identification. Tree-coupled max-min fairness selects a single allocation that depends only on this feasible set of rate vectors, not on the direction of flow; because the feasible sets coincide under the bijection, the max-min fair allocation of one problem is exactly the image, under reversal, of the max-min fair allocation of the other. Hence a tree receiving rate $B$ in the max-min allocation of one problem corresponds to its reversed tree receiving the same rate $B$ in the max-min allocation of the other.
+\end{proof}
+ 
+\begin{theorem}[Allgather--Reduce-Scatter reversal bijection]
+\label{thm:rs_equivalence}
+Consider a full-duplex physical topology in which every physical link has equal capacity in both directions. Reversing the direction of every logical edge is a bijection between feasible Allgather tree-sets and feasible Reduce-Scatter tree-sets over the same participating ranks that preserves every tree bandwidth and the objective value. In particular, an optimal Allgather schedule yields an optimal Reduce-Scatter schedule, and vice versa.
+\end{theorem}
+ 
+\begin{proof}
+By Lemma~\ref{lem:rs_bijection}, reversal is a bijection between the feasible tree-sets of the two problems, and by Lemma~\ref{lem:rs_bandwidth} it preserves feasibility of any rate assignment together with every tree bandwidth. Since reversal preserves each tree bandwidth and each root assignment, it preserves every per-root sum $\sum_{T \in \mathcal{T}_i} B(T)$ and hence the objective value $\min_i \sum_{T \in \mathcal{T}_i} B(T)$. Under the explicit model, where the bandwidths are chosen directly, this already shows that an optimal schedule for one problem maps to an optimal schedule for the other. Under the tree-coupled max-min fair model the only choice is which trees to instantiate, since the bandwidths are then fixed by the network; reversal maps the chosen tree-set of one problem to a chosen tree-set of the other, and by Lemma~\ref{lem:rs_maxmin} the network allocates identical per-tree rates to the two, so the corresponding schedules attain the same objective and one is optimal exactly when the other is. In both models the two problems therefore attain the same objective value, and an optimal schedule for one is an optimal schedule for the other.
+\end{proof}
+ 
+By Theorem~\ref{thm:rs_equivalence}, we solve Reduce-Scatter by running the Allgather algorithm of Section~\ref{subsection:allgather} and reversing every logical edge of the resulting trees. This inherits the Allgather time complexity and approximation guarantee without modification.
+
+
+
+\subsection{Multiple Concurrent Allreduce-Sets}
+In complex distributed systems, an Allreduce-set is a specific subset of compute nodes participating in an independent Allreduce operation. We consider two distinct optimization objectives for this scenario: maximizing the total aggregate bandwidth across all concurrent sets, or maximizing the bottleneck (slowest) Allreduce-set.
+
+\textbf{Our Solution.} An important assumption required for optimality in this context is that compute nodes only participate in the routing and computation of their own Allreduce-sets. Therefore, a spanning tree for a given set contains only and all the nodes belonging to that specific set.
+
+To maximize the total aggregate bandwidth across all sets, we utilize the original fractional packing algorithm (Section~\ref{sec:dualcoll-algorithm}). During each oracle iteration, the oracle computes the MST for \textit{each} active Allreduce-set independently, and strictly returns the single tree (from any set) with the absolute minimum weight.
+
+Alternatively, to maximize the slowest Allreduce-set, a variable in the fractional packing problem represents a set of $k$ spanning trees, one for each concurrent Allreduce-set. To solve this, we structure our oracle to compute independent spanning trees per set during each iteration (utilizing only the compute nodes relevant to that specific set). The single column vector returned to the solver is exactly the union of these independently optimal spanning trees. This gracefully expands the overall time complexity of the algorithm by a factor of $k$ to $\ComplexityMultiSet$. This makes our framework directly applicable to multi-tenant environments.

@@ -1,0 +1,21 @@
+=== fat-tree k=4: n=16, N=36; odometer is one cycle of length 16
+  extends to an automorphism of the whole network: True
+  (a) link classes under the one extended generator:            14
+  (b) ... plus symmetries that fix every rank:                   6
+  (c) load classes from the ranks alone (links carrying load):   3   (links never used: 0)
+  reversal p_rev(e)(v,u) = p_e(u,v) violated on 0 (flow, link) incidences
+  for comparison, the product group found by search: 6 link classes
+=== fat-tree k=6: n=54, N=99; odometer is one cycle of length 54
+  extends to an automorphism of the whole network: True
+  (a) link classes under the one extended generator:            26
+  (b) ... plus symmetries that fix every rank:                   6
+  (c) load classes from the ranks alone (links carrying load):   3   (links never used: 0)
+  reversal p_rev(e)(v,u) = p_e(u,v) violated on 0 (flow, link) incidences
+  for comparison, the product group found by search: 6 link classes
+=== leaf-spine 4 leaves x 3 hosts: n=12, N=18; odometer is one cycle of length 12
+  extends to an automorphism of the whole network: True
+  (a) link classes under the one extended generator:            6
+  (b) ... plus symmetries that fix every rank:                   4
+  (c) load classes from the ranks alone (links carrying load):   2   (links never used: 0)
+  reversal p_rev(e)(v,u) = p_e(u,v) violated on 0 (flow, link) incidences
+=== torus 5x5 (not tiered): reversal violated on 1200 of 3300 (flow, link) incidences

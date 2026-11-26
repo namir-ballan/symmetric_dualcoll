@@ -1,0 +1,970 @@
+---
+abstract: |
+  We study how a group $H$ of automorphisms of the physical network can be exploited by DualColl, the Garg–Könemann (GK) fractional tree-packing algorithm for bandwidth-bound AllReduce. Let $m_H$ be the number of classes of symmetric links (directed physical edges) and $r_H$ the number of classes of symmetric ranks. (i) *Runtime.* The tree-packing LP has the same optimum as a class-reduced LP with only $m_H$ constraints, whose minimum-cost column is found by DualColl’s unchanged oracle under class-tied prices (Theorems <a href="#thm:reduced" data-reference-type="ref" data-reference="thm:reduced">[thm:reduced]</a>, <a href="#thm:reduced-oracle" data-reference-type="ref" data-reference="thm:reduced-oracle">[thm:reduced-oracle]</a>). Running GK on it keeps the $(1-\epsilon)^2$ guarantee with $m_H\lceil\epsilon^{-1}(1+\log_{1+\epsilon}m_H)\rceil$ iterations instead of $O(|E|\log|E|/\epsilon^2)$, and each oracle call needs only $r_H$ shortest-path (or packet-spraying DP) sweeps instead of $n$ (Theorems <a href="#thm:sym-gk" data-reference-type="ref" data-reference="thm:sym-gk">[thm:sym-gk]</a>–<a href="#thm:runtime" data-reference-type="ref" data-reference="thm:runtime">[thm:runtime]</a>). (ii) *Accuracy.* When one tree simultaneously minimizes its load on every link class, the optimum has a closed form and is attained by a single tree class (Theorem <a href="#thm:simul" data-reference-type="ref" data-reference="thm:simul">[thm:simul]</a>); this gives exact optima for arc-transitive networks (rings, tori, hypercubes) and for $k$-ary fat-trees with arbitrary per-tier capacities (Corollaries <a href="#cor:arc-transitive" data-reference-type="ref" data-reference="cor:arc-transitive">[cor:arc-transitive]</a>, <a href="#cor:fattree" data-reference-type="ref" data-reference="cor:fattree">[cor:fattree]</a>). In that case instantiating the class once under tree-coupled max-min fairness delivers exactly $\mathrm{OPT}$, with no duplication and no $\epsilon$ loss (Theorem <a href="#thm:mmf-exact" data-reference-type="ref" data-reference="thm:mmf-exact">[thm:mmf-exact]</a>). (iii) *Tree count.* The reduced optimum needs at most $m_H$ representative trees, and any GK output can be sparsified to that many without loss (Theorem <a href="#thm:sparsify" data-reference-type="ref" data-reference="thm:sparsify">[thm:sparsify]</a>); the duplication bound sharpens from $1+(k-1)/(yk)$ to $1+(r-1)/(yr)$ with $r$ the number of tree classes (Theorem <a href="#thm:sym-dup" data-reference-type="ref" data-reference="thm:sym-dup">[thm:sym-dup]</a>). Conversely, symmetrization can *hurt* the expanded tree count: if $H$ is transitive on ranks, every $H$-invariant packing uses at least $n/2$ trees (Theorem <a href="#thm:tree-lb" data-reference-type="ref" data-reference="thm:tree-lb">[thm:tree-lb]</a>), while on a single-switch star two trees are optimal (Proposition <a href="#prop:star2" data-reference-type="ref" data-reference="prop:star2">[prop:star2]</a>). Grouping logical links into classes as well, a tree’s column depends only on how many logical links it uses from each class (Lemma <a href="#lem:counts" data-reference-type="ref" data-reference="lem:counts">[lem:counts]</a>), and the symmetric solution can be repacked exactly, with identical physical loads, into at most $L_x$ trees ($L_x$ = number of logical links carrying load), a bound independent of $|H|$ (Theorem <a href="#thm:repack" data-reference-type="ref" data-reference="thm:repack">[thm:repack]</a>); exact repacking can still need $\Omega(n)$ trees (Proposition <a href="#prop:repack-lb" data-reference-type="ref" data-reference="prop:repack-lb">[prop:repack-lb]</a>). For the complete graph with circulant capacities near uniform, where symmetric realizations need $\approx n^2/2$ pairs, an explicit asymmetric family of at most $7n-10$ trees covers the logical load of every optimum exactly (Theorem <a href="#thm:circ-cover" data-reference-type="ref" data-reference="thm:circ-cover">[thm:circ-cover]</a>). We also correct the constant in DualColl’s displayed GK iteration count (Lemma <a href="#lem:gk-iter" data-reference-type="ref" data-reference="lem:gk-iter">[lem:gk-iter]</a>). (iv) *Finding the group.* When only the topology is given, Section <a href="#sec:find" data-reference-type="ref" data-reference="sec:find">[sec:find]</a> constructs a group of automorphisms acting regularly on the ranks by individualization and colour refinement, growing it one generator at a time under rules that keep the generators coherent (Lemma <a href="#lem:extend" data-reference-type="ref" data-reference="lem:extend">[lem:extend]</a>, Theorems <a href="#thm:reach" data-reference-type="ref" data-reference="thm:reach">[thm:reach]</a>, <a href="#thm:find-sound" data-reference-type="ref" data-reference="thm:find-sound">[thm:find-sound]</a>); the output is always a valid group, and the expansion needs exactly such a group or another even set of symmetries (Propositions <a href="#prop:even-set" data-reference-type="ref" data-reference="prop:even-set">[prop:even-set]</a>, <a href="#prop:classes-match" data-reference-type="ref" data-reference="prop:classes-match">[prop:classes-match]</a>). (v) *Tiered topologies.* For networks built recursively from identical copies of a unit, joined by a connector that is symmetric under shifting the copies and under applying the unit’s own symmetries to all copies at once (fat-trees, leaf–spine and rail-optimized networks, tori, hypercubes, HyperX), a commutative group acting regularly on the ranks is written down directly (Lemma <a href="#lem:tiered-group" data-reference-type="ref" data-reference="lem:tiered-group">[lem:tiered-group]</a>), and under packet spraying the link classes are defined from the ranks alone (Theorem <a href="#thm:rank-only" data-reference-type="ref" data-reference="thm:rank-only">[thm:rank-only]</a>). The oracle becomes one spanning tree found from subgroup sizes (Theorem <a href="#thm:tiered-oracle" data-reference-type="ref" data-reference="thm:tiered-oracle">[thm:tiered-oracle]</a>); when the bottleneck link’s load grows with the level, or more generally passes a one-oracle-call certificate, the optimum has a closed form attained exactly by $n$ pairs, written down in $O(n^2)$ time (Theorem <a href="#thm:tiered-closed" data-reference-type="ref" data-reference="thm:tiered-closed">[thm:tiered-closed]</a>).
+author:
+- Working draft
+title: |
+  Symmetric DualColl: exploiting topology automorphisms  
+  in fractional tree packing for AllReduce
+---
+
+# Model and notation
+
+We follow the DualColl paper (henceforth \[DC\]) exactly. The physical network is a directed graph $G=(V\cup S,E)$ with ranks $V$, switches $S$, capacities $C_e>0$, and full-duplex links with $C_e=C_{\bar e}$. The participating ranks are $R\subseteq V$, $n=|R|\ge 2$, $N=|V\cup S|$. A *routed tree* $T$ is a logical spanning tree on $R$ together with, for every logical edge $\{u,v\}$, an admissible directed path $P_{u,v}$ and an admissible directed path $P_{v,u}$. $A_{e,T}$ is the number of these $2(n-1)$ paths that traverse $e$ (with multiplicity), $\mathcal S$ is the set of all routed trees, and $$\label{eq:lp}
+\mathrm{OPT}=\max\Bigl\{\textstyle\sum_{T}\lambda_T:\ \sum_T A_{e,T}\lambda_T\le C_e\ \forall e\in E,\ \lambda\ge 0\Bigr\}.$$ Unless stated otherwise we are in \[DC\]’s scheduler-routed (SR) model with route separability. In the packet-sprayed (PS) model of \[DC, §4\], columns are pairs $P=(R_{\mathrm{in}},D_{\mathrm{out}})$ of an in- and an out-arborescence sharing a root, with $A_{e,P}=\sum_{F}p_e(F)$ over the flows of both phases, and $p_e(F)$ given by local equal next-hop spraying on hop-count shortest-path DAGs.
+
+<div id="def:aut" class="definition">
+
+**Definition 1** (Automorphisms, classes). An *automorphism* is a bijection $\sigma$ of $V\cup S$ with $\sigma(R)=R$, $(u,v)\in E\iff(\sigma u,\sigma v)\in E$, and $C_{\sigma e}=C_e$, where $\sigma(u,v)=(\sigma u,\sigma v)$. Fix a group $H$ of automorphisms, given by $g$ generators. $\mathcal O_H=E/H$ is the set of link classes, $m_H=|\mathcal O_H|$, $o(e)$ the class of $e$, and $C_o$ the common capacity on $o$. $r_H=|R/H|$. $H$ acts on paths and routed trees in the obvious way: $\sigma T$ has logical edges $\{\sigma u,\sigma v\}$ and paths $\sigma P_{u,v}$.
+
+*Terminology.* Two objects (links, ranks, trees, logical links) are *symmetric* if some $\sigma\in H$ maps one to the other. A *class* is a maximal set of mutually symmetric objects (in group theory: an $H$-orbit). So a *link class* is a set of symmetric links, a *tree class* a set of symmetric trees ($H\cdot T$), a *rank class* a set of symmetric ranks. A *representative* is one chosen member of a class. “Orbit–stabilizer” below is the standard counting fact $|H\cdot x|\cdot|\{h:hx=x\}|=|H|$.
+
+</div>
+
+<div id="ass:adm" class="assumption">
+
+**Assumption 1** (Invariant admissibility). If $P$ is an admissible $u\to v$ path then $\sigma P$ is an admissible $\sigma u\to\sigma v$ path, for every $\sigma\in H$. This holds when all directed paths are admissible, and when admissible means hop-shortest.
+
+</div>
+
+# Baseline results used from \[DC\]
+
+We use, without re-proving, the following results of \[DC\] (truths T1–T4): the oracle theorem (projection + MST returns a minimum-cost routed tree; in PS, per-root in/out arborescences return a minimum-cost pair), the $(1-\epsilon)^2$ GK guarantee (which \[DC\] imports from Garg and Könemann, SIAM J. Comput. 2007), the max-min lower bound lemma (if a feasible allocation gives every instantiated copy rate $\ge X$, then tree-coupled max-min fairness gives every copy $\ge X$), and the tree-duplication theorem (ratio $\le 1+(k-1)/(yk)$).
+
+# Invariance and the class-reduced LP
+
+<div id="lem:invariance" class="lemma">
+
+**Lemma 1** (T5. Invariance). *Under Assumption <a href="#ass:adm" data-reference-type="ref" data-reference="ass:adm">1</a>, for all $\sigma\in H$, $T\in\mathcal S$, $e\in E$: $\sigma T\in\mathcal S$ and $A_{\sigma e,\sigma T}=A_{e,T}$. In the PS model, $p_{\sigma e}(\sigma F)=p_e(F)$ for every flow $F$, hence $A_{\sigma e,\sigma P}=A_{e,P}$ for every pair $P$.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* SR: $\sigma T$ is a spanning tree on $\sigma(R)=R$ with admissible paths, and $\sigma$ maps the $2(n-1)$ paths of $T$ bijectively to those of $\sigma T$, mapping traversals of $e$ to traversals of $\sigma e$. PS: $\sigma$ preserves hop distances, so $\sigma\Gamma_v(c)=\Gamma_{\sigma v}(\sigma c)$ and $|\Gamma_v(c)|=|\Gamma_{\sigma v}(\sigma c)|$. The mass propagation of \[DC, §4.1\] for $F=(u,v)$ and for $\sigma F$ then satisfies $\phi_{\sigma F}(\sigma c)=\phi_F(c)$ by induction along the topological order, hence $p_{\sigma e}(\sigma F)=p_e(F)$. ◻
+
+</div>
+
+<div id="cor:sym-opt" class="corollary">
+
+**Corollary 2** (T6. Symmetric optimum). *If $\lambda$ is optimal for <a href="#eq:lp" data-reference-type="eqref" data-reference="eq:lp">[eq:lp]</a> then so is $\bar\lambda=\frac1{|H|}\sum_{h\in H}h\lambda$, where $(h\lambda)_{hT}=\lambda_T$; $\bar\lambda$ is $H$-invariant.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* By Lemma <a href="#lem:invariance" data-reference-type="ref" data-reference="lem:invariance">1</a>, $h\lambda$ is feasible with the same value; the feasible set is convex. ◻
+
+</div>
+
+<div id="def:rlp" class="definition">
+
+**Definition 2** (Class-reduced LP). For $o\in\mathcal O_H$ let $\bar A_{o,T}=\sum_{e\in o}A_{e,T}$ and $b_o=|o|\,C_o$. The class-reduced LP is $$\mathrm{RLP}_H:\quad \max\Bigl\{\textstyle\sum_T\mu_T:\ \sum_T\bar A_{o,T}\mu_T\le b_o\ \forall o\in\mathcal O_H,\ \mu\ge0\Bigr\}.$$ The *expansion* of $\mu$ is $\Phi(\mu)=\sum_T\mu_T\cdot\frac1{|H|}\sum_{h\in H}\delta_{hT}$.
+
+</div>
+
+<div id="lem:even" class="lemma">
+
+**Lemma 3** (T29. Symmetric trees load symmetric links evenly). *Let $T$ be a routed tree and let $\Phi(\delta_T)=\frac1{|H|}\sum_{h\in H}\delta_{hT}$ spread one unit of rate evenly over the class of trees symmetric to $T$. Then for every link class $o$ and every link $e\in o$, the load of $\Phi(\delta_T)$ on $e$ is $\bar A_{o,T}/|o|$: the same on all links of the class. A single tree need not load its class evenly; only the evenly weighted class of symmetric trees does.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* *Step 1 (move the link instead of the tree).* Applying $h^{-1}$ to both tree and link gives $A_{e,hT}=A_{h^{-1}e,T}$ (Lemma <a href="#lem:invariance" data-reference-type="ref" data-reference="lem:invariance">1</a>). So the load on $e$ is $\frac1{|H|}\sum_hA_{e,hT}=\frac1{|H|}\sum_hA_{h^{-1}e,T}$: instead of averaging many trees on one link, we average one tree over many links.
+
+*Step 2 (each symmetric link is visited equally often).* As $h$ runs over $H$, $h^{-1}e$ lands only in $o$, and every $e'\in o$ is reached. Fix $h_0$ with $h_0^{-1}e=e'$. Then $h^{-1}e=e'=h_0^{-1}e$ iff $h_0h^{-1}$ fixes $e$, i.e. iff $h=sh_0$ with $s\in\mathrm{Stab}_H(e)$ (the symmetries fixing $e$). So every $e'\in o$ is reached by exactly $|\mathrm{Stab}_H(e)|$ symmetries, and counting all of $H$ gives $|H|=|o|\cdot|\mathrm{Stab}_H(e)|$ (this is the orbit–stabilizer count).
+
+*Step 3.* Hence the load on $e$ is $\frac{|\mathrm{Stab}_H(e)|}{|H|}\sum_{e'\in o}A_{e',T}=\frac1{|o|}\sum_{e'\in o}A_{e',T}=\bar A_{o,T}/|o|$. ◻
+
+</div>
+
+<div class="remark">
+
+**Remark 1** (Example). Ring of $n=4$ ranks, $H$ = its 8 rotations and reflections, so all 8 directed links form one class. The path $T=0\text{--}1\text{--}2\text{--}3$ loads 6 links by 1 and the two links between 3 and 0 by 0, so $\bar A_{o,T}=6$. Its class consists of the 4 paths obtained by deleting one ring link. Giving each rate $\mu/4$, every directed link is missed by exactly one path and gets $\frac34\mu=\frac68\mu=\bar A_{o,T}\mu/|o|$. The class constraint $6\mu\le 8C$ is therefore exactly the per-link constraint $\frac34\mu\le C$, giving $\mu\le\frac43C=\frac{nC}{n-1}$.
+
+</div>
+
+<div id="thm:reduced" class="theorem">
+
+**Theorem 4** (T7. Class reduction is exact). *$\mathrm{OPT}(\mathrm{RLP}_H)=\mathrm{OPT}$. More precisely: every feasible $\lambda$ of <a href="#eq:lp" data-reference-type="eqref" data-reference="eq:lp">[eq:lp]</a> is feasible for $\mathrm{RLP}_H$; and for every feasible $\mu$ of $\mathrm{RLP}_H$, $\Phi(\mu)$ is feasible for <a href="#eq:lp" data-reference-type="eqref" data-reference="eq:lp">[eq:lp]</a>, has the same value, and loads each arc $e$ by exactly $\sum_T\mu_T\bar A_{o(e),T}/|o(e)|$. The same holds verbatim for the PS pair LP.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* Summing the constraints of <a href="#eq:lp" data-reference-type="eqref" data-reference="eq:lp">[eq:lp]</a> over $e\in o$ gives the constraint of $o$, so the first claim holds. For the second, $\Phi(\mu)=\sum_T\mu_T\Phi(\delta_T)$, so by Lemma <a href="#lem:even" data-reference-type="ref" data-reference="lem:even">3</a> its load on $e$ is $\sum_T\mu_T\bar A_{o(e),T}/|o(e)|\le b_{o(e)}/|o(e)|=C_e$, using that all links of a class have the same capacity. Values agree because $\Phi$ distributes total weight $\mu_T$ for each $T$. ◻
+
+</div>
+
+<div id="thm:reduced-oracle" class="theorem">
+
+**Theorem 5** (T8. Reduced oracle). *For class prices $\eta\in\mathbb R^{\mathcal O_H}_{>0}$, set $y_e=\eta_{o(e)}$. Then $\sum_o\eta_o\bar A_{o,T}=\sum_ey_eA_{e,T}$ for every $T$, so DualColl’s unchanged oracle run with prices $y$ returns a minimum-cost column of $\mathrm{RLP}_H$ (SR: projection + MST; PS: pair oracle).*
+
+</div>
+
+<div class="proof">
+
+*Proof.* Regroup the sum over $e$ by classes; then apply \[DC\]’s oracle theorems. ◻
+
+</div>
+
+# Runtime
+
+<div id="lem:gk-iter" class="lemma">
+
+**Lemma 6** (T9. GK iteration count). *Algorithm 1 of \[DC\] applied to any packing LP with $m$ rows (initial prices $\gamma/C_e$, $\gamma=(1+\epsilon)((1+\epsilon)m)^{-1/\epsilon}$, bottleneck augmentation, stop at $D(y)\ge 1$) performs at least one and at most $m\lceil\epsilon^{-1}(1+\log_{1+\epsilon}m)\rceil$ iterations.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* Initially $D=m\gamma=((1+\epsilon)m)^{1-1/\epsilon}<1$, so at least one iteration runs. In every iteration some row $e$ attains the bottleneck, i.e. $A_{e,T^\star}\Delta/C_e=1$, so its price is multiplied by exactly $1+\epsilon$; no price ever decreases. Every iteration starts with $D(y)<1$, hence $C_ey_e<1$ for all $e$. If row $e$ is a bottleneck $t_e$ times, then just before its last such iteration $\gamma(1+\epsilon)^{t_e-1}\le C_ey_e<1$, so $t_e<1+\log_{1+\epsilon}(1/\gamma)=\epsilon^{-1}\log_{1+\epsilon}((1+\epsilon)m)=\epsilon^{-1}(1+\log_{1+\epsilon}m)$. Summing over rows gives the bound. ◻
+
+</div>
+
+<div class="remark">
+
+**Remark 2** (DC). displays $N_{\mathrm{iter}}=|E|\lceil\epsilon^{-1}\log_{1+\epsilon}|E|\rceil$, which drops the “$1+$”. The $O(|E|\log|E|/\epsilon^2)$ bound is unaffected, but the displayed expression is not a valid bound in general: for $m=1$ it equals $0$, while at least one iteration always runs. (Numerically, on the reduced LPs of a ring and a $3\times3$ torus, $m_H=1$, $\epsilon=0.2$: 4–5 iterations.)
+
+</div>
+
+<div id="thm:sym-gk" class="theorem">
+
+**Theorem 7** (T10. Symmetric DualColl guarantee). *Run Algorithm 1 of \[DC\] on $\mathrm{RLP}_H$ (rows $\mathcal O_H$, capacities $b_o$, coefficients $\bar A$) with the oracle of Theorem <a href="#thm:reduced-oracle" data-reference-type="ref" data-reference="thm:reduced-oracle">5</a>. It returns $\hat\mu$ feasible for $\mathrm{RLP}_H$ with $\sum\hat\mu\ge(1-\epsilon)^2\mathrm{OPT}$ after at most $m_H\lceil\epsilon^{-1}(1+\log_{1+\epsilon}m_H)\rceil=O(m_H(1+\log m_H)/\epsilon^2)$ iterations, and $\Phi(\hat\mu)$ is a feasible packing for <a href="#eq:lp" data-reference-type="eqref" data-reference="eq:lp">[eq:lp]</a> of the same value. Same in PS.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* $\mathrm{RLP}_H$ is a packing LP with nonnegative coefficients and an exact minimum-cost column oracle (Theorem <a href="#thm:reduced-oracle" data-reference-type="ref" data-reference="thm:reduced-oracle">5</a>), so the GK guarantee used by \[DC\] applies and gives $(1-\epsilon)^2\mathrm{OPT}(\mathrm{RLP}_H)=(1-\epsilon)^2\mathrm{OPT}$ (Theorem <a href="#thm:reduced" data-reference-type="ref" data-reference="thm:reduced">4</a>). The iteration bound is Lemma <a href="#lem:gk-iter" data-reference-type="ref" data-reference="lem:gk-iter">6</a> with $m=m_H$, and feasibility of $\Phi(\hat\mu)$ is Theorem <a href="#thm:reduced" data-reference-type="ref" data-reference="thm:reduced">4</a>. ◻
+
+</div>
+
+<div id="thm:proj" class="theorem">
+
+**Theorem 8** (T11. Projection with $r_H$ sweeps). *Let $y$ be class-tied. Fix representatives $u_1,\dots,u_{r_H}$ of $R/H$ and, for each rank $u$, some $\pi_u\in H$ with $\pi_u(u_{i(u)})=u$. (a) SR: $d_y(u,v)=d_y(u_{i(u)},\pi_u^{-1}v)$, so all projected weights $W_{\{u,v\}}$ follow from $r_H$ Dijkstra runs plus $O(n^2)$ look-ups. (b) PS: $D_{hv}(hc)=D_v(c)$, so all directed weights $W_{u,v}=D_v(u)$ follow from $r_H$ destination-rooted DP sweeps plus $O(n^2)$ look-ups. (c) The class-load vector $(\bar A_{o,T})_o$ of the returned tree is obtained from per-representative class-count vectors computed along the same sweeps in $O(Nm_H)$ per sweep, and $O(m_H)$ per logical edge. The tables $\pi_u^{-1}|_R$ cost $O(n^2+gn)$ once, and the classes $O(g(N+|E|)\alpha(N+|E|))$ once (union–find).*
+
+</div>
+
+<div class="proof">
+
+*Proof.* (a) Each $h\in H$ maps $u\to v$ admissible paths bijectively onto $hu\to hv$ admissible paths (Assumption <a href="#ass:adm" data-reference-type="ref" data-reference="ass:adm">1</a>) preserving $y$-cost, since $y_{he}=y_e$. Hence $d_y(hu,hv)=d_y(u,v)$; take $h=\pi_u^{-1}$. (b) Induction on distance to $v$ in the DP of \[DC, §4.3\], using $\sigma\Gamma_v(c)=\Gamma_{\sigma v}(\sigma c)$ and $y_{\sigma e}=y_e$. (c) Link classes are $H$-invariant, so the class-count vector of $\pi_u(P)$ equals that of $P$; along a shortest-path tree (SR) or the DP (PS, with expectations) these vectors satisfy the same recurrence as the distances. The $\pi_u^{-1}|_R$ tables come from a breadth-first search on the *generator graph* on $R$ (often called the Schreier graph): its vertices are the ranks, with an arc $w\to h(w)$ for every rank $w$ and every generator $h$. Start at each representative $u_i$ with $\pi_{u_i}=\mathrm{id}$; when the search first reaches $u=h(w)$ from $w$, set $\pi_u=h\circ\pi_w$, which maps $u_i$ to $u$, and store $\pi_u^{-1}=\pi_w^{-1}\circ h^{-1}$ on $R$, $O(n)$ per rank. ◻
+
+</div>
+
+<div id="thm:roots" class="theorem">
+
+**Theorem 9** (T12. Root-indexed oracles with $r_H$ roots). *If the projected weights are $H$-invariant ($W_{hu,hv}=W_{u,v}$), then $h$ maps spanning in-/out-arborescences rooted at $r$ bijectively and weight-preservingly onto those rooted at $hr$. Consequently: the PS pair oracle needs only the $r_H$ representative roots, $O(r_Hn^2)$ instead of $O(n^3)$; the AllGather/ReduceScatter tuple oracle computes $r_H$ arborescences and maps them by $\pi_r$, $O(r_Hn^2+n^2)$ instead of $O(n^3)$ (using the $O(n^2)$ dense Chu–Liu/Edmonds bound cited by \[DC\]).*
+
+</div>
+
+<div class="proof">
+
+*Proof.* Immediate from invariance: the minimum pair cost is constant on rank classes, and $\pi_r$ applied to a minimum arborescence at $u_{i(r)}$ is a minimum arborescence at $r$. ◻
+
+</div>
+
+<div id="thm:runtime" class="theorem">
+
+**Theorem 10** (T13. Total runtime, SR AllReduce). *Symmetric DualColl computes an implicit (representatives $+H$) packing of value $\ge(1-\epsilon)^2\mathrm{OPT}$ in time $$O\!\left(\frac{m_H(1+\log m_H)}{\epsilon^2}\Bigl[r_H\bigl((|E|+N)\log N+Nm_H\bigr)+n^2\Bigr]\right)$$ plus $O(n^2+g(N+|E|)\alpha)$ preprocessing, versus $O\!\left(\frac{|E|\log|E|}{\epsilon^2}\bigl[n(|E|+N)\log N+n^2\bigr]\right)$ for DualColl. In PS the bracket becomes $r_H(N+|E|+n^2)+n^2$ (the class-count vectors of PS flows depend only on the topology and are precomputed once).*
+
+</div>
+
+<div class="proof">
+
+*Proof.* Theorems <a href="#thm:sym-gk" data-reference-type="ref" data-reference="thm:sym-gk">7</a>, <a href="#thm:proj" data-reference-type="ref" data-reference="thm:proj">8</a>, <a href="#thm:roots" data-reference-type="ref" data-reference="thm:roots">9</a>, plus $O(n^2)$ for the dense MST and $O(m_H)$ for the price update per iteration. ◻
+
+</div>
+
+<div class="remark">
+
+**Remark 3** (Example: $k$-ary fat-tree). With hosts as ranks and the cyclic product group of Corollary <a href="#cor:fattree" data-reference-type="ref" data-reference="cor:fattree">13</a>, $m_H=6$, $r_H=1$, so the iteration count is $O(1/\epsilon^2)$ independent of size and the per-iteration cost is $O((|E|+N)\log N+n^2)$. For a trivial group ($H=\{1\}$) everything reduces to DualColl.
+
+</div>
+
+# Exact optima and exact max-min realization
+
+<div id="thm:simul" class="theorem">
+
+**Theorem 11** (T15. Simultaneous minimizer). *Let $\ell_o=\min_{T\in\mathcal S}\bar A_{o,T}$. Then $\mathrm{OPT}\le\min_{o:\ell_o>0}b_o/\ell_o$. If some $T^\star$ attains $\bar A_{o,T^\star}=\ell_o$ for every $o$ simultaneously, equality holds and $\Phi(\mu^\star\delta_{T^\star})$ with $\mu^\star=\min_o b_o/\ell_o$ is optimal: one tree class suffices.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* By Theorem <a href="#thm:reduced" data-reference-type="ref" data-reference="thm:reduced">4</a>, any feasible $\mu$ satisfies $\ell_o\sum\mu\le\sum_T\bar A_{o,T}\mu_T\le b_o$. Conversely $\mu^\star\delta_{T^\star}$ is $\mathrm{RLP}_H$-feasible; expand by Theorem <a href="#thm:reduced" data-reference-type="ref" data-reference="thm:reduced">4</a>. Some $\ell_o>0$ since $n\ge2$. ◻
+
+</div>
+
+<div id="cor:arc-transitive" class="corollary">
+
+**Corollary 12** (T16. Arc-transitive networks). *If $H$ is transitive on $E$ (so all $C_e=C$), then $\mathrm{OPT}=|E|C/\mathrm{MST}_{\mathrm{hop}}$, where $\mathrm{MST}_{\mathrm{hop}}$ is the minimum over spanning trees on $R$ of $\sum_{\{u,v\}}(h(u,v)+h(v,u))$, $h$ the hop distance. If $S=\emptyset$ and $R=V$, $\mathrm{OPT}=|E|C/(2(n-1))$: bidirectional ring $nC/(n-1)$; $k\times k$ torus ($k\ge3$) $2nC/(n-1)$; $d$-cube $dnC/(2(n-1))$.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* With one class, every minimizer of $\bar A_{E,T}=\sum_eA_{e,T}$ is a simultaneous minimizer, and $\min_T\sum_eA_{e,T}=\mathrm{MST}_{\mathrm{hop}}$ by \[DC\]’s oracle with unit prices. Without switches every spanning tree of $G$ routed on its own links achieves $2(n-1)$, and every logical edge needs $\ge1$ hop each way. Ring, torus ($k\ge3$) and hypercube are arc-transitive via their dihedral/translation–rotation–reflection/cube groups. ◻
+
+</div>
+
+<div id="cor:fattree" class="corollary">
+
+**Corollary 13** (T17. Fat-tree and star). *(a) $k$-ary fat-tree, $k\ge4$ even, ranks $=$ the $n=k^3/4$ hosts, capacities $C_h$ (host–edge), $C_{ea}$ (edge–agg), $C_{ac}$ (agg–core): $$\mathrm{OPT}=\frac n2\min\Bigl\{\frac{C_h}{n-1},\ \frac{C_{ea}}{k^2/2-1},\ \frac{C_{ac}}{k-1}\Bigr\}.$$ (b) Single switch with $n$ ranks, capacity $C$: $\mathrm{OPT}=nC/(2(n-1))$.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* (a) Let $$H=\mathbb Z_k^{\text{pod}}\times\mathbb Z_{k/2}^{\text{edge}}\times\mathbb Z_{k/2}^{\text{host}}\times\mathbb Z_{k/2}^{\text{agg}}\times\mathbb Z_{k/2}^{\text{core}},$$ acting by cyclic shifts of the pod index, the edge-switch index within a pod, the host index under an edge switch, the agg index (shifting the core groups with it), and the core index within a core group. It is transitive on each of the six arc tiers (host$\to$edge, edge$\to$host, edge$\to$agg, agg$\to$edge, agg$\to$core, core$\to$agg); each has $n$ arcs. Lower bounds: every directed logical edge leaves its source host by its unique up-arc and enters its destination by a down-arc, so $\ell_{h\uparrow}=\ell_{h\downarrow}\ge2(n-1)$. A directed logical edge between different edge-switch groups (an edge switch with its hosts) must use an edge$\to$agg arc to leave and an agg$\to$edge arc to enter, and a spanning tree has at least $k^2/2-1$ logical edges between the $k^2/2$ groups, so $\ell_{ea\uparrow},\ell_{ea\downarrow}\ge2(k^2/2-1)$; likewise across the $k$ pods via core arcs, $\ell_{ac\uparrow},\ell_{ac\downarrow}\ge2(k-1)$. The hierarchical tree $T^\star$ (a path inside each group; $k/2-1$ edges joining groups inside each pod, routed edge–agg–edge; $k-1$ edges joining pods, routed through one core; all shortest) meets all six bounds, since it has $k(k/2-1)+(k-1)=k^2/2-1$ inter-group logical edges. Apply Theorem <a href="#thm:simul" data-reference-type="ref" data-reference="thm:simul">11</a> with $b_o=nC_o$. (b) Same argument with the two classes (up, down) under $\mathbb Z_n$; every routed tree has load exactly $2(n-1)$ on each. ◻
+
+</div>
+
+<div id="thm:mmf-exact" class="theorem">
+
+**Theorem 14** (T18. Single-class max-min exactness). *Suppose $\mathrm{RLP}_H$ has an optimal solution supported on a single representative $T^\star$ (e.g. under Theorem <a href="#thm:simul" data-reference-type="ref" data-reference="thm:simul">11</a>). Instantiate every distinct routed tree of $\mathcal O=H\cdot T^\star$ exactly once and let the network allocate by tree-coupled max-min fairness. Then every tree receives exactly $\mathrm{OPT}/|\mathcal O|$ and the aggregate is exactly $\mathrm{OPT}$: no duplication is needed and nothing is lost (compare $(1-\epsilon)^3\mathrm{OPT}$ in \[DC\]’s end-to-end theorem). The same holds for PS pairs.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* In $\Phi(\mathrm{OPT}\,\delta_{T^\star})$ each distinct image appears for $|\mathrm{Stab}_H(T^\star)|$ group elements, hence has rate $X=\mathrm{OPT}/|\mathcal O|$, and this allocation is feasible (Theorem <a href="#thm:reduced" data-reference-type="ref" data-reference="thm:reduced">4</a>). By \[DC\]’s max-min lower bound lemma every instantiated tree gets $\ge X$, so the aggregate is $\ge\mathrm{OPT}$; the max-min allocation is feasible, so the aggregate is $\le\mathrm{OPT}$. Hence every tree gets exactly $X$. ◻
+
+</div>
+
+# Tree count
+
+<div id="thm:sparsify" class="theorem">
+
+**Theorem 15** (T14. Sparsification to $m_H$ representatives). *Let $\mu\ge0$ be feasible for $\mathrm{RLP}_H$ with support $\Sigma$. There is $\mu'$ with support $\subseteq\Sigma$ of size $\le m_H$, $\bar A\mu'=\bar A\mu$ and $\sum\mu'\ge\sum\mu$, computable in $O(|\Sigma|m_H^3)$ arithmetic operations. Hence $\Phi(\mu')$ is feasible, no worse, and has at most $\sum_{T\in\mathrm{supp}\mu'}|H\cdot T|\le m_H|H|$ distinct trees.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* If $|\Sigma|>m_H$, the columns $\bar A_{\cdot,T}$, $T\in\Sigma$, are dependent: pick $d\ne0$ supported on $\Sigma$ with $\bar Ad=0$, and $\mathbf 1^\top d\ge0$ (replace $d$ by $-d$ if needed). Each column is nonnegative and nonzero (every tree uses some arc), so $\bar Ad=0$ forces $d$ to have a negative entry. Move to $\mu+td$ with the largest $t>0$ keeping $\mu+td\ge0$; one support entry vanishes, loads are unchanged and the value does not decrease. Repeat; each step is one $m_H\times(m_H+1)$ null-space computation if we keep at most $m_H+1$ active columns. ◻
+
+</div>
+
+<div id="thm:sym-dup" class="theorem">
+
+**Theorem 16** (T19. Sharper duplication for symmetric allocations). *Let the explicit allocation be $H$-symmetric with $r$ classes of distinct trees, all of size $s$ ($k=rs$ trees), per-tree rate $\alpha_i$ on class $i$. \[DC\]’s Algorithm 3 with scale $y$ yields guaranteed aggregate bandwidth within a factor $1+(r-1)/(yr)$ of $\sum a$, instead of $1+(k-1)/(yk)$, using at most $s(yr+r-1)$ copies. For $r=1$ it is exact with $y=1$.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* $\sum_{\text{trees}}\lfloor a/X\rfloor\ge yk$ iff $\sum_{i\le r}\lfloor\alpha_i/X\rfloor\ge yr$, so $X^\star$ coincides with the $X^\star$ of the $r$-value instance $(\alpha_i)$. \[DC\]’s duplication theorem for that instance gives $\sum_i\alpha_i\le X^\star(yr+r-1)$ and $\sum_i\lfloor\alpha_i/X^\star\rfloor\le yr+r-1$. Multiply by $s$; the guaranteed bandwidth is $X^\star\cdot\#\text{copies}\ge X^\star yrs$. ◻
+
+</div>
+
+<div id="thm:tree-lb" class="theorem">
+
+**Theorem 17** (T20. Symmetric packings need many trees). *If $H$ is transitive on $R$, every nonzero $H$-invariant packing uses at least $n/2$ distinct routed trees, and at least $n$ if every tree in its support has a central vertex (not a central edge).*
+
+</div>
+
+<div class="proof">
+
+*Proof.* The support is $H$-invariant, hence a union of classes. If $hT=T$, then $h|_R$ is an automorphism of the logical tree, so it fixes the tree’s center (automorphisms map leaves to leaves, hence commute with deleting all leaves; iterate). If the center is a vertex $c$, $\mathrm{Stab}_H(T)\le\mathrm{Stab}_H(c)$ and $|HT|\ge|Hc|=n$. If it is an edge $\{a,b\}$, $\mathrm{Stab}_H(\{a,b\})$ contains $\mathrm{Stab}_H(a)\cap\mathrm{Stab}_H(b)$ with index $\le2$, so $|\mathrm{Stab}_H(T)|\le2|H|/n$ and $|HT|\ge n/2$. ◻
+
+</div>
+
+<div id="prop:star2" class="proposition">
+
+**Proposition 18** (T21. Two trees suffice on a star). *On a single switch with $n\ge4$ even ranks and capacity $C$, let $P$ be a Hamiltonian path with ends $a,b$ and $D$ the double star with centers $a,b$ (edge $ab$, each center adjacent to $n/2-1$ of the other ranks). Rates $\lambda_P=\frac{C(n-2)}{2(n-1)}$, $\lambda_D=\frac{C}{n-1}$ give $\mathrm{OPT}=\frac{nC}{2(n-1)}$. No single tree is optimal. Hence, by Theorem <a href="#thm:tree-lb" data-reference-type="ref" data-reference="thm:tree-lb">17</a>, any rank-transitive symmetric optimum uses at least $n/4$ times as many trees as necessary.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* A routed tree loads rank $u$’s up- and down-arc by $\deg_T(u)$ per unit rate. Rank loads: $a,b$: $\lambda_P+\frac n2\lambda_D=C$; others: $2\lambda_P+\lambda_D=C$. The value is $\frac{nC}{2(n-1)}$, optimal by Corollary <a href="#cor:fattree" data-reference-type="ref" data-reference="cor:fattree">13</a>(b). At $\mathrm{OPT}$ the total up-load is $2(n-1)\mathrm{OPT}=nC$, so every up-arc is saturated; one tree would need all degrees equal, impossible for $n\ge3$. ◻
+
+</div>
+
+# Logical-link classes and exact repacking
+
+A *routed logical link* is $\rho=(\{u,v\},P_{u,v},P_{v,u})$; its physical load is $a_e(\rho)$, the number of times $e$ occurs on its two paths, so $A_{e,T}=\sum_{\rho\in T}a_e(\rho)$. $H$ acts on routed logical links; their classes are the *logical-link classes* $\mathcal L_H$. The route must be part of the object: in a fat-tree, shifting the core index fixes two hosts in different pods but moves the core their route uses. (In PS the route is determined by the ordered pair, so the classes are classes of ordered rank pairs.) For $c\in\mathcal L_H$ and a link class $o$, $a_o(c)=\sum_{e\in o}a_e(\rho)$ is the same for all $\rho\in c$ (Lemma <a href="#lem:invariance" data-reference-type="ref" data-reference="lem:invariance">1</a>). The *count vector* of $T$ is $\nu_c(T)=|\{\rho\in T:\rho\in c\}|$.
+
+<div id="lem:counts" class="lemma">
+
+**Lemma 19** (T22. Only counts matter). *$\bar A_{o,T}=\sum_{c\in\mathcal L_H}\nu_c(T)\,a_o(c)$. Hence the column of $T$ in $\mathrm{RLP}_H$ depends only on $\nu(T)$: trees with the same count vector are interchangeable.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* $\bar A_{o,T}=\sum_{e\in o}\sum_{\rho\in T}a_e(\rho)=\sum_{\rho\in T}a_o(c(\rho))$; group by class. ◻
+
+</div>
+
+<div id="lem:xload" class="lemma">
+
+**Lemma 20** (T23. Logical load of the symmetric expansion). *$\Phi(\mu)$ places on every routed logical link $\rho$ the rate $x_\rho=\sum_T\mu_T\,\nu_{c(\rho)}(T)/|c(\rho)|$; in particular $x$ is constant on every logical-link class.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* As in Theorem <a href="#thm:reduced" data-reference-type="ref" data-reference="thm:reduced">4</a>: the rate on $\rho$ is $\sum_T\mu_T\frac1{|H|}\sum_h[h^{-1}\rho\in T]$, and $h^{-1}\rho$ hits each member of $c(\rho)$ exactly $|H|/|c(\rho)|$ times. ◻
+
+</div>
+
+<div id="thm:repack" class="theorem">
+
+**Theorem 21** (T24. Exact repacking). *Let $\mu$ be feasible for $\mathrm{RLP}_H$ and $x$ as in Lemma <a href="#lem:xload" data-reference-type="ref" data-reference="lem:xload">20</a>. If routed trees $T_1,\dots,T_t$ and weights $w_i\ge0$ satisfy $\sum_iw_i\mathbf 1_{T_i}=x$ (as vectors indexed by routed logical links), then $\{(T_i,w_i)\}$ is a feasible packing with the same value $\sum\mu$ and exactly the same physical load on every link as $\Phi(\mu)$. Such a decomposition exists with $t\le L_x$, where $L_x=|\{\rho:x_\rho>0\}|=\sum_{c:\,N_c>0}|c|$ is the number of routed logical links that carry load, and $N_c=\sum_T\mu_T\nu_c(T)$; this bound does not depend on $|H|$.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* Physical loads are linear in the logical load: $\sum_iw_iA_{e,T_i}=\sum_\rho x_\rho a_e(\rho)$, which is the load of $\Phi(\mu)$. Each tree has $n-1$ logical links, so $\sum_iw_i=\sum_\rho x_\rho/(n-1)$, which equals the value of $\Phi(\mu)$ by the same identity. Existence: the trees of $\Phi(\mu)$ already give a nonnegative solution of the linear system $\sum_Tw_T\mathbf 1_T=x$ over routed trees supported on $\{\rho:x_\rho>0\}$, a system with $L_x$ equations; a basic nonnegative solution has at most that many nonzeros. ◻
+
+</div>
+
+<div class="remark">
+
+**Remark 4**. A basic decomposition can be found by column generation for the LP $\{w\ge0:\sum_Tw_T\mathbf 1_T=x\}$ with \[DC\]’s MST oracle as pricing. A polynomial-time guarantee needs a cited result (ellipsoid with the MST oracle, or a matroid-base-polytope decomposition algorithm); I have not checked those here.
+
+</div>
+
+<div id="prop:repack-lb" class="proposition">
+
+**Proposition 22** (T25. Limits of exact repacking). *(a) Every decomposition in Theorem <a href="#thm:repack" data-reference-type="ref" data-reference="thm:repack">21</a> has $t\ge L_x/(n-1)$. (b) On a single switch with $H$ the full symmetric group on the ranks, there is one logical-link class (all pairs), so for every $\mu$ the target $x$ is uniform on all $\binom n2$ pairs and $t\ge n/2$. (c) On a single switch with $H=\mathbb Z_n$ (rotations) and a Hamiltonian path $0\text{--}1\text{--}\cdots\text{--}(n-1)$ as the only representative, $x$ is uniform on the $n$ pairs $\{i,i+1\}$ and exactly $n$ trees are needed. By contrast, Proposition <a href="#prop:star2" data-reference-type="ref" data-reference="prop:star2">18</a> reaches $\mathrm{OPT}$ with 2 trees by matching physical loads only.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* (a) Each tree covers $n-1$ links of $\{\rho:x_\rho>0\}$, and every link of the support must be covered. (b) Apply (a). (c) Trees inside the $n$-cycle are the cycle minus one link; the link $\{i,i+1\}$ receives $\sum_jw_j-w_i$, so equal coverage forces all $n$ weights equal and positive. ◻
+
+</div>
+
+# A faster oracle from class counts
+
+Under class-tied prices every rank pair has a minimum-cost route, and symmetric pairs have equal minimum cost. Let $\mathcal C_H$ be the set of *pair classes* (classes of unordered rank pairs), $p_H=|\mathcal C_H|$. For $c\in\mathcal C_H$ let $W_c$ be the common projected weight of its pairs, fix a minimum-cost route of one representative pair, route every other pair of $c$ along an image of it (images of a minimum-cost route are minimum-cost by Theorem <a href="#thm:proj" data-reference-type="ref" data-reference="thm:proj">8</a>), and let $a_o(c)$ be the class-load vector of these routes (the same for all of them, Lemma <a href="#lem:counts" data-reference-type="ref" data-reference="lem:counts">19</a>). If several minimum-cost routes tie, any fixed choice works. For a set $\mathcal S$ of pair classes, $\kappa(\mathcal S)$ is the number of connected components of the graph on $R$ whose edges are all pairs in the classes of $\mathcal S$.
+
+<div id="thm:class-kruskal" class="theorem">
+
+**Theorem 23** (T26. Class-by-class Kruskal). *Order the pair classes $c_1,\dots,c_{p_H}$ by nondecreasing $W_c$ (ties arbitrary) and let $\kappa_j=\kappa(\{c_1,\dots,c_j\})$, $\kappa_0=n$. Then some minimum spanning tree of the projected graph uses exactly $\nu_{c_j}=\kappa_{j-1}-\kappa_j$ pairs of class $c_j$, its cost is $\sum_j\nu_{c_j}W_{c_j}$, and its column in $\mathrm{RLP}_H$ is $\bar A_o=\sum_j\nu_{c_j}a_o(c_j)$. Hence the oracle for $\mathrm{RLP}_H$ needs only one weight and one route per pair class and the component counts $\kappa_j$; it never builds the $n^2$ projected graph or an explicit tree. The counts $\kappa_j$ can always be maintained by union–find, adding all pairs of each scanned class ($O(n^2\alpha(n))$ in the worst case, stopping once $\kappa_j=1$); Theorem <a href="#thm:regular" data-reference-type="ref" data-reference="thm:regular">24</a> computes them much faster when the rank symmetry is regular.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* Run Kruskal with the pairs listed class by class in the order above. Kruskal returns a minimum spanning tree for any tie order. A pair is added iff it joins two components, so while scanning class $c_j$ the number of added pairs equals the drop in the number of components; after the scan the components are exactly those of the graph of all pairs in $c_1,\dots,c_j$, i.e. $\kappa_j$. The cost and the column follow from Lemma <a href="#lem:counts" data-reference-type="ref" data-reference="lem:counts">19</a>, routing each added pair along an image of its class’s minimum-cost route. ◻
+
+</div>
+
+<div id="thm:regular" class="theorem">
+
+**Theorem 24** (T27. Near-linear oracle for regular rank symmetry). *Suppose $H$ acts on $R$ through a group $A$ with $|A|=n$ acting regularly (identify rank $x\cdot u_0$ with $x\in A$). Then: (a) the pair classes are $\{a,a^{-1}\}$, $a\ne e$, and $W_a=d_y(e,a)+d_y(e,a^{-1})$, so one Dijkstra (or PS sweep) from $u_0$ gives all $W_c$; (b) after adding classes $a_1,\dots,a_j$ the components are the left cosets of $\langle a_1,\dots,a_j\rangle$, so $\kappa_j=n/|\langle a_1,\dots,a_j\rangle|$; (c) at most $\log_2n$ classes have $\nu_c>0$; (d) one oracle call costs $O((|E|+N)\log N+N\log n+n\log^2n)$ group operations ($O(n\log n)$ for the last term when $A$ is abelian), instead of $O((|E|+N)\log N+n^2)$ (T11) and DualColl’s $O(n(|E|+N)\log N+n^2)$.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* (a) The class of $\{e,a\}$ is $\{\{x,xa\}:x\in A\}$, which contains $\{a,e\}=\{a,a\cdot a^{-1}\}$, so $a$ and $a^{-1}$ give the same class and nothing else does. $d_y(a,e)=d_y(a^{-1}a,a^{-1})=d_y(e,a^{-1})$ by invariance (Theorem <a href="#thm:proj" data-reference-type="ref" data-reference="thm:proj">8</a>). (b) The graph with edges $\{x,xa_i\}$ connects $x$ exactly to $x\langle a_1,\dots,a_j\rangle$. (c) $\nu_{c_j}>0$ iff the subgroup grows, and by Lagrange it then at least doubles. (d) Sorting $p_H\le n-1$ classes costs $O(n\log n)$. Keep the current subgroup as a bitmap: testing $a_j\in S$ is $O(1)$; when it fails, compute $\langle S,a_j\rangle$ by breadth-first closure under the at most $\log_2n+1$ generators collected so far, $O(n\log n)$ (abelian: union of the cosets $S+ia_j$, $O(n)$), and this happens at most $\log_2 n$ times. Reading the routes of the $\le\log_2n$ used classes costs $O(N\log n)$. Stop as soon as $\kappa_j=1$. ◻
+
+</div>
+
+<div class="remark">
+
+**Remark 5** (T27 in plain terms). *Symmetries form a group.* Doing one symmetry after another is a symmetry, undoing a symmetry is a symmetry, and “do nothing” is one. That is all “group” means here.
+
+*Acting regularly on the ranks* means: for any two ranks $u,v$ there is exactly one symmetry (as a permutation of the ranks) taking $u$ to $v$. Then we can name each rank by that unique symmetry from a fixed rank $u_0$, and every symmetry becomes a “shift” of these names. Ring with rotations: rank $u$ is “rotate by $u$”, names are $\mathbb Z_n$, and symmetries are $x\mapsto x+s$. Torus with translations: names $(i,j)\in\mathbb Z_k^2$. Hypercube: bit strings, symmetries $x\mapsto x\oplus s$. Fat-tree: (pod, edge index, host index) with cyclic shifts. Not regular: the ring with rotations *and* reflections, since both a rotation and a reflection take $0$ to $3$.
+
+*Pair classes are differences.* The class of the pair $\{0,a\}$ is everything a shift can turn it into, $\{x,x+a\}$ for all $x$: all pairs at “difference” $\pm a$.
+
+*Components are cosets.* After adding the classes $\pm a_1,\dots,\pm a_j$, rank $x$ is joined to $x\pm a_i$, hence by paths to $x+s$ for every $s$ that is a sum of $\pm a_i$’s. These sums form the *subgroup generated* by $a_1,\dots,a_j$, written $\langle a_1,\dots,a_j\rangle$ (closed under adding and negating). So the component of $x$ is $x+\langle a_1,\dots,a_j\rangle$, a *coset*. All cosets have the same size $|\langle a_1,\dots,a_j\rangle|$ and split the $n$ ranks, so there are $\kappa_j=n/|\langle a_1,\dots,a_j\rangle|$ components.
+
+*Example* ($n=12$ ring, rotations). Add $\pm4$: $\langle4\rangle=\{0,4,8\}$, so the components are $\{0,4,8\}$, $\{1,5,9\}$, $\{2,6,10\}$, $\{3,7,11\}$ and $\kappa=12/3=4$, so the MST takes $12-4=8$ links of class $\pm4$. Add $\pm6$: $\langle4,6\rangle=\{0,2,\dots,10\}$, $\kappa=2$ (evens, odds), 2 more links. Add $\pm3$: $\langle4,6,3\rangle=\mathbb Z_{12}$, $\kappa=1$, 1 more link; total $8+2+1=11=n-1$. Any further class adds nothing.
+
+*Why at most $\log_2n$ classes are used.* A class contributes links only if it enlarges the subgroup; subgroup sizes divide $n$ (Lagrange), so each enlargement at least doubles the size.
+
+</div>
+
+<div id="cor:fast-total" class="corollary">
+
+**Corollary 25** (T28. Total runtime with the fast oracle). *Under the hypothesis of Theorem <a href="#thm:regular" data-reference-type="ref" data-reference="thm:regular">24</a>, symmetric DualColl reaches $(1-\epsilon)^2\mathrm{OPT}$ in $O\!\left(\frac{m_H(1+\log m_H)}{\epsilon^2}\bigl[(|E|+N)\log N+n\log^2n\bigr]\right)$, returning representatives as count vectors (realized as explicit trees, or repacked by Theorem <a href="#thm:repack" data-reference-type="ref" data-reference="thm:repack">21</a>, only once at the end). Examples with regular rank symmetry: rings ($\mathbb Z_n$), tori ($\mathbb Z_k^2$), hypercubes ($\mathbb Z_2^d$), single switch ($\mathbb Z_n$), $k$-ary fat-tree ($\mathbb Z_k\times\mathbb Z_{k/2}^2$ on hosts). For the fat-tree, $m_H=6$ and $|E|,N=\Theta(n)$, so this is $O(n\log^2n/\epsilon^2)$ versus DualColl’s $O(n^3\log^2 n/\epsilon^2)$.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* Theorem <a href="#thm:sym-gk" data-reference-type="ref" data-reference="thm:sym-gk">7</a> with the oracle of Theorems <a href="#thm:class-kruskal" data-reference-type="ref" data-reference="thm:class-kruskal">23</a> and <a href="#thm:regular" data-reference-type="ref" data-reference="thm:regular">24</a>; the price update touches $m_H$ classes and the column has $\le\log_2n$ nonzero terms, both within the bracket since $m_H\le|E|$. For the fat-tree, DualColl’s bound is $\frac{|E|\log|E|}{\epsilon^2}\cdot n(|E|+N)\log N=\Theta(n\log n)\cdot\Theta(n^2\log n)/\epsilon^2$. ◻
+
+</div>
+
+# How many trees are needed under packet spraying?
+
+In the PS model a column is a pair $P=(R_{\mathrm{in}},D_{\mathrm{out}})$ determined by its directed logical links, i.e. by ordered rank pairs: the routing fractions $p_e(F)$ are fixed by the topology. Let $H_R$ be the permutation group that $H$ induces on the ranks, and $K$ the symmetries that fix every rank (so $|H_R|=|H|/|K|$). The question is whether the logical load $x$ of an RLP solution can be covered exactly by far fewer than $L_x$ pairs ($L_x$ can be $\Theta(n^2)$).
+
+<div id="thm:ps-class" class="theorem">
+
+**Theorem 26** (T30. PS tree classes have at most $|H_R|$ members). *In the PS model, $kP=P$ for every $k\in K$, so every class of symmetric pairs has at most $|H_R|$ members. Combined with Theorem <a href="#thm:sparsify" data-reference-type="ref" data-reference="thm:sparsify">15</a>, any solution of $\mathrm{RLP}_H$ (in particular the GK output of Theorem <a href="#thm:sym-gk" data-reference-type="ref" data-reference="thm:sym-gk">7</a>) can be realized with at most $m_H\cdot|H_R|$ pairs, without loss. If $H_R$ acts regularly on the ranks ($|H_R|=n$) this is at most $m_H\,n$: for the $k$-ary fat-tree ($m_H=6$) at most $6n$; for the torus with translations ($m_H=4$) at most $4n$.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* $k$ fixes every rank, so it maps each directed logical link $(u,v)$ to itself, hence fixes $R_{\mathrm{in}}$ and $D_{\mathrm{out}}$. The class $H\cdot P$ is therefore the image of $H_R$ acting on $P$, of size at most $|H_R|$. Sparsify to at most $m_H$ representatives (Theorem <a href="#thm:sparsify" data-reference-type="ref" data-reference="thm:sparsify">15</a>) and expand each. ◻
+
+</div>
+
+<div id="lem:ps-count" class="lemma">
+
+**Lemma 27** (T31. Counting lower bound). *Any exact cover of $x$ by pairs uses at least $L_x/(2(n-1))\le n/2$ pairs. So counting alone never forces more than $n/2$; a $\Theta(n^2)$ lower bound must come from somewhere else.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* A pair has $2(n-1)$ directed logical links, every loaded link must be in some pair, and $L_x\le n(n-1)$. ◻
+
+</div>
+
+<div id="thm:ps-lb" class="theorem">
+
+**Theorem 28** (T32. Weak symmetry can force $\Theta(n^2)$ trees). *Let the physical network be the complete graph on $n\ge4$ ranks (no switches, every pair joined by a full-duplex link), so every logical link is routed on its direct link in both models. Let $H$ be any group of rank permutations, and let $d_H$ be the number of classes of symmetric undirected links. For almost every choice of $H$-invariant capacities in a neighbourhood of the uniform capacities, *every* optimal packing (PS pairs or SR trees) uses at least $d_H$ trees. In particular:*
+
+- *$H=\{\mathrm{id}\}$: $d_H=n(n-1)/2$;*
+
+- *$H=\{\mathrm{id},\ u\mapsto-u \bmod n\}$ ($n$ odd, a nontrivial symmetry): $d_H=(n^2-1)/4$;*
+
+- *$H=\mathbb Z_n$ (rotations): $d_H=\lfloor n/2\rfloor$, so only a linear bound.*
+
+*Hence the hypothesis “symmetry always allows $o(n^2)$ trees” is false for weak symmetry; any $o(n^2)$ statement must assume enough symmetry (e.g. few link classes).*
+
+</div>
+
+<div class="proof">
+
+*Proof.* *All links saturated.* A PS pair uses exactly $2(n-1)$ arcs (an SR tree likewise, $n-1$ links in each direction), so summing the capacity constraints gives $\mathrm{OPT}\le\Lambda:=\sum_eC_e/(2(n-1))$, with equality iff every arc is saturated, i.e. iff the optimal packing satisfies $\sum_P\lambda_Pv_P=C$, where $v_P=\mathbf 1_{R_{\mathrm{in}}}+\mathbf 1_{D_{\mathrm{out}}}$. This is attainable iff $C/\Lambda\in Q:=\mathrm{conv}\{v_P\}$.
+
+*$Q$ contains a neighbourhood of the uniform vector.* All $v_P$ have coordinate sum $2(n-1)$. Start from the pair of stars at root $r$ ($u\to r$ and $r\to u$ for all $u$). Re-hanging one out-arc $r\to v$ as $w\to v$ changes $v_P$ by $e_{(w,v)}-e_{(r,v)}$; re-hanging one in-arc $u\to r$ as $u\to w$ changes it by $e_{(u,w)}-e_{(u,r)}$. Chaining such moves (possible for $n\ge4$) gives $e_a-e_b$ for any two arcs, so the affine hull of $Q$ is the whole hyperplane of coordinate sum $2(n-1)$. The average of all vertices of $Q$ is invariant under all rank permutations, which are transitive on arcs, so it is the uniform vector $\bar u$; the average of all vertices lies in the relative interior. Hence there is a neighbourhood $U$ of $\bar u$ in that hyperplane with $U\subseteq Q$, and for capacities $C$ with $C/\Lambda\in U$ every optimal packing satisfies $\sum_P\lambda_Pv_P=C$ exactly. (SR: the same argument with spanning-tree vectors on undirected links.)
+
+*Genericity.* Let $F$ be the space of capacity vectors that are $H$-invariant and equal in both directions; $\dim F=d_H$. If $C=\sum_{P\in S}\lambda_Pv_P$ with $|S|<d_H$, then $C$ lies in $\mathrm{span}\{v_P:P\in S\}\cap F$, a subspace of dimension $<d_H$. There are finitely many sets $S$, so these $C$ form a measure-zero subset of $F$. Every other $C\in F$ with $C/\Lambda\in U$ needs at least $d_H$ pairs.
+
+*Counting $d_H$.* Trivial group: all $\binom n2$ links. Reflection with $n$ odd: it fixes the $(n-1)/2$ links $\{u,-u\}$ and pairs up the remaining $\binom n2-\frac{n-1}2$ links, giving $\frac{(n-1)^2}{4}+\frac{n-1}{2}=\frac{n^2-1}{4}$ classes. Rotations: links are classified by chord length, $\lfloor n/2\rfloor$ classes. ◻
+
+</div>
+
+<div class="remark">
+
+**Remark 6**. Theorems <a href="#thm:ps-class" data-reference-type="ref" data-reference="thm:ps-class">26</a> and <a href="#thm:ps-lb" data-reference-type="ref" data-reference="thm:ps-lb">28</a> bracket the answer by the amount of symmetry. With rich symmetry (rank-regular, few link classes) $O(m_Hn)$ pairs suffice, far below $L_x$. With weak symmetry, $\Theta(n^2)$ can be unavoidable. The open middle case is rank-regular symmetry with many link classes, e.g. the complete graph with circulant capacities: there T30 gives $\lfloor n/2\rfloor\cdot n\approx n^2/2$ while T32 gives only $\lfloor n/2\rfloor$. Theorem <a href="#thm:circ-cover" data-reference-type="ref" data-reference="thm:circ-cover">30</a> below settles this test case: near-uniform circulant loads are covered by at most $7n-10$ pairs, so the answer there is $\Theta(n)$; the general rank-transitive case is P6.
+
+</div>
+
+## Near-uniform circulant loads need only $O(n)$ pairs
+
+The test case of P6 is the complete graph with $H\supseteq\mathbb Z_n$ (rotations $u\mapsto u+1$) and generic near-uniform circulant capacities, where every optimal packing has logical load $x=C$ (proof of Theorem <a href="#thm:ps-lb" data-reference-type="ref" data-reference="thm:ps-lb">28</a>). Here the logical-link classes are the *chord classes* $D_d=\{\{u,u+d\}:u\in\mathbb Z_n\}$, $d=1,\dots,\lfloor n/2\rfloor$, so $x$ is constant on each $D_d$ in both directions. Theorem <a href="#thm:circ-cover" data-reference-type="ref" data-reference="thm:circ-cover">30</a> shows that every such $x$ near the uniform load is covered exactly by at most $7n-10$ pairs, none of them symmetric. Hence in this family the $\Theta(n^2)$ alternative of P6 is ruled out, and Lemma <a href="#lem:dH" data-reference-type="ref" data-reference="lem:dH">29</a> shows that the saturation-plus-dimension argument of Theorem <a href="#thm:ps-lb" data-reference-type="ref" data-reference="thm:ps-lb">28</a> can never give more than $n-1$ for any rank-transitive symmetry of the complete graph.
+
+Throughout this subsection the physical network is the complete graph on $R=\mathbb Z_n$ with direct links, $n\ge4$, so a routed logical link is an unordered pair $\{u,v\}$ with its two direct arcs, and we identify a spanning tree $T$ with its indicator $\mathbf 1_T\in\mathbb R^{\binom n2}$. For a spanning tree $T$ let $P(T)$ be the PS pair whose in- and out-arborescence are both $T$ (any root): it loads every arc of $T$ once in each direction and no other arc, so $\mathbf 1_{P(T)}$ is $\mathbf 1_T$ in both directions.
+
+<div id="lem:dH" class="lemma">
+
+**Lemma 29** (T35. Rank-transitive symmetry of $K_n$ has at most $n-1$ link classes). *If $H$ acts transitively on the $n$ ranks of the complete graph, then the number $d_H$ of classes of symmetric undirected links is at most $n-1$. Consequently the genericity argument of Theorem <a href="#thm:ps-lb" data-reference-type="ref" data-reference="thm:ps-lb">28</a> (“the load lies in a $d_H$-dimensional space, so generic loads need $\ge d_H$ trees”) cannot force more than $n-1$ trees under rank-transitive symmetry.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* Every undirected link $\{u,v\}$ is symmetric to a link at rank $0$: pick $h\in H$ with $h(u)=0$. So every class contains one of the $n-1$ links at $0$. ◻
+
+</div>
+
+<div id="thm:circ-cover" class="theorem">
+
+**Theorem 30** (T36. Near-uniform circulant loads are covered by $7n-10$ pairs). *Let $n\ge4$. There is an explicit family $\mathcal F_n$ of at most $7n-10$ spanning trees of $K_n$ and a number $\eta_n>0$ with the following property. Let $x$ be any logical load that is constant on each chord class and in both directions, $x_{(u,v)}=x_{(v,u)}=c_{d(u,v)}$ with $d(u,v)=\min(v-u,u-v)\bmod n$, and let $\bar c$ be the average of the $c_d$ over the $\binom n2$ links. If $|c_d-\bar c|\le\eta_n\bar c$ for all $d$, then there are weights $w_T\ge0$, $T\in\mathcal F_n$, with $$\sum_{T\in\mathcal F_n}w_T\,\mathbf 1_{P(T)}=x .$$ In particular, in the PS test case of P6 (complete graph, $H\supseteq\mathbb Z_n$, $H$-invariant capacities $C$ in the neighbourhood of uniform where Theorem <a href="#thm:ps-lb" data-reference-type="ref" data-reference="thm:ps-lb">28</a> forces $x=C$, intersected with the neighbourhood $|C_d-\bar C|\le\eta_n\bar C$), *every* optimal packing’s logical load is covered by at most $7n-10=O(n)$ pairs, which by Theorem <a href="#thm:repack" data-reference-type="ref" data-reference="thm:repack">21</a> form an optimal packing with the same physical loads.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* Write $e_{uv}$ for the unit vector of link $\{u,v\}$ (indices mod $n$), $s_r=\mathbf 1_{\mathrm{star}(r)}=\sum_{u\ne r}e_{ru}$, $J=\sum_{d}\mathbf 1_{D_d}$ the all-ones vector, and $h=\lfloor n/2\rfloor$. We exhibit $\mathcal F_n$, prove that (i) every $\mathbf 1_{D_d}$ lies in $\mathrm{span}\{\mathbf 1_T:T\in\mathcal F_n\}$ and (ii) $J=\sum_{T\in\mathcal F_n}\beta_T\mathbf 1_T$ with every $\beta_T>0$, and then conclude by perturbation.
+
+*The family.* It has three parts.
+
+- *Stars:* $\mathrm{star}(r)$, $r\in\mathbb Z_n$ ($n$ trees).
+
+- *Exchange trees:* for $v=1,\dots,n-2$, $$\begin{aligned}
+  t_v&=\mathrm{star}(0)-\{0,v{+}1\}+\{v,v{+}1\}, &
+  b'_v&=\mathrm{star}(v)-\{v,v{+}1\}+\{0,v{+}1\},\\
+  t'_v&=\mathrm{star}(0)-\{0,v\}+\{v,v{+}1\}, &
+  b_v&=\mathrm{star}(v{+}1)-\{v,v{+}1\}+\{0,v\}.
+  \end{aligned}$$ Each is a star with one leaf re-hung to another leaf, hence a spanning tree ($4(n-2)$ trees). They satisfy $$\label{eq:exch}
+  t_v+b'_v=s_0+s_v,\qquad t'_v+b_v=s_0+s_{v+1},\qquad
+  t'_v-t_v=e_{0v}-e_{0,v+1}.$$
+
+- *Chord trees:* for each $\delta\in\{1,\dots,n-1\}$ with $2\delta\ne n$ let $g=\gcd(\delta,n)$. The chord graph $D_\delta$ ($=D_{n-\delta}$) is the disjoint union of the $g$ cycles $Z_j=(j,j+\delta,j+2\delta,\dots)$, $j=0,\dots,g-1$, each of length $n/g\ge3$. Put $$\begin{aligned}
+  O_\delta&=D_\delta-\{0,\delta\}-\{\{j,j{+}\delta\}:1\le j<g\}+\{\{0,j\}:1\le j<g\},\\
+  S_\delta&=\mathrm{star}(0)-\{\{0,j\}:1\le j<g\}+\{\{j,j{+}\delta\}:1\le j<g\}.
+  \end{aligned}$$ $O_\delta$ removes one link from each cycle $Z_j$, leaving $g$ vertex-disjoint paths that together cover $\mathbb Z_n$, and joins the path through $0$ to the path through $j$ ($1\le j<g$) by $\{0,j\}$, a link not in $D_\delta$ (since $j\equiv\pm\delta$ would give $g\mid j$); it has $n-g+(g-1)=n-1$ links and is connected, hence a spanning tree. $S_\delta$ is $\mathrm{star}(0)$ with the leaves $1,\dots,g-1$ re-hung to $1+\delta,\dots,g-1+\delta$. These targets are distinct, and none of them is $0$ or one of the detached leaves: $j+\delta\equiv k\pmod n$ with $0\le k<g$ would give $g\mid(k-j)$ (as $g$ divides $\delta$ and $n$), hence $k=j$ and $\delta\equiv0$, impossible. So each detached leaf is re-attached to a vertex still joined to $0$, and $S_\delta$ is a spanning tree; for $g=1$ it is $\mathrm{star}(0)$ itself. If $n$ is even we also need the perfect matching $D_h$ ($2h=n$): put $$O_h=D_h+\{\{0,j\}:h<j<n\},\qquad O'_h=D_h+\{\{0,j\}:0<j<h\}.$$ $O_h$ joins $0$ to one endpoint of every matching link other than its own $\{0,h\}$ (the links $\{j,j+h\}$, $0<j<h$, have exactly one endpoint in $\{h{+}1,\dots,n{-}1\}$), so it is a spanning tree with $h+(h-1)=n-1$ links; likewise $O'_h$. This part has at most $2(n-1)$ trees.
+
+In total $|\mathcal F_n|\le n+4(n-2)+2(n-1)=7n-10$. The chord trees satisfy $$\label{eq:chord}
+\mathbf 1_{O_\delta}+\mathbf 1_{S_\delta}=\mathbf 1_{D_\delta}+s_0-e_{0\delta}\quad(2\delta\ne n),\qquad
+\mathbf 1_{O_h}+\mathbf 1_{O'_h}=2\cdot\mathbf 1_{D_h}+s_0-e_{0h}\quad(n\text{ even}).$$ Summing <a href="#eq:chord" data-reference-type="eqref" data-reference="eq:chord">[eq:chord]</a> over all $\delta\in\{1,\dots,n-1\}$ (each chord class $D_d$ with $2d\ne n$ appears twice, as $\delta=d$ and $\delta=n-d$, and $\sum_{\delta=1}^{n-1}e_{0\delta}=s_0$) gives $$\label{eq:sumchord}
+\sum_{\text{chord trees }T}\mathbf 1_T=2J+(n-2)\,s_0 .$$ (For $n$ odd there are $n-1$ terms $s_0$ and the $e_{0\delta}$ sum to $s_0$; for $n$ even there are $n-2$ terms $s_0$ from $2\delta\ne n$ plus one from $O_h+O'_h$, and again the $e_{0\delta}$ sum to $s_0$.)
+
+*(i) Span.* By <a href="#eq:exch" data-reference-type="eqref" data-reference="eq:exch">[eq:exch]</a>, $e_{0v}-e_{0,v+1}\in\mathrm{span}\,\mathcal F_n$ for $1\le v\le n-2$, hence $e_{0j}-e_{0k}$ for all $j,k\ne0$, hence $e_{0j}=\frac1{n-1}\bigl(s_0+\sum_{k\ne0}(e_{0j}-e_{0k})\bigr)\in\mathrm{span}\,\mathcal F_n$ for every $j$. Then $\sum_{1\le j<g}e_{j,j+\delta}=\mathbf 1_{S_\delta}-s_0+\sum_{1\le j<g}e_{0j}\in\mathrm{span}\,\mathcal F_n$, and so $$\mathbf 1_{D_\delta}=\mathbf 1_{O_\delta}+e_{0\delta}+\sum_{1\le j<g}e_{j,j+\delta}-\sum_{1\le j<g}e_{0j}\in\mathrm{span}\,\mathcal F_n$$ for $2\delta\ne n$, and $\mathbf 1_{D_h}=\mathbf 1_{O_h}-\sum_{h<j<n}e_{0j}\in\mathrm{span}\,\mathcal F_n$ for $n$ even. Thus every chord-class indicator is in the span: fix one representation $\mathbf 1_{D_d}=\sum_T\alpha_{d,T}\mathbf 1_T$ for each $d$.
+
+*(ii) Strictly positive decomposition of $J$.* Since every link lies in exactly two stars, $\sum_rs_r=2J$. With $\theta=\frac1{2(n-1)}$ and <a href="#eq:sumchord" data-reference-type="eqref" data-reference="eq:sumchord">[eq:sumchord]</a>, $$2J=(1-\theta)\sum_{r}s_r+\theta\Bigl(\sum_{\text{chord }T}\mathbf 1_T-(n-2)s_0\Bigr)
+=(1-\theta)\sum_{r\ne0}s_r+\tfrac12\,s_0+\theta\sum_{\text{chord }T}\mathbf 1_T ,$$ because $1-\theta-\theta(n-2)=1-\theta(n-1)=\frac12$. Now add, with $\epsilon=\frac1{8(n-2)}$, the zero vector $\epsilon\sum_{v=1}^{n-2}\bigl[(t_v+b'_v-s_0-s_v)+(t'_v+b_v-s_0-s_{v+1})\bigr]$ from <a href="#eq:exch" data-reference-type="eqref" data-reference="eq:exch">[eq:exch]</a>. The coefficient of $s_0$ becomes $\frac12-2(n-2)\epsilon=\frac14$; each $s_r$, $r\ne0$, loses at most $2\epsilon$ and keeps coefficient $\ge1-\frac1{2(n-1)}-\frac1{4(n-2)}>0$ for $n\ge4$; every exchange tree has coefficient $\epsilon$ and every chord tree $\theta$ (a tree occurring twice in the family, such as $S_\delta=\mathrm{star}(0)$ when $\gcd(\delta,n)=1$, simply accumulates both coefficients). Dividing by $2$ gives $J=\sum_T\beta_T\mathbf 1_T$ with every $\beta_T>0$; explicitly $\beta_T\ge\min\{\frac18,\frac1{16(n-2)},\frac1{4(n-1)}\}=\frac1{16(n-2)}$.
+
+*Perturbation.* Let $x$ be as in the statement and write its undirected version as $\bar c\,J+\sum_d(c_d-\bar c)\mathbf 1_{D_d}$ (this is the identity $\sum_dc_d\mathbf 1_{D_d}$ rearranged, using $J=\sum_d\mathbf 1_{D_d}$). Put $$w_T=\bar c\,\beta_T+\sum_d(c_d-\bar c)\,\alpha_{d,T},\qquad
+\eta_n=\frac{\min_T\beta_T}{\max_T\sum_d|\alpha_{d,T}|}>0 .$$ Then $\sum_Tw_T\mathbf 1_T=\bar cJ+\sum_d(c_d-\bar c)\mathbf 1_{D_d}$ is the undirected load, and if $|c_d-\bar c|\le\eta_n\bar c$ for all $d$ then $w_T\ge\bar c\bigl(\beta_T-\eta_n\sum_d|\alpha_{d,T}|\bigr)\ge0$. Since $\mathbf 1_{P(T)}$ equals $\mathbf 1_T$ in both directions, $\sum_Tw_T\mathbf 1_{P(T)}=x$.
+
+*The test case.* In Theorem <a href="#thm:ps-lb" data-reference-type="ref" data-reference="thm:ps-lb">28</a> the optimal packings for $C/\Lambda\in U$ satisfy $\sum_P\lambda_P\mathbf 1_P=C$ exactly, i.e. the logical load of every optimal packing (in particular of $\Phi(\mu)$ for every optimum $\mu$ of $\mathrm{RLP}_H$, by Theorem <a href="#thm:reduced" data-reference-type="ref" data-reference="thm:reduced">4</a>) is $x=C$, which is constant on chord classes when $H\supseteq\mathbb Z_n$. For $C$ in the open set $\{C/\Lambda\in U\}\cap\{|C_d-\bar C|\le\eta_n\bar C\}$, which contains all $H$-invariant capacities close enough to uniform, the first part applies to $x=C$. ◻
+
+</div>
+
+<div class="remark">
+
+**Remark 7**. (a) The constant: $\eta_n$ is explicit from the representations above but shrinks with $n$ (the numerical values of the bound $\min\beta/\max\sum|\alpha|$ are $0.07,0.048,0.020,\dots,0.0057$ for $n=4,\dots,14$, Appendix <a href="#app:evidence" data-reference-type="ref" data-reference="app:evidence">14</a>); we claim only that the neighbourhood is nonempty and open for each $n$, like the neighbourhood $U$ of Theorem <a href="#thm:ps-lb" data-reference-type="ref" data-reference="thm:ps-lb">28</a>. (b) The $7n-10$ pairs compare with $L_x=n(n-1)$ loaded directed logical links (Theorem <a href="#thm:repack" data-reference-type="ref" data-reference="thm:repack">21</a>), with $\lfloor n/2\rfloor\cdot n$ for a symmetric realization (Theorem <a href="#thm:ps-class" data-reference-type="ref" data-reference="thm:ps-class">26</a>), and with the lower bounds $\lfloor n/2\rfloor$ (Lemma <a href="#lem:ps-count" data-reference-type="ref" data-reference="lem:ps-count">27</a>, Theorem <a href="#thm:ps-lb" data-reference-type="ref" data-reference="thm:ps-lb">28</a>). The $6$-rank MILP covers with $8$ trees in Appendix <a href="#app:evidence" data-reference-type="ref" data-reference="app:evidence">14</a> are consistent (there $7n-10=32$ is only an upper bound on the family size, not a lower bound on the cover). (c) The hypothesis that $x$ is equal in both directions holds for $x=C$ (full duplex) and, for every $x$, whenever $H$ contains the reflection $u\mapsto-u$; under rotations alone an $\mathrm{RLP}_H$ optimum could in principle have $x_{(u,v)}\ne x_{(v,u)}$ for $2(v-u)\not\equiv0$, and such loads, as well as circulant loads far from uniform, are not covered by Theorem <a href="#thm:circ-cover" data-reference-type="ref" data-reference="thm:circ-cover">30</a> (P6, updated). (d) What the argument uses from symmetry is exactly that $x$ lies in the $\lfloor n/2\rfloor$-dimensional space spanned by chord-class indicators; the trees themselves break the symmetry. The same perturbation argument works on any network and any $H$ as soon as one has $O(n)$ trees whose span contains all logical-link-class indicators and whose cone contains the uniform load in its relative interior; the construction of such trees is what is specific to circulants here.
+
+</div>
+
+# Networks with $O(1)$ link classes
+
+<div id="lem:rH-mH" class="lemma">
+
+**Lemma 31** (T33. Few link classes imply few rank classes). *$r_H\le m_H$.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* If a symmetry $h$ maps link $(u,v)$ to $(u',v')$, then $h(u)=u'$, so the class of a link determines the class of its start. Every rank has an outgoing link ($G$ is connected and $n\ge2$), so every rank class is hit and there are at most $m_H$ of them. ◻
+
+</div>
+
+<div id="cor:const" class="corollary">
+
+**Corollary 32** (T34. What $m_H=O(1)$ buys). *Suppose $m_H=O(1)$. Then: (a) symmetric DualColl needs $O(1/\epsilon^2)$ iterations, independent of the network size (T10); (b) one oracle call costs $O((|E|+N)\log N+n^2)$ (T11, T33), and $O((|E|+N)\log N+n\log^2n)$ if the symmetries act regularly on the ranks (T27); the total is that times $O(1/\epsilon^2)$ (T13, T28); (c) the solution is described by $O(1)$ representative trees (T14); (d) under packet spraying it is realized without loss by at most $m_H|H_R|$ pairs, which is $O(n)$ when the action on ranks is regular (T30); if the action is transitive, any symmetric realization needs at least $n/2$ (T20), so for symmetric realizations $\Theta(n)$ is the right order; (e) if the $O(1)$ tree classes have equal size, max-min duplication loses at most a factor $1+(m_H-1)/(ym_H)$ (T19); with $m_H=1$ the problem has the closed form of T16 and max-min fairness on one tree class is exact (T18).*
+
+</div>
+
+<div class="proof">
+
+*Proof.* (a) Lemma <a href="#lem:gk-iter" data-reference-type="ref" data-reference="lem:gk-iter">6</a> with $m=m_H$. (b) Substitute $r_H\le m_H=O(1)$. (c)–(e) As cited; for (e) the number of representatives is $r\le m_H$ by T14. ◻
+
+</div>
+
+# Finding the symmetry group from the topology
+
+Everything above assumes a group $H$ is *given*. In practice only the topology is known. This section shows how to construct, from the topology alone, a group $A$ of automorphisms that acts regularly on the ranks, together with its link classes, so that T7, T10, T27 and T30 apply with $H:=A$ and the representatives expand into at most $m_A\,n$ trees. Let $\mathrm{Aut}$ denote the group of all automorphisms in the sense of Definition <a href="#def:aut" data-reference-type="ref" data-reference="def:aut">1</a>.
+
+#### Colour refinement.
+
+A *colouring* assigns a colour to every node. *Colour refinement* (the 1-dimensional Weisfeiler–Leman algorithm) starts from an initial colouring and repeats the following round until the partition into colour classes stops changing: the new colour of a node $v$ is the pair (old colour of $v$, multiset of pairs (capacity of the link $\{v,w\}$, old colour of $w$) over the neighbours $w$ of $v$). The final colouring is *stable*: two nodes of the same colour have, for every capacity and every colour, the same number of neighbours of that colour over links of that capacity. A stable colouring is reached after at most $N$ rounds and can be computed in $O((|E|+N)\log N)$ time (Cardon–Crochemore; Paige–Tarjan; Berkholz, Bonsma and Grohe, *Theory Comput. Syst.* 2017). Our initial colouring always separates ranks from switches. To *individualize* a node is to give it an initial colour that no other node has. Individualization followed by refinement, with backtracking over the choice of the node to individualize, is the basis of all practical symmetry-detection programs (nauty, Traces, bliss; McKay and Piperno, *J. Symbolic Comput.* 2014).
+
+Colour refinement is one-sided: symmetric nodes always receive the same colour (Lemma <a href="#lem:cr" data-reference-type="ref" data-reference="lem:cr">33</a>(a)), but nodes of the same colour need not be symmetric (on a graph in which every node has the same degree and all capacities are equal, all nodes keep one colour whether or not they are symmetric).
+
+To compare colours of different runs we use the standard device of refining several copies at once. For ranks $x$ and $y$, the *pair colour* $c_x(y)$ is the colour of $y$ in copy $x$ when colour refinement is run on the disjoint union of $n$ copies of $G$, one copy for each rank $x$, with $x$ individualized in its own copy by one common special colour.
+
+<div id="lem:cr" class="lemma">
+
+**Lemma 33** (T37. What colour refinement guarantees). *(a) *Invariance.* If $\pi$ is a bijection of the nodes of a coloured graph that preserves links, capacities and initial colours, then $\pi$ preserves the colours of every round, hence the stable colours.*
+
+*(b) *Pair colours.* If $\tau\in\mathrm{Aut}$ then $c_{\tau x}(\tau y)=c_x(y)$ for all ranks $x,y$. So ordered rank pairs that are symmetric under any group of automorphisms have equal pair colours.*
+
+*(c) *Soundness of a discrete matching.* Take two copies $G^1,G^2$ of $G$ and nodes $x_1,\dots,x_q$, $y_1,\dots,y_q$. Give $x_i$ in $G^1$ and $y_i$ in $G^2$ the special initial colour $i$, and run colour refinement on the disjoint union. Every $\sigma\in\mathrm{Aut}$ with $\sigma x_i=y_i$ for all $i$ maps every node $x$ of $G^1$ to a node of $G^2$ of the same stable colour. Conversely, if every stable colour occurs exactly once in $G^1$ and exactly once in $G^2$, then the map $\sigma$ sending each node of $G^1$ to the node of $G^2$ with the same colour is an automorphism with $\sigma x_i=y_i$.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* (a) Induction on rounds: if $\pi$ preserves the colours of round $t$, then the multiset that defines the round-$(t+1)$ colour of $\pi v$ is the image of the one for $v$, with equal capacities and equal old colours. (b) Apply (a) to the bijection of the disjoint union that maps copy $x$ onto copy $\tau x$ by $\tau$ and every other copy $z$ onto copy $\tau z$ by $\tau$ as well; it preserves links, capacities, the rank/switch colours and the special colour. (c) First claim: apply (a) to the bijection that maps $G^1$ onto $G^2$ by $\sigma$ and $G^2$ onto $G^1$ by $\sigma^{-1}$. Second claim: $\sigma$ is a bijection and preserves the rank/switch colour because refinement never merges colours. Let $x$ have colour $\gamma$ and let $w$ be a neighbour of $x$ over a link of capacity $C$. By stability, $\sigma x$ (the other node of colour $\gamma$) has equally many neighbours of the colour of $w$ over links of capacity $C$ as $x$ has, namely one; that neighbour lies in $G^2$ and has the colour of $w$, so it is $\sigma w$. Hence $\sigma$ maps links to links with equal capacity, and since it is a bijection of a finite graph onto a copy with the same number of links, non-links go to non-links. ◻
+
+</div>
+
+Part (c) is what makes the one-sidedness harmless here: colours are only used to *propose* images; a proposal is accepted only when the matching has become discrete, and then it is a genuine automorphism. A wrong proposal costs a dead end, never a wrong output.
+
+## What the expansion needs from the $n$ permutations
+
+<div id="prop:even-set" class="proposition">
+
+**Proposition 34** (T38. Even sets of symmetries). *Let $\mathcal P$ be a partition of $E$ into classes of constant capacity, and $\Sigma=(\sigma_1,\dots,\sigma_q)$ a list of automorphisms each mapping every class of $\mathcal P$ onto itself. Call $\Sigma$ *even on $\mathcal P$* if for every class $o$ and all $e,f\in o$ exactly $q/|o|$ of the $\sigma_i$ map $f$ to $e$.*
+
+*(a) If $\Sigma$ is even on $\mathcal P$, then spreading one unit of rate evenly over $\sigma_1T,\dots,\sigma_qT$ loads every link of every class $o$ by exactly $\bar A_{o,T}/|o|$. Hence for every $\mu$ feasible for the class-reduced LP of $\mathcal P$ (constraints $\sum_T\bar A_{o,T}\mu_T\le|o|C_o$), spreading each $\mu_T$ evenly over $\sigma_1T,\dots,\sigma_qT$ is a feasible packing of the same value. The same holds for PS pairs.*
+
+*(b) A finite group $H$, listed once, is even on its own link classes.*
+
+*(c) A list that contains one symmetry $v_0\mapsto u$ for every rank $u$ need not be even, and then the conclusion of (a) can fail. On the ring with $n\ge3$ ranks and capacity $C$, with $\mathcal P$ the single class of all links, $T$ the Hamiltonian path $0,1,\dots,n-1$ and $\Sigma=\{\mathrm{id}\}\cup\{x\mapsto u-x:\ u=1,\dots,n-1\}$, the weight $\mu_T=nC/(n-1)=\mathrm{OPT}$ is feasible for the class-reduced LP, but the $n$ images of $T$ all contain the link between $0$ and $1$, so they carry at most $C$ in total, a factor $(n-1)/n$ below the optimum, which the rotations attain.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* (a) By Lemma <a href="#lem:invariance" data-reference-type="ref" data-reference="lem:invariance">1</a>, $A_{e,\sigma T}=A_{\sigma^{-1}e,T}$, so the load on $e\in o$ is $\frac1q\sum_iA_{\sigma_i^{-1}e,T}=\frac1q\sum_{f\in o}A_{f,T}\cdot|\{i:\sigma_if=e\}|
+=\bar A_{o,T}/|o|$. Summing over $T$ with weights $\mu_T$ gives load $\sum_T\mu_T\bar A_{o,T}/|o|\le C_o$. (b) For $e,f$ in one class the set $\{h:hf=e\}$ is a coset of the subgroup fixing $f$, of size $|H|/|o|$ (this is Lemma <a href="#lem:even" data-reference-type="ref" data-reference="lem:even">3</a>). (c) The path misses only the link $\{n-1,0\}$, and $x\mapsto u-x$ maps that link to $\{u+1,u\}$. So the missed links are $\{n-1,0\}$ (for the identity) and $\{u,u+1\}$ for $u=1,\dots,n-1$; the link $\{0,1\}$ is never missed. All $n$ trees load both of its arcs, so the sum of their rates is at most $C$. The rotations form a group whose images of $T$ are the $n$ paths, each link missed exactly once, giving $nC/(n-1)$. ◻
+
+</div>
+
+So the requirement on the $n$ permutations is evenness on the link classes that the LP was reduced with. A group has it automatically, and a group regular on the ranks is the smallest one that still makes all ranks symmetric. Building the permutation $v_0\mapsto u$ separately for each $u$, with arbitrary choices, yields valid automorphisms (Lemma <a href="#lem:cr" data-reference-type="ref" data-reference="lem:cr">33</a>(c)) but in general neither a group nor an even set.
+
+<div id="prop:classes-match" class="proposition">
+
+**Proposition 35** (T39. The classes must be those of the expanding group). *Let $A\le H$ be groups of automorphisms. Every link class of $A$ lies inside a link class of $H$, so $m_A\ge m_H$; both reduced LPs have optimum $\mathrm{OPT}$; and expansion over $A$ is feasible for every solution of $\mathrm{RLP}_A$ (T7). But the expansion over $A$ of a solution of $\mathrm{RLP}_H$ can be infeasible. On the $k\times k$ torus ($k\ge3$, capacity $C$) with $H=\mathrm{Aut}$ (one link class) and $A$ the $n=k^2$ translations ($4$ link classes), let $T$ be the comb: all $k$ row paths plus one column path, each logical link routed over its physical link. Then $\mu_T=\mathrm{OPT}=2nC/(n-1)$ is optimal for $\mathrm{RLP}_H$, while its expansion over $A$ loads every row link by $2kC/(k+1)>C$; scaled to feasibility it delivers only $\frac{k+1}{2k}\mathrm{OPT}$.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* The first sentence is immediate from $A\le H$ and Theorem <a href="#thm:reduced" data-reference-type="ref" data-reference="thm:reduced">4</a>. On the torus, $|E|=4n$ and every routed tree has $\bar A_{E,T}\ge2(n-1)$ with equality for the comb, so $\mu_T=4nC/(2(n-1))$ is optimal for $\mathrm{RLP}_H$ (T16). Under translations the links in the $+x$ direction form one class of $n$ links; the comb uses $k(k-1)$ of them once each, so by Lemma <a href="#lem:even" data-reference-type="ref" data-reference="lem:even">3</a> each receives $\mu_Tk(k-1)/n=2kC/(k+1)$. ◻
+
+</div>
+
+Consequently, once $A$ has been constructed, the link classes used by GK should be the classes of $A$ (computed from the generators of $A$ by union–find, T11), not the possibly coarser colour classes of colour refinement. Colour refinement is used to *find* $A$, not to define the classes. The price is $m_A\ge m_{\mathrm{Aut}}$ ($4$ instead of $1$ on the torus, $d$ instead of $1$ on the $d$-cube, $6$ in both cases on the fat-tree); the alternative of expanding over a larger group keeps $m$ small but multiplies the number of trees by the size of that group on the ranks (T30).
+
+## Growing a group that is regular on the ranks
+
+A group $A$ of automorphisms is *free on the ranks* if every element of $A$ that fixes some rank fixes all ranks. Then all rank classes of $A$ have the same size $|A_R|$, where $A_R$ is the permutation group $A$ induces on the ranks, and $A$ is regular on the ranks iff in addition there is one rank class ($|A_R|=n$).
+
+<div id="lem:extend" class="lemma">
+
+**Lemma 36** (T40. Extension lemma). *Let $A$ be a group of automorphisms that is free on the ranks, and $\sigma$ an automorphism such that*
+
+- *for every $a\in A$ there is $a'\in A$ with $\sigma a\sigma^{-1}=a'$ on the ranks (then $\sigma$ maps rank classes of $A$ to rank classes of $A$);*
+
+- *all cycles of $\sigma$ on the set of rank classes of $A$ have the same length $k$;*
+
+- *$\sigma^k$ agrees on the ranks with some element of $A$.*
+
+*Then $B=\langle A,\sigma\rangle$ is free on the ranks, $B_R=\bigsqcup_{j=0}^{k-1}\sigma^jA_R$, $|B_R|=k|A_R|$, and the rank class of $v_0$ under $B$ is the union of the $k$ rank classes $\sigma^j(A v_0)$, $j<k$.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* All statements are about permutations of the ranks, so write $A,\sigma$ for their restrictions. Conjugation by $\sigma$ is an injective map of the finite group $A$ into itself by (N), hence onto, so $\sigma A=A\sigma$ and $\sigma^{-1}A=A\sigma^{-1}$. Let $D=\bigcup_{j=0}^{k-1}\sigma^jA$. It contains the identity, $aD=D$ for $a\in A$ (as $a\sigma^j=\sigma^ja''$), and $\sigma D=D$ because $\sigma\cdot\sigma^{k-1}A=\sigma^kA=A$ by (P). A finite set of permutations that contains the identity and is closed under multiplication by the generators $A\cup\{\sigma\}$ is the group they generate, so $D=B_R$. Suppose $\sigma^ja$ fixes a rank $x$, $0\le j<k$, $a\in A$. Then $\sigma^j$ maps the rank class of $ax$, which is the class of $x$, to itself, so $j$ is a multiple of the cycle length $k$ of that class by (F), i.e. $j=0$; then $ax=x$ and $a$ is the identity because $A$ is free. So only the identity fixes a rank; in particular the $k|A|$ products $\sigma^ja$ are distinct (if $\sigma^ja=\sigma^ia'$ with $i<j$ then $\sigma^{j-i}aa'^{-1}$ fixes every rank). The last claim follows from $B_Rv_0=\bigcup_j\sigma^jAv_0$. ◻
+
+</div>
+
+#### The procedure.
+
+Fix a rank $v_0$. Maintain a group $A$ free on the ranks as a table holding, for every rank $x$ in the class of $v_0$, the element $a_x$ with $a_xv_0=x$ (as a permutation of all nodes). Start with $A=\{\mathrm{id}\}$.
+
+1.  *Target.* If the class of $v_0$ is all of $R$, stop. Otherwise pick a rank $u$ outside it (nearest to $v_0$ first; one candidate per pair colour $c_{v_0}(u)$).
+
+2.  *Search for a generator $\sigma$ with $\sigma v_0=u$* by individualization and refinement on two copies of $G$ (Lemma <a href="#lem:cr" data-reference-type="ref" data-reference="lem:cr">33</a>(c)). The search keeps a list of forced pairs $w\mapsto y$, starting with $v_0\mapsto u$. After refining, if the colour classes of the two copies do not match in size, the branch is dead. If the matching is discrete, $\sigma$ is read off and tested (step 3). Otherwise pick a node $w$ whose colour is not yet unique (the image of the last chosen node first, so that the cycle through $v_0$ is followed outward; then the nearest rank; switches last), choose an image $y$ of the same colour, and recurse. The choices are restricted by three rules:
+
+    - *Commute.* Whenever $w\mapsto y$ is added, add $aw\mapsto ay$ for every $a$ in the table. (General form: $aw\mapsto\phi(a)y$ for a candidate conjugation map $\phi$ of $A$; $\phi$ is the identity in the commuting case, and is otherwise fixed by choosing the images $\sigma(gv_0)\in Au$ of the generators $g$ of $A$ among ranks with $c_u(\sigma gv_0)=c_{v_0}(gv_0)$.)
+
+    - *Direction.* A rank $x$ may only be mapped to a rank $y$ with $c_x(y)=c_{v_0}(u)$: every rank moves to a rank that looks, from where it stands, the way $u$ looks from $v_0$.
+
+    - *Free.* A rank is never mapped into its own current rank class.
+
+3.  *Test.* Accept $\sigma$ if it satisfies (N), (F), (P) of Lemma <a href="#lem:extend" data-reference-type="ref" data-reference="lem:extend">36</a> (cost $O(gn+kn)$ for $g$ generators); replace the table by $\{\sigma^ja\}$, $j<k$. Otherwise the branch is dead.
+
+4.  *Backtrack* over the choices in step 2, then over rules (first (C)+(D); then (C) alone; then general $\phi$), then over $u$, then over earlier generators. Keep the largest group found.
+
+The link classes of $A$ are then obtained from the generators by union–find.
+
+<div id="thm:reach" class="theorem">
+
+**Theorem 37** (T41. The rules lose no abelian group, and reach every solvable one). *(a) Let $A^*$ be a group of automorphisms that is regular on the ranks and commutative on the ranks. Let $A\le A^*$ and let $u$ be any rank outside the rank class of $v_0$ under $A$. Then the element $\sigma\in A^*$ with $\sigma v_0=u$ obeys rules <span class="upright">(C)</span>, <span class="upright">(D)</span>, <span class="upright">(F)</span> on the ranks and passes the test of Lemma <a href="#lem:extend" data-reference-type="ref" data-reference="lem:extend">36</a>. So from any stage inside $A^*$, for any choice of $u$, some branch of step 2 succeeds, and at most $\log_2n$ generators are needed.*
+
+*(b) Let $A^*$ be regular on the ranks and solvable on the ranks. Then there are $1=A_0<A_1<\dots<A_t=A^*_R$, $t\le\log_2n$, with $A_i=\langle A_{i-1},\sigma_i\rangle$ and each $\sigma_i$ passing the test of Lemma <a href="#lem:extend" data-reference-type="ref" data-reference="lem:extend">36</a> for $A_{i-1}$.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* Identify each rank $x$ with the unique element of $A^*_R$ that maps $v_0$ to $x$; then $A^*_R$ acts by left multiplication and the rank classes of a subgroup $A$ are its right cosets $Ag$.
+
+\(a\) (C) holds because $A^*_R$ is commutative. (D): for a rank $x$ let $\tau\in A^*$ map $v_0$ to $x$; then $\tau(v_0,\sigma v_0)=(x,\tau\sigma v_0)=(x,\sigma\tau v_0)=(x,\sigma x)$, so $c_x(\sigma x)=c_{v_0}(u)$ by Lemma <a href="#lem:cr" data-reference-type="ref" data-reference="lem:cr">33</a>(b). (N) follows from (C). $\sigma$ maps the coset $Ag$ to $\sigma Ag=A\sigma g$, and $A\sigma^jg=Ag$ iff $\sigma^j\in A$; so every cycle has length $k=\min\{j\ge1:\sigma^j\in A\}$, which gives (F) and (P), and $k\ge2$ since $u\notin Av_0$ (in particular no rank stays in its class). Each extension at least doubles the group.
+
+\(b\) A finite solvable group has a chain of subgroups, each normal in the next with cyclic quotient of prime order. Take $\sigma_i\in A_i\setminus A_{i-1}$. (N) is normality. As in (a), $\sigma_i$ maps $A_{i-1}g$ to $\sigma_iA_{i-1}g=A_{i-1}\sigma_ig$ (normality), with cycle length $\min\{j:\sigma_i^j\in A_{i-1}\}$ for every coset, giving (F) and (P). ◻
+
+</div>
+
+<div id="thm:find-sound" class="theorem">
+
+**Theorem 38** (T42. Soundness, and what the result gives). *Whatever colour refinement does, every table produced by the procedure is a group $A$ of automorphisms that is free on the ranks, with $|A_R|=\prod_ik_i$ over the accepted generators. If $|A_R|=n$, then $A$ is regular on the ranks, and with $H:=A$ and the link classes of $A$: $\mathrm{RLP}_A$ has optimum $\mathrm{OPT}$ (T7), GK needs $m_A\lceil\epsilon^{-1}(1+\log_{1+\epsilon}m_A)\rceil$ iterations (T10), the oracle of T27 applies, and under packet spraying the representatives expand without loss into at most $m_A\,n$ pairs (T30), the image of a pair under the element $a_x$ being read off the table. If the procedure stops with $|A_R|<n$, all results still hold for $A$, with $r_A=n/|A_R|$ rank classes and at most $m_A|A_R|$ pairs.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* An accepted $\sigma$ is an automorphism by Lemma <a href="#lem:cr" data-reference-type="ref" data-reference="lem:cr">33</a>(c) (and is re-checked directly), and satisfies (N), (F), (P), so Lemma <a href="#lem:extend" data-reference-type="ref" data-reference="lem:extend">36</a> applies inductively, starting from the trivial group. The rest is the cited theorems with $H=A$. ◻
+
+</div>
+
+<div class="remark">
+
+**Remark 8** (Cost, and what is heuristic). The pair colours cost $n$ refinements. In step 2 each individualization costs one refinement, $O((|E|+N)\log N)$ with a proper implementation. Rule (C) fixes a whole rank class of $A$ per individualization, so later generators need few; in the experiments the total number of refinements was between $2$ and about $1.7\,n$ (the larger values on switch networks, where the hosts of one switch are interchangeable and colours cannot tell them apart). This is a one-time preprocessing cost of the order of one unreduced DualColl oracle call. What is *not* guaranteed is the absence of dead ends: the search may accept a generator that lies in no regular group, and is then forced to backtrack (P8). Rule (D) is what prevents this in the examples: on the ring it rejects the reflection $x\mapsto1-x$ as a generator for $0\mapsto1$, because the reflection moves rank $5$ to rank $-4$, which does not look from $5$ the way $1$ looks from $0$. The prototype imposes (C) on switches as well as ranks, which is stronger than Lemma <a href="#lem:extend" data-reference-type="ref" data-reference="lem:extend">36</a> needs. Groups that are not solvable on the ranks are out of reach of the procedure, and a regular group need not exist at all even when all ranks are symmetric (the Petersen graph; a graph has a group of automorphisms regular on its nodes iff it is a Cayley graph, Sabidussi 1958).
+
+</div>
+
+<div id="rem:nogroup" class="remark">
+
+**Remark 9** (Alternatives that need no group). (i) *One arbitrary symmetry per rank.* Valid automorphisms, but not an even set (Proposition <a href="#prop:even-set" data-reference-type="ref" data-reference="prop:even-set">34</a>(c)); the expansion is then only approximately even, and \[DC\]’s max-min step recovers a feasible but suboptimal packing. (ii) *Random symmetries.* Individualization with uniformly random choices samples automorphisms; the loads become even only in expectation, and many more than $n$ trees per representative are needed to get close (Appendix <a href="#app:evidence" data-reference-type="ref" data-reference="app:evidence">14</a>). (iii) *Exact repacking* (T24) needs only the logical-link classes, which colour refinement supplies, and no group at all, but its tree count is $L_x$ in general and the $O(n)$ question is P6. The regular group is the only one of these that is exact with $m_A\,n$ trees.
+
+</div>
+
+# Tiered topologies: an explicit regular group
+
+The search of Section <a href="#sec:find" data-reference-type="ref" data-reference="sec:find">11</a> has no polynomial bound (P8). For networks built from identical copies of a unit, which are themselves built from identical copies of a smaller unit, a regular group can be written down directly, and under packet spraying the switches never have to be touched. Throughout this section the model is PS. For a pair $P=(R_{\mathrm{in}},D_{\mathrm{out}})$ let $F(P)$ be its set of $2(n-1)$ flows (ordered rank pairs): $(u,\mathrm{parent}(u))$ for the in-arborescence and $(\mathrm{parent}(u),u)$ for the out-arborescence, so $A_{e,P}=\sum_{(u,v)\in F(P)}p_e(u,v)$. For a bijection $\pi$ of the ranks, $\pi P$ is the pair with flows $(\pi u,\pi v)$; it is again a pair.
+
+<div id="def:tiered" class="definition">
+
+**Definition 3** (Tiered network). A *level-$0$ unit* is a single rank. For $\ell\ge1$ and $k_\ell\ge2$, a *level-$\ell$ unit* consists of $k_\ell$ disjoint copies $U\times\{0\},\dots,U\times\{k_\ell-1\}$ of a level-$(\ell-1)$ unit $U$, with the same capacities, together with a *connector*: new switches and new links of any kind (between new switches, from a new switch to a node of a copy, or directly between nodes of different copies). Every unit comes with a set of its automorphisms, the empty set for a level-$0$ unit. The connector must satisfy:
+
+- *Shift.* The map $(x,j)\mapsto(x,j+1\bmod k_\ell)$ on the nodes of the copies extends, by some permutation of the new switches, to an automorphism $\sigma_\ell$ of the level-$\ell$ unit.
+
+- *Diagonal.* For every automorphism $g$ in the set of $U$, the map $(x,j)\mapsto(gx,j)$, which applies $g$ in every copy at once, extends to an automorphism $g'$ of the level-$\ell$ unit.
+
+The set of the level-$\ell$ unit is $\{\sigma_\ell\}\cup\{g':g$ in the set of $U\}$. A network is *tiered* if it is a level-$L$ unit for some $L\ge1$; its ranks are the level-$0$ units, and $n=k_1\cdots k_L$.
+
+</div>
+
+A rank of a tiered network is named by its digits $x=(x_1,\dots,x_L)$, where $x_\ell$ is the index of the level-$\ell$ copy that contains it. The *level-$j$ units* are the sets of ranks that agree in $x_{j+1},\dots,x_L$; there are $q_j=k_{j+1}\cdots k_L$ of them ($q_L=1$).
+
+#### Examples.
+
+A single switch: $L=1$, the connector is one switch linked to every rank. Leaf–spine and the $k$-ary fat-tree: the hosts of one edge (leaf) switch with that switch form a level-$1$ unit; edge units with the aggregation switches of a pod form a level-$2$ unit; pods with the core switches form the network; each connector is linked to switches of the copies. Rail-optimized networks: a server (its GPUs and an NVLink switch, or a clique) is a level-$1$ unit; $S$ servers and $g$ rail switches form a level-$2$ unit, rail switch $i$ linked to GPU $i$ of every server; such units with spine switches linked to every rail switch form a level-$3$ unit. (T2) holds there because rotating the GPU index in every server at once permutes the rails, although rotating it in one server alone is not a symmetry. The $k_1\times k_2$ torus: a ring is $k_1$ copies of a rank joined by direct links, and the torus is $k_2$ rings with node $x$ of ring $j$ linked to node $x$ of ring $j+1$; the $d$-cube ($k_\ell=2$, the connector a matching of corresponding nodes) and HyperX are built the same way. Not tiered: the dragonfly with consecutive global links, where rotating the routers of every group at once changes the group each global link reaches, so (T2) fails. All of these were checked numerically (Appendix <a href="#app:evidence" data-reference-type="ref" data-reference="app:evidence">14</a>).
+
+<div id="lem:tiered-group" class="lemma">
+
+**Lemma 39** (T43. The group of a tiered network). *Let the network be tiered.*
+
+*(a) On the ranks, $\sigma_\ell$ adds one to the digit $x_\ell$ (mod $k_\ell$) and fixes the other digits. The group generated by the set of the network acts on the ranks as $A=\mathbb Z_{k_1}\times\dots\times\mathbb
+Z_{k_L}$ by digit-wise addition without carry, $u\mapsto u+\delta$. It is commutative, acts regularly on the ranks, and every element is induced by an automorphism of the network.*
+
+*(b) Let $B_j=\{\delta:\delta_{j+1}=\dots=\delta_L=0\}$. The classes $u+B_j$ are the level-$j$ units. The *level* of a pair $(u,u+\delta)$, the least $j$ such that one level-$j$ unit contains both, is $\lambda(\delta)=\max\{\ell:\delta_\ell\ne0\}$, independent of $u$, and $\lambda(-\delta)=\lambda(\delta)$.*
+
+*(c) The digits and the action on the ranks are read off the construction in $O(nL)$ time.*
+
+*(d) *Odometer.* Let $P_0$ be the identity of a rank and $P_\ell$ the permutation of the ranks of a level-$\ell$ unit that moves copy $j$ to copy $j+1$ for $j<k_\ell-1$, and copy $k_\ell-1$ to copy $0$ with $P_{\ell-1}$ applied. Then $h=P_L$ adds one to $x_L$ and carries downward; it is a single $n$-cycle, its powers form a second group, isomorphic to $\mathbb Z_n$ and regular on the ranks, with the same units, and the level of $(u,h^du)$ is $\min\{\ell:q_\ell\mid d\}$. If for every $\ell$, applying $P_{\ell-1}$ in one copy only, and the identity in the others, extends to an automorphism of the level-$\ell$ unit, then $h$ is induced by an automorphism of the network. This holds when each connector is attached only at nodes that some extension of $P_{\ell-1}$ fixes (fat-tree, leaf–spine, single switch). It fails for rail-optimized networks, where $h$ is induced by no automorphism in either order of the digits, and for tori and hypercubes.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* (a) By induction on $\ell$, the set of a level-$\ell$ unit generates, on its ranks, the digit-wise action of $\mathbb Z_{k_1}\times\dots\times\mathbb
+Z_{k_\ell}$: $\sigma_\ell$ shifts $x_\ell$ and keeps $x_1,\dots,x_{\ell-1}$, and $g'$ acts as $g$ on $x_1,\dots,x_{\ell-1}$ and keeps $x_\ell$. Digit-wise addition is commutative and regular on digit vectors. Each member of the set of a level-$\ell$ unit is an automorphism of that unit, and (T2) at the levels $\ell+1,\dots,L$ lifts it to an automorphism of the network that acts the same way on the ranks; products of automorphisms are automorphisms. (b) $u+\delta$ agrees with $u$ exactly in the digits where $\delta_\ell=0$. (c) Immediate. (d) The map $\iota(x)=x_L+k_Lx_{L-1}+k_Lk_{L-1}x_{L-2}+\dots$ is a bijection of the ranks onto $\{0,\dots,n-1\}$ with $\iota(hx)=\iota(x)+1\bmod n$. The digits $x_L,\dots,x_{\ell+1}$ are the residue of $\iota(x)$ modulo $q_\ell$, so $h$ permutes the level-$\ell$ units and $h^d$ fixes one iff $q_\ell\mid d$. On a level-$\ell$ unit, $P_\ell$ is $\sigma_\ell$ composed with $P_{\ell-1}$ applied in copy $k_\ell-1$ only, so by induction on $\ell$ it extends to an automorphism of the level-$\ell$ unit; at $\ell=L$ this is $h$. The failures are recorded in Appendix <a href="#app:evidence" data-reference-type="ref" data-reference="app:evidence">14</a>. ◻
+
+</div>
+
+Given claimed digits, (T1) and (T2) can be verified by Lemma <a href="#lem:cr" data-reference-type="ref" data-reference="lem:cr">33</a>(c) with the image of every rank individualized, so that only switches are searched.
+
+## Link classes from the ranks alone
+
+In this subsection and the next, $A$ is a finite commutative group, written additively, and the ranks are identified with $A$; on a tiered network these are the digit vectors and the group of Lemma <a href="#lem:tiered-group" data-reference-type="ref" data-reference="lem:tiered-group">39</a>(a). No symmetry is assumed until (b) of the theorem. The *offset* of $(u,v)$ is $\mathrm{off}(u,v)=v-u$. For a link $e$ and $\delta\in A\setminus\{0\}$ let $$L_e(\delta)=\sum_{u\in R}p_e(u,u+\delta),$$ the total load on $e$ of the $n$ flows of offset $\delta$. For a pair $P$ let $\nu_\delta(P)$ be the number of flows of $P$ with offset $\delta$, let $P+a$ be the pair with flows $(u+a,v+a)$, and let $\Phi_A(\mu)$ be the packing that spreads each $\mu_P$ evenly over the $n$ pairs $P+a$, $a\in A$.
+
+<div id="thm:rank-only" class="theorem">
+
+**Theorem 40** (T44. Rank-only reduced LP). *Let $$\mathrm{LP}_A:\quad\max\Bigl\{\textstyle\sum_P\mu_P:\ \frac1n\sum_P\mu_P\sum_{\delta}\nu_\delta(P)L_e(\delta)\le C_e\ \forall e\in E,\ \mu\ge0\Bigr\}.$$ (a) *Always sound.* $\Phi_A(\mu)$ loads every link $e$ by exactly the left-hand side of its row. So $\mu$ is feasible for $\mathrm{LP}_A$ iff $\Phi_A(\mu)$ is a feasible packing, of the same value, and $\mathrm{OPT}(\mathrm{LP}_A)\le\mathrm{OPT}$.*
+
+*(b) *Exact under symmetry.* If every shift $u\mapsto u+a$ is induced by an automorphism (on a tiered network, Lemma <a href="#lem:tiered-group" data-reference-type="ref" data-reference="lem:tiered-group">39</a>(a)), then $\mathrm{OPT}(\mathrm{LP}_A)=\mathrm{OPT}$.*
+
+*(c) *Load classes.* Two links with the same capacity and the same vector $(L_e(\delta))_\delta$ have identical rows; keep one row per such *load class*, and let $m_A$ be their number (links with $L_e\equiv0$ need no row). If $\sigma$ is an automorphism inducing a shift, or fixing every rank, then $L_{\sigma e}=L_e$; hence every load class is a union of link classes of any group $H$ of such automorphisms, and $m_A\le m_H$.*
+
+*(d) The column of $P$ depends only on the counts $\nu_\delta(P)$.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* (a) The load of $P+a$ on $e$ is $\sum_{(u,v)\in F(P)}p_e(u+a,v+a)$. A flow of offset $\delta$ gives $(w,w+\delta)$ with $w=u+a$, which runs over all ranks once as $a$ runs over $A$, so the sum over $a$ is $L_e(\delta)$. (b) Let $\sigma_a$ induce $u\mapsto u+a$ and let $\lambda$ be an optimal packing. A PS pair is determined by its flows, so $\sigma_aP=P+a$, and $A_{\sigma_ae,P+a}=A_{e,P}$ (Lemma <a href="#lem:invariance" data-reference-type="ref" data-reference="lem:invariance">1</a>). Hence $\lambda^a$, defined by $\lambda^a_{P+a}=\lambda_P$, is feasible, and so is the average $\bar\lambda=\frac1n\sum_a\lambda^a$, which has value $\mathrm{OPT}$ and is invariant under the shifts. Then $\Phi_A(\bar\lambda)=\bar\lambda$, so $\bar\lambda$ is feasible for $\mathrm{LP}_A$ by (a). (c) If $\sigma$ induces $u\mapsto u+b$ then $L_{\sigma e}(\delta)=\sum_up_{\sigma e}(u,u+\delta)=\sum_up_e(u-b,u-b+\delta)=L_e(\delta)$ by Lemma <a href="#lem:invariance" data-reference-type="ref" data-reference="lem:invariance">1</a>, and $C_{\sigma e}=C_e$; if $\sigma$ fixes every rank, $p_{\sigma e}(u,v)=p_e(u,v)$. (d) is the form of the row. ◻
+
+</div>
+
+So under packet spraying the group only has to be specified on the ranks: the rows of $\mathrm{LP}_A$ are the true constraints of the expanded packing, whatever the switches do. The load classes are at least as coarse as the link classes of any extension of the shifts to the switches, including all symmetries that fix every rank. Defining classes from the shortest-path DAG of a *single* flow (same depth, same share) is not enough: two links can agree in one flow and differ in the totals $L_e$, and merging them would repeat the failure of Proposition <a href="#prop:classes-match" data-reference-type="ref" data-reference="prop:classes-match">35</a>.
+
+<div id="rem:abelian-A" class="remark">
+
+**Remark 10** (Which group). On a tiered network the product group of Lemma <a href="#lem:tiered-group" data-reference-type="ref" data-reference="lem:tiered-group">39</a>(a) is always available. When the odometer is induced by an automorphism as well (Lemma <a href="#lem:tiered-group" data-reference-type="ref" data-reference="lem:tiered-group">39</a>(d)), $A=\mathbb Z_n$ with $h(u)=u+1$ can be used instead: it has the same units, everything below holds for it, and the subgroup computations of Theorem <a href="#thm:tiered-oracle" data-reference-type="ref" data-reference="thm:tiered-oracle">42</a>(c) become gcds.
+
+</div>
+
+## Reversal and the oracle
+
+<div id="lem:reversal" class="lemma">
+
+**Lemma 41** (T45. Reversal for layer-uniform DAGs). *Let $D$ be the hop-shortest-path DAG from $u$ to $v$ and $V_j$ its nodes at distance $j$ from $u$. Suppose that for every $j$ all nodes of $V_j$ have the same number $a_j$ of out-neighbours in $D$ and the same number $b_j$ of in-neighbours in $D$. Then every link of $D$ from $V_j$ to $V_{j+1}$ carries $1/(|V_j|a_j)$ of the flow $(u,v)$, and its reverse carries the same share of the flow $(v,u)$: $p_{\bar e}(v,u)=p_e(u,v)$ for all $e$. Without the hypothesis this can fail (Appendix <a href="#app:evidence" data-reference-type="ref" data-reference="app:evidence">14</a> records failures on the $5\times5$ torus and on rail-optimized networks).*
+
+</div>
+
+<div class="proof">
+
+*Proof.* By induction all nodes of $V_j$ carry the same amount $1/|V_j|$: each node of $V_j$ sends $1/(|V_j|a_j)$ on each of its $a_j$ out-links, so each node of $V_{j+1}$ receives $b_{j+1}/(|V_j|a_j)$, the same for all, and the total is conserved. The links between $V_j$ and $V_{j+1}$ number $|V_j|a_j$ and share the flow equally. The DAG of $(v,u)$ is the reverse of $D$ (links are full-duplex), with the roles of $a_j$ and $b_j$ exchanged, so by the same argument each reversed link carries one over the number of links between the two layers, the same share. ◻
+
+</div>
+
+Call <span class="upright">(R)</span> the property $C_{\bar e}=C_e$ and $L_{\bar e}(\delta)=L_e(-\delta)$ for all $e,\delta$; it follows from $p_{\bar e}(v,u)=p_e(u,v)$. Let $M_e(\delta)=\frac12(L_e(\delta)+L_e(-\delta))$, which is even in $\delta$, and let $\mathrm{LP}^\pm_A$ be $\mathrm{LP}_A$ with $M_e$ in place of $L_e$. For a pair $P$ let $P^{\mathrm{rev}}$ be the pair with all flows reversed, and $\mu^{\mathrm{rev}}_{P^{\mathrm{rev}}}=\mu_P$.
+
+<div id="thm:tiered-oracle" class="theorem">
+
+**Theorem 42** (T46. The oracle is one spanning tree, found from subgroup sizes). *(a) Under <span class="upright">(R)</span>, $\mu$ is feasible for $\mathrm{LP}^\pm_A$ iff $\frac12(\mu+\mu^{\mathrm{rev}})$ is feasible for $\mathrm{LP}_A$; so both have the same optimum, and rows of $\mathrm{LP}^\pm_A$ with equal capacity and equal $M_e$ merge into classes (at most as many as load classes).*
+
+*(b) For prices $y_e\ge0$, the cost of a pair in $\mathrm{LP}^\pm_A$ is $\sum_{(u,v)\in F(P)}W(\mathrm{off}(u,v))$ with $W(\delta)=\frac1n\sum_ey_eM_e(\delta)=W(-\delta)$. A minimum-cost pair is $(T,T)$, both arborescences on one minimum spanning tree $T$ for the weights $W(\mathrm{off}(u,v))$ on unordered rank pairs.*
+
+*(c) Sort the offset pairs $\{\delta,-\delta\}$ by $W$ as $\delta_1,\delta_2,\dots$ and let $S_j=\langle\delta_1,\dots,\delta_j\rangle$, $S_0=\{0\}$. Some minimum spanning tree uses exactly $n/|S_{j-1}|-n/|S_j|$ links of offset $\pm\delta_j$; at most $\log_2n$ offsets are used. For $A=\mathbb Z_n$, $|S_j|=n/g_j$ with $g_j=\gcd(n,\delta_1,\dots,\delta_j)$. With the table $\bar a_o(\delta)=\frac1n\sum_{e\in o}M_e(\delta)$ over the $m$ classes, one oracle call costs $O(mn+n\log n)$.*
+
+*(d) Without <span class="upright">(R)</span> the weights $W(\delta)=\frac1n\sum_ey_eL_e(\delta)$ of $\mathrm{LP}_A$ need not be even, and a minimum-cost pair is found from one root in $O(mn+n^2)$ (T12 with $r_H=1$).*
+
+</div>
+
+<div class="proof">
+
+*Proof.* (a) Write $\rho_e(\mu)$ for the left-hand side of row $e$ of $\mathrm{LP}_A$. The flows of $P^{\mathrm{rev}}$ have the negated offsets, so by <span class="upright">(R)</span> $\rho_e(\mu^{\mathrm{rev}})=\rho_{\bar e}(\mu)$, and the row of $\mathrm{LP}^\pm_A$ is $\frac12(\rho_e(\mu)+\rho_{\bar e}(\mu))
+=\rho_e(\frac12(\mu+\mu^{\mathrm{rev}}))$. If this is at most $C_e$ for all $e$, then $\frac12(\mu+\mu^{\mathrm{rev}})$ is feasible for $\mathrm{LP}_A$; conversely if $\mu$ is feasible for $\mathrm{LP}_A$ then the average of two rows is at most $C_e=C_{\bar e}$. (b) The weights are symmetric. The links of an in-arborescence, with directions forgotten, form a spanning tree of the same cost, so its cost is at least that of $T$, and $T$ directed toward the root attains it; likewise for the out-arborescence. (c) Theorems <a href="#thm:class-kruskal" data-reference-type="ref" data-reference="thm:class-kruskal">23</a> and <a href="#thm:regular" data-reference-type="ref" data-reference="thm:regular">24</a>: after the pairs of offsets $\pm\delta_1,\dots,\pm\delta_j$ are added, the components are the cosets of $S_j$. Computing all $W(\delta)$ from the table costs $O(mn)$, and $S_j$ is maintained as in Theorem <a href="#thm:regular" data-reference-type="ref" data-reference="thm:regular">24</a>, $O(n)$ per enlargement for a commutative group, at most $\log_2n$ enlargements. (d) The weights depend only on the offset, so they are invariant under the shifts. ◻
+
+</div>
+
+<div id="thm:tiered-runtime" class="theorem">
+
+**Theorem 43** (T47. Runtime on tiered topologies). *Let the network be tiered, with $m$ classes. GK on the class-reduced $\mathrm{LP}_A$ returns $\mu$ with $\sum\mu\ge(1-\epsilon)^2\mathrm{OPT}$ in at most $m\lceil\epsilon^{-1}(1+\log_{1+\epsilon}m)\rceil$ iterations, each costing $O(mn+n^2)$, or $O(mn+n\log n)$ under <span class="upright">(R)</span>; $\Phi_A(\mu)$ is a feasible packing of that value, with at most $n$ pairs per representative. The table $\bar a_o(\delta)$ costs $O(n(N+|E|))$, and writing out the packing costs $O(n^2)$ per representative. For $m=O(1)$, $|E|+N=O(n)$ and fixed $\epsilon$ the total, excluding the computation of the classes, is $O(n^2/\epsilon^2)$, and under <span class="upright">(R)</span> $O(n\log n/\epsilon^2)$ plus $O(n^2)$ for the table and the output.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* Theorems <a href="#thm:rank-only" data-reference-type="ref" data-reference="thm:rank-only">40</a> and <a href="#thm:tiered-oracle" data-reference-type="ref" data-reference="thm:tiered-oracle">42</a> with T2 and T9; under <span class="upright">(R)</span> the columns are pairs $(T,T)$, which equal their own reversal, so $\frac12(\mu+\mu^{\mathrm{rev}})=\mu$. Table: let $\sigma_a$ induce $u\mapsto u+a$; classes are $\sigma_a$-invariant (Theorem <a href="#thm:rank-only" data-reference-type="ref" data-reference="thm:rank-only">40</a>(c)), so $\sum_{e\in o}p_e(u_0+a,u_0+a+\delta)=\sum_{e\in o}p_{\sigma_a^{-1}e}(u_0,u_0+\delta)$ is the same for all $a$, and $\sum_{e\in o}L_e(\delta)=n\sum_{e\in o}p_e(u_0,u_0+\delta)$: one flow per offset, each computed in $O(N+|E|)$. ◻
+
+</div>
+
+<div id="rem:classes" class="remark">
+
+**Remark 11** (Computing the classes, and a safety net). The load classes can be obtained (i) exactly from all $n(n-1)$ flows, in $O(n^2D)$ where $D$ bounds the size of a shortest-path DAG; (ii) from random fingerprints $S_e(z)=\sum_\delta z_\delta L_e(\delta)$: for each destination $v$, inject $z_{\mathrm{off}(u,v)}$ at every rank $u$ and spray toward $v$ in one pass, $O(n(N+|E|))$ in total, links with different vectors colliding with negligible probability; or (iii) as the link classes of extensions of the shifts to the switches together with symmetries that fix every rank, by union–find. Whatever classes are used, the exact loads of the final packing are $\sum_\delta x_\delta L_e(\delta)$ with $x_\delta=\frac1n\sum_P\mu_P\nu_\delta(P)$, computable by the same $n$ passes with $z=x$; dividing all rates by $\max(1,\max_e\mathrm{load}_e/C_e)$ makes the output feasible unconditionally. Wrong classes, or shifts that are not symmetries, can therefore only cost rate, never feasibility.
+
+</div>
+
+## Closed form: no GK at all
+
+#### Setting.
+
+As above, $A$ is commutative, the ranks are identified with $A$, and every shift is induced by an automorphism; fix a chain of subgroups $0=B_0<B_1<\dots<B_L=A$. The *level-$j$ units* are the classes $u+B_j$; there are $q_j=n/|B_j|$ of them, and each level-$j$ unit consists of $k_j=|B_j|/|B_{j-1}|$ level-$(j-1)$ units. The *level* of an offset is $\lambda(\delta)=\min\{j:\delta\in B_j\}$; $u$ and $u+\delta$ lie in one level-$j$ unit iff $\delta\in B_j$, so the level of the pair $(u,u+\delta)$ is $\lambda(\delta)$ for every $u$, and $\lambda(-\delta)=\lambda(\delta)$. On a tiered network the $B_j$ of Lemma <a href="#lem:tiered-group" data-reference-type="ref" data-reference="lem:tiered-group">39</a>(b) give the units of the construction; for the odometer’s $\mathbb Z_n$, $B_j=q_j\mathbb Z_n$ (Lemma <a href="#lem:tiered-group" data-reference-type="ref" data-reference="lem:tiered-group">39</a>(d)). A *hierarchical tree* is a spanning tree on the ranks with exactly $\nu^\star_j=q_j(k_j-1)$ links of level $j$ for every $j$ (a spanning tree inside each level-$1$ unit, then $k_2-1$ links joining the level-$1$ units inside each level-$2$ unit, and so on). For a pair $P$ let $c_e(P)=\frac1n\sum_{(u,v)\in F(P)}L_e(\mathrm{off}(u,v))$, its coefficient in row $e$ of $\mathrm{LP}_A$. Row $e$ is *level-monotone* if $L_e(\delta)=\ell_e(\lambda(\delta))$ depends on $\delta$ only through the level and $\ell_e$ is nondecreasing ($\ell_e(0)=0$).
+
+<div id="thm:tiered-closed" class="theorem">
+
+**Theorem 44** (T48. Single-row certificate; level-monotone bottlenecks). *Let $T^\star$ be a spanning tree on the ranks, $c^\star_e=c_e((T^\star,T^\star))$, $\mu^\star=\min\{C_e/c^\star_e:c^\star_e>0\}$, and let $e_0$ be a link attaining the minimum (a *bottleneck* of $T^\star$).*
+
+*(a) *Certificate.* If $(T^\star,T^\star)$ has the least coefficient in row $e_0$ among all pairs, then $\mathrm{OPT}=\mu^\star$. The shifted pairs $(T^\star,T^\star)+a$, $a\in A$, at equal rates of total $\mu^\star$, are an optimal packing (at most $n$ distinct pairs), and instantiated once each under tree-coupled max-min fairness they deliver exactly $\mathrm{OPT}$. The condition is one oracle call with all price on $e_0$: a minimum in- plus out-arborescence for the weights $L_{e_0}(\mathrm{off}(u,v))$ from one root (Theorem <a href="#thm:tiered-oracle" data-reference-type="ref" data-reference="thm:tiered-oracle">42</a>(d)), or one minimum spanning tree under <span class="upright">(R)</span>.*
+
+*(b) *Level-monotone bottleneck.* If row $e_0$ is level-monotone, every hierarchical tree satisfies the condition of (a) on row $e_0$. So if a hierarchical tree $T^\star$ has a level-monotone bottleneck, it is optimal and $\mathrm{OPT}=nC_{e_0}/\bigl(2\sum_j\nu^\star_j\ell_{e_0}(j)\bigr)$.*
+
+*(c) If every row is level-monotone (the earlier form of this theorem), every hierarchical tree is optimal and $\mathrm{OPT}=\min_e nC_e/\bigl(2\sum_j\nu^\star_j\ell_e(j)\bigr)$.*
+
+*The schedule is written down in $O(n^2)$ time, its size. $\mu^\star$ needs the loads of one expansion, $n$ passes as in Remark <a href="#rem:classes" data-reference-type="ref" data-reference="rem:classes">11</a>, and the check in (a) one oracle call.*
+
+</div>
+
+<div class="proof">
+
+*Proof.* (a) Every pair $P$ has $c_{e_0}(P)\ge c^\star_{e_0}$, so every $\mu$ feasible for $\mathrm{LP}_A$ has $c^\star_{e_0}\sum_P\mu_P\le\sum_P\mu_Pc_{e_0}(P)\le
+C_{e_0}$, i.e. $\mathrm{OPT}(\mathrm{LP}_A)\le\mu^\star$, and $\mathrm{OPT}(\mathrm{LP}_A)=\mathrm{OPT}$ by Theorem <a href="#thm:rank-only" data-reference-type="ref" data-reference="thm:rank-only">40</a>(b). Conversely, $\mu^\star$ on the single column $(T^\star,T^\star)$ is feasible for $\mathrm{LP}_A$ by the choice of $\mu^\star$, and its expansion is a feasible packing of the same value by Theorem <a href="#thm:rank-only" data-reference-type="ref" data-reference="thm:rank-only">40</a>(a). Each distinct shifted pair $(T^\star,T^\star)+a$ comes from the same number of elements $a$ (a coset of the stabilizer), so the distinct images carry equal rates; that allocation is feasible, so by T3 max-min fairness gives every instantiated pair at least as much, and the total cannot exceed $\mathrm{OPT}$. The pricing statement is Theorem <a href="#thm:tiered-oracle" data-reference-type="ref" data-reference="thm:tiered-oracle">42</a>(b),(d) with $y=\mathbf 1_{e_0}$.
+
+\(b\) For a spanning tree $S$ let $N_{\ge j}(S)$ be its number of links of level at least $j$. Contracting every level-$(j-1)$ unit shows $N_{\ge j}(S)\ge q_{j-1}-1$, and for a hierarchical tree $N_{\ge j}(T^\star)=\sum_{i\ge j}(q_{i-1}-q_i)=q_{j-1}-1$. For a pair $P$ whose arborescences have underlying trees $S_1,S_2$, a level-monotone row gives $c_{e_0}(P)=\frac1n\sum_{j\ge1}\bigl(N_{\ge j}(S_1)+N_{\ge j}(S_2)\bigr)\bigl(\ell_{e_0}(j)-\ell_{e_0}(j-1)\bigr)
+\ge\frac2n\sum_{j\ge1}(q_{j-1}-1)\bigl(\ell_{e_0}(j)-\ell_{e_0}(j-1)\bigr)=c^\star_{e_0}$, since every increment is nonnegative, and $c^\star_{e_0}=\frac2n\sum_j\nu^\star_j\ell_{e_0}(j)$. Apply (a).
+
+\(c\) By (b) applied to every row, $(T^\star,T^\star)$ minimizes every row; in particular its bottleneck row. ◻
+
+</div>
+
+<div id="rem:fast-inside" class="remark">
+
+**Remark 12** (Choosing $T^\star$; fast links inside servers). Links inside a server are loaded by sends within the server and not by sends between servers, so their rows are not level-monotone; only the bottleneck row has to be. The rows that are not level-monotone still depend on the shape of $T^\star$ within a level, which moves the bottleneck. Example: $S$ servers of $g$ ranks, each rank linked through its own NIC to one shared outside switch (capacity $C_{\mathrm{net}}$), and inside every server either a clique (capacity $C_{\mathrm{nv}}$ per link) or an NVLink switch (capacity $C_{\mathrm{nv}}$ per rank–switch link), with $A=\mathbb Z_g\times\mathbb Z_S$ or the odometer. Take $T^\star$ to be a star in every server plus a star of servers. The outside rows have $\ell=(0,1)$ and are level-monotone with $c^\star=2(S-1)/n$; the inside rows have $c^\star=2/g$ (clique) and $c^\star=2(g-1)/g$ (switch), whereas a path inside a clique server puts $(g-1)/g$ on the links joining neighbours, a factor $(g-1)/2$ more. By (b) the hierarchical tree is optimal, with $\mathrm{OPT}=nC_{\mathrm{net}}/(2(S-1))$, iff $$C_{\mathrm{nv}}\ \ge\ \frac{S}{S-1}\,C_{\mathrm{net}}\ \ \text{(clique)},\qquad
+C_{\mathrm{nv}}\ \ge\ \frac{S(g-1)}{S-1}\,C_{\mathrm{net}}\ \ \text{(switch)}.$$ Below these thresholds $\mathrm{OPT}=n\bigl(C_{\mathrm{net}}+(g-1)C_{\mathrm{nv}}\bigr)/(2(n-1))$ (clique) and $n(C_{\mathrm{net}}+C_{\mathrm{nv}})/(2(n-1))$ (switch). Upper bound: every flow uses exactly one link leaving its source, an outside link or an inside one, so $2(n-1)\sum\mu$ is at most the total capacity of the links leaving ranks, $nC_{\mathrm{net}}+n(g-1)C_{\mathrm{nv}}$ resp. $nC_{\mathrm{net}}+nC_{\mathrm{nv}}$. It is attained by putting weight $r$ on $T^\star$ and $1-r$ on a tree with no links inside servers, where $r$ is chosen so that both kinds of rows reach capacity together. With an NVLink switch, the NIC hop matters: if a rank reaches the outside switch in one hop, its server peers are two hops away both through NVLink and through the outside, and hop-count spraying sends half of the traffic inside a server over the NICs. On rail-optimized networks, where (R) fails, the certificate of (a) still held for the servers-first hierarchical tree when NVLink was fast (Appendix <a href="#app:evidence" data-reference-type="ref" data-reference="app:evidence">14</a>).
+
+</div>
+
+For the $k$-ary fat-tree, (c) reproduces Corollary <a href="#cor:fattree" data-reference-type="ref" data-reference="cor:fattree">13</a>(a), now with a group on the ranks that is written down rather than given, and with a schedule of exactly $n$ pairs.
+
+# Open problems
+
+<div class="conjecture">
+
+**Open problem 1** (P1, exact solution for small $m_H$). For $m_H=2$, $\mathrm{RLP}_H$ can be solved exactly with polynomially many oracle calls by maximizing the concave piecewise-linear function $f(\eta)=\min_T\eta^\top\bar A_{\cdot,T}$ on the segment $\{\eta\ge0:b^\top\eta=1\}$ ($\mathrm{OPT}=1/\max f$).
+
+</div>
+
+<div class="conjecture">
+
+**Open problem 2** (P2, desymmetrized tree count). On the $k\times k$ torus ($k\ge3$), is there an optimal packing with $O(1)$ trees? Any optimum saturates all $4n$ arcs with trees of load exactly $2(n-1)$, so at least $3$ trees are needed; symmetric optima need $\ge n/2$ (Theorem <a href="#thm:tree-lb" data-reference-type="ref" data-reference="thm:tree-lb">17</a>).
+
+</div>
+
+<div class="conjecture">
+
+**Open problem 3** (P3, sub-quadratic oracle beyond regular actions). Theorem <a href="#thm:regular" data-reference-type="ref" data-reference="thm:regular">24</a> gives an $o(n^2)$ oracle when $H$ acts regularly on $R$. For general transitive (or intransitive) actions, can the component counts $\kappa_j$ of Theorem <a href="#thm:class-kruskal" data-reference-type="ref" data-reference="thm:class-kruskal">23</a> be computed in $o(n^2)$ (e.g. via indices of subgroups generated by a point stabilizer and pair-class elements)?
+
+</div>
+
+<div class="conjecture">
+
+**Open problem 4** (P4, near-symmetric topologies). If a few links of an $H$-symmetric topology fail or degrade, can the symmetric solution be repaired with a provable loss bound in terms of the number of affected arcs?
+
+</div>
+
+<div class="conjecture">
+
+**Open problem 5** (P5, choosing representatives for repacking). Among the optimal solutions of $\mathrm{RLP}_H$, is there always one whose logical load $x$ decomposes exactly into $O(m_H+|\{c:N_c>0\}|)$ trees, or does some symmetric topology force $\Omega(n)$ for every choice?
+
+</div>
+
+<div class="conjecture">
+
+**Open problem 6** (P6, few trees for the logical load under rank-transitive symmetry). PS model, $H$ transitive on the ranks, $m_H$ possibly large. Let $\mu$ be an optimum of $\mathrm{RLP}_H$ and $x$ the logical load of $\Phi(\mu)$ (Lemma <a href="#lem:xload" data-reference-type="ref" data-reference="lem:xload">20</a>): the rate on each ordered rank pair, constant on logical-link classes. By Theorem <a href="#thm:repack" data-reference-type="ref" data-reference="thm:repack">21</a>, *any* pairs $P_i$ with weights $w_i\ge0$ and $\sum_i w_i\mathbf 1_{P_i}=x$ form an optimal packing with the same physical loads, whether or not the $P_i$ are symmetric under $H$ or under any other symmetry. Conjecture: $x$ always has such a decomposition with $O(n)$ pairs (or at least $o(n^2)$); a weaker version allows choosing the optimum $\mu$ (cf. P5).
+
+*Not the question:* how many trees a *symmetric* realization of $\mu$ needs. That number is at least $n/2$ (T20) and can be large, and T30’s bound $m_H|H_R|$ concerns it; P6 asks about arbitrary, possibly asymmetric, decompositions of the logical load $x$, which can need far fewer trees (compare T21: $2$ trees versus $\ge n/2$ symmetric ones).
+
+Test case: complete graph with rotations and generic near-uniform circulant capacities. There $x=C$ is forced (proof of T32), and the bounds were $\lfloor n/2\rfloor$ (T31, T32) versus $\approx n^2/2$ (T30). This case is now settled by Theorem <a href="#thm:circ-cover" data-reference-type="ref" data-reference="thm:circ-cover">30</a>: every optimum’s $x$ is covered by at most $7n-10$ pairs, so $\Theta(n)$ is the right order there, and by Lemma <a href="#lem:dH" data-reference-type="ref" data-reference="lem:dH">29</a> the dimension argument of T32 can never give more than $n-1$ under rank-transitive symmetry of the complete graph. Still open: (a) circulant loads far from uniform (all of the circulant part of the spanning-tree cone), and direction-asymmetric loads $x_{(u,v)}\ne x_{(v,u)}$ under rotations alone; (b) other rank-transitive $H$ on the complete graph, e.g. $H$ with $d_H\approx n-1$ link classes, where the method of Theorem <a href="#thm:circ-cover" data-reference-type="ref" data-reference="thm:circ-cover">30</a> needs $O(n)$ trees whose span contains all $d_H$ link-class indicators and whose cone has the uniform load in its relative interior; (c) general networks with switches, where $x$ is constant on logical-link classes but the trees are routed.
+
+</div>
+
+<div class="conjecture">
+
+**Open problem 7** (P7, the best regular group). A topology can have many groups that are regular on the ranks, with different numbers of link classes. Find one that minimizes $m_A$ (hence GK iterations and the tree bound $m_A\,n$), or more generally a group minimizing $m_H\,|H_R|$. Example: on the $4\times4$ HyperX with $4$ hosts per switch the procedure of Section <a href="#sec:find" data-reference-type="ref" data-reference="sec:find">11</a> returns a commutative group with $m_A=8$, while colour refinement sees $3$ link colours; any group that is commutative on all nodes has $m_A\ge8$ there, and whether a non-commutative regular group does better is open.
+
+</div>
+
+<div class="conjecture">
+
+**Open problem 8** (P8, no dead ends). If some group regular and commutative on the ranks exists, does every generator accepted under rules (C), (D), (F) of Section <a href="#sec:find" data-reference-type="ref" data-reference="sec:find">11</a> extend to a group regular on the ranks (possibly a different one), so that the procedure never backtracks across generators and runs in polynomial time? (Theorem <a href="#thm:reach" data-reference-type="ref" data-reference="thm:reach">37</a> only says that a good branch always exists. No dead end across generators occurred on any commutative test case.) Same question for the solvable case with a suitable order of targets.
+
+</div>
+
+<div class="conjecture">
+
+**Open problem 9** (P9, recognizing tiered networks). Given only the graph, decide whether it is tiered (Definition <a href="#def:tiered" data-reference-type="ref" data-reference="def:tiered">3</a>) and find the copies and digits, in polynomial time. Hop distances do not suffice: on rail-optimized networks the GPUs of one server and of one rail are both two hops apart, and the two groupings cross. Since $\mathrm{LP}_A$ is sound for any identification of the ranks with $A$ (Theorem <a href="#thm:rank-only" data-reference-type="ref" data-reference="thm:rank-only">40</a>(a)) and claimed digits can be verified (the remark after Lemma <a href="#lem:tiered-group" data-reference-type="ref" data-reference="lem:tiered-group">39</a>), a heuristic recognizer suffices in practice. Also: conditions under which the bottleneck of a hierarchical tree is level-monotone (Theorem <a href="#thm:tiered-closed" data-reference-type="ref" data-reference="thm:tiered-closed">44</a>(b)), and computing the load classes of Theorem <a href="#thm:rank-only" data-reference-type="ref" data-reference="thm:rank-only">40</a> deterministically in $O(n(N+|E|))$.
+
+</div>
+
+# Computational evidence (not proof)
+
+Exact LPs by column generation with \[DC\]’s MST pricing (scipy/HiGHS):
+
+- $\mathrm{OPT}=\mathrm{OPT}(\mathrm{RLP}_H)$ on 8 named instances (rings $n=6,7$; tori $3\times3$, $4\times4$; stars $n=6,7$; 4-ary fat-tree uniform and tapered $(1,0.25,0.1)$) and 65 random connected cyclic $\mathbb Z_k$-lifts ($k\in\{2,3,4\}$, 3–7 base nodes, capacities in $\{1,2,3\}$, $|E|\le 56$); no mismatch.
+
+- Closed forms of Corollaries <a href="#cor:arc-transitive" data-reference-type="ref" data-reference="cor:arc-transitive">12</a>–<a href="#cor:fattree" data-reference-type="ref" data-reference="cor:fattree">13</a> matched all 8 named instances (e.g. tapered fat-tree $0.26667=\frac{16\cdot0.1}{6}$).
+
+- Theorem <a href="#thm:mmf-exact" data-reference-type="ref" data-reference="thm:mmf-exact">14</a>: tree-coupled max-min on one class gave exactly OPT on torus $3\times3$ (18 trees), ring 5, star 5, fat-tree $k=4$ uniform and tapered (64 trees).
+
+- Theorems <a href="#thm:class-kruskal" data-reference-type="ref" data-reference="thm:class-kruskal">23</a>–<a href="#thm:regular" data-reference-type="ref" data-reference="thm:regular">24</a>: class-by-class Kruskal vs. the full projection + MST oracle, random class-tied prices, 377 price vectors on rings ($n=7,8,9,12$), tori $3$–$5$ (full group and translations only), 4-cube, fat-trees $k=4,6$ (uniform and tapered), and 25 random cyclic lifts with one base rank; MST costs agreed in all cases, and at most $\log_2 n$ classes were ever used.
+
+- P6: exact MILP over all $1296$ spanning trees of $K_6$ with two random circulant capacity vectors near uniform: best exact covers found use $8$ trees (vs. $L_x=15$); the solver’s lower bound was $5$ after 400 s, so optimality is not established.
+
+- Theorem <a href="#thm:circ-cover" data-reference-type="ref" data-reference="thm:circ-cover">30</a>: for $n=4,\dots,14$ the family $\mathcal F_n$ was built explicitly; all members are spanning trees, $|\mathcal F_n|=7n-10$ (before merging duplicates), every chord-class indicator lies in the span of the family (rank test), the explicit $\beta$ of the proof satisfies $M\beta=J$ to $10^{-15}$ with all entries positive, and the bound $\eta_n\ge\min\beta/\max\sum_d|\alpha_{d,\cdot}|$ with least-norm $\alpha$ was $0.070, 0.048, 0.020, 0.022, 0.014, 0.012,
+  0.0097, 0.0098, 0.0074, 0.0068, 0.0057$.
+
+- P5: exact MILP over all $1296$ spanning trees on a single switch with $n=6$, $H=\mathbb Z_6$: the minimum number of trees whose weighted sum is rotation-invariant is exactly $3$ (vs. $6$ for the Hamiltonian-path representative, Proposition <a href="#prop:repack-lb" data-reference-type="ref" data-reference="prop:repack-lb">22</a>(c), and $2$ when matching physical loads only).
+
+- Proposition <a href="#prop:star2" data-reference-type="ref" data-reference="prop:star2">18</a>: LP over $\{P,D\}$ equals OPT for $n=4,6,8,10$.
+
+- Section <a href="#sec:find" data-reference-type="ref" data-reference="sec:find">11</a>: a pure-Python prototype (`code/find_regular_group.py`) was run on 24 topologies; every returned table was re-verified (automorphisms, closure under the generators on the ranks, no element fixing a rank). A group regular on the ranks was found, with no dead end across generators, on rings ($n=12,15$), tori ($4\times4$, $5\times5$, $4\times6$, $6\times6$ with two capacities, $4\times4\times4$, $16\times16$, $8\times8\times8$), hypercubes ($d=3,4,6,9$), single switches ($n=8,30$), leaf–spine networks, fat-trees ($k=4,6,8,12,16$; $m_A=6$ in all), and HyperX ($3\times4$, $4\times4$); all of these groups are commutative and were found under rules (C)+(D). Fat-tree $k=16$ ($n=1024$, $N=1344$): 1113 refinements, no dead end, 25 s. Non-commutative regular groups were found with the general conjugation map on cube-connected cycles ($d=3$: $n=24$; $d=4$: $n=64$) and on a 6-rank dragonfly. On the Petersen graph (no regular group exists) the procedure returned a group of size $5$; on a 72-rank dragonfly ($a=4,h=2,p=2$, consecutive global links) it returned a free group of size $36$ within its budget ($r_A=2$); whether that topology has a regular group was not determined.
+
+- Propositions <a href="#prop:even-set" data-reference-type="ref" data-reference="prop:even-set">34</a>–<a href="#prop:classes-match" data-reference-type="ref" data-reference="prop:classes-match">35</a> (`code/expansion_experiment.py`), ratio of delivered rate to OPT with equal rates: ring $n=8,16$ with identity plus reflections $0.875$, $0.938$ ($=(n-1)/n$), rotations $1$; torus $k=5,6,8$, comb expanded over the translations found by the procedure $0.600,0.583,0.562$ ($=(k+1)/(2k)$), comb and its transpose over the same group $1.000$; comb and transpose over one arbitrary symmetry $v_0\mapsto u$ per rank $u$ ($2n$ trees) $0.923, 0.897,
+  0.926$; comb over $n$, $4n$, $16n$ uniformly random symmetries (mean of 5): $k=5$: $0.72,0.86,0.89$; $k=6$: $0.76,0.85,0.93$; $k=8$: $0.77,0.89,0.94$.
+
+- Section <a href="#sec:tiered" data-reference-type="ref" data-reference="sec:tiered">12</a> (`code/odometer_experiment.py`, `code/tiered_experiment.py`), exact rational arithmetic. Fat-trees $k=4,6$ and leaf–spine ($4\times3$, $6\times8$ hosts): the odometer is one $n$-cycle and extends to an automorphism; link classes under one extended generator $14$, $26$ (fat-tree) and $6$ (leaf–spine), with symmetries fixing all ranks added $6$, $6$, $4$, load classes of Theorem <a href="#thm:rank-only" data-reference-type="ref" data-reference="thm:rank-only">40</a> $3$, $3$, $2$; $p_{\bar e}(v,u)=p_e(u,v)$ held for every flow and link, and failed on $1200$ of $3300$ (flow, link) incidences of the $5\times5$ torus. The level of $(u,h^du)$ depended only on $d$; $L_e(d)$ depended only on the level and was nondecreasing, for every link; the $n$ pairs $h^i(T^\star,T^\star)$ were distinct and delivered exactly the value of Theorem <a href="#thm:tiered-closed" data-reference-type="ref" data-reference="thm:tiered-closed">44</a>, equal to Corollary <a href="#cor:fattree" data-reference-type="ref" data-reference="cor:fattree">13</a>(a): $8/15$ ($k=4$), $4/15$ ($k=4$, capacities $1,\frac14,\frac1{10}$), $27/53$ ($k=6$), $54/53$ ($k=6$, capacities $2,1,\frac12$); leaf–spine $6/11$ and $24/47$. Kruskal by gcd (Theorem <a href="#thm:tiered-oracle" data-reference-type="ref" data-reference="thm:tiered-oracle">42</a>(c)) agreed with ordinary Kruskal on $320$ random even weight vectors, $n\in\{6,\dots,64\}$.
+
+- Theorem <a href="#thm:tiered-closed" data-reference-type="ref" data-reference="thm:tiered-closed">44</a> and Remark <a href="#rem:fast-inside" data-reference-type="ref" data-reference="rem:fast-inside">12</a> (scripts `intra_server_experiment*.py`, `rail_t48_experiment.py`, `tiered_definition_check.py` in `code/`), exact arithmetic, minimum over all pairs by Chu–Liu/Edmonds (checked against brute force on 300 random digraphs). Two-level, $S=g=4$, shared outside switch: clique servers with $C_{\mathrm{nv}}=4,\frac12,\frac14$ ($C_{\mathrm{net}}=1$, threshold $\frac43$): hierarchical $2.667,1.000,0.500$, best mixture $2.667,1.333,0.933$, closed forms $2.667,1.333,0.933$; NVLink switch with NIC hop, $C_{\mathrm{nv}}=18,3,1$ (threshold $4$): hierarchical $2.667,2.000,0.667$, mixture $2.667,2.133,1.067$, closed forms $2.667,2.133,1.067$; without the NIC hop half of the traffic inside servers went over the outside switch (hierarchical $0.889$ instead of $2.667$ at $C_{\mathrm{nv}}=18$). Rail-optimized ($4\times4$, and $2$ units $\times3$ servers $\times4$ GPUs with $2$ spines): the odometer is induced by no automorphism in either digit order, the digit-wise product group is; (R) fails ($1152$ incidences on $4\times4$); with $C_{\mathrm{nv}}=8$ the servers-first hierarchical tree passed the certificate of Theorem <a href="#thm:tiered-closed" data-reference-type="ref" data-reference="thm:tiered-closed">44</a>(a) (values $2.667$ and $2.400$, bottleneck on the GPU–leaf links), the rails-first tree failed it, and with $C_{\mathrm{nv}}=\frac12$ both failed (bottleneck inside servers, where GK is needed).
+
+- Definition <a href="#def:tiered" data-reference-type="ref" data-reference="def:tiered">3</a> (`code/tiered_definition_check.py`): (T1) and (T2) held at every level for the fat-tree $k=4$, rail-optimized ($2$ units $\times3$ servers $\times4$ GPUs, $2$ spines), the $4\times4$ torus, the $3$-cube, HyperX $3\times4$ with $2$ hosts per switch, leaf–spine and a single switch; (T2) failed at level $1$ for the dragonfly $a=2,h=1,p=1$. Applying a generator in one copy only (the condition of Lemma <a href="#lem:tiered-group" data-reference-type="ref" data-reference="lem:tiered-group">39</a>(d)) held at every level for the fat-tree and leaf–spine, and failed at level $1$ for rail-optimized, the torus and the cube, and at level $2$ for the cube and HyperX.
+
+- GK at $\epsilon=0.2$: reduced vs. full iterations: fat-tree tapered 47 vs. 601, torus $3\times3$ 4 vs. 186, star 6: 20 vs. 167; all values $\ge(1-\epsilon)^2\mathrm{OPT}$.

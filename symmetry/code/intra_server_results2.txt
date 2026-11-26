@@ -1,0 +1,6 @@
+=== 4 servers x 4 GPUs, NVLink switch + NIC, C_nv=18, C_net=1: intra-server flow on NICs = 0;  hierarchical 2.6667, best mix 2.6667 (weight 1.000);  bounds 2.6667, 10.1333;  threshold C_nv >= S(g-1)/(S-1) C_net = 4.00
+=== 4 servers x 4 GPUs, NVLink switch + NIC, C_nv=3, C_net=1: intra-server flow on NICs = 0;  hierarchical 2.0000, best mix 2.1333 (weight 0.938);  bounds 2.6667, 2.1333;  threshold C_nv >= S(g-1)/(S-1) C_net = 4.00
+=== 4 servers x 4 GPUs, NVLink switch + NIC, C_nv=1, C_net=1: intra-server flow on NICs = 0;  hierarchical 0.6667, best mix 1.0667 (weight 0.625);  bounds 2.6667, 1.0667;  threshold C_nv >= S(g-1)/(S-1) C_net = 4.00
+=== rail-optimized 4 servers x 4 GPUs, odometer with GPU index lowest digit: induced by an automorphism: False
+=== rail-optimized 4 servers x 4 GPUs, odometer with server lowest digit: induced by an automorphism: False
+    group search instead: |A| = 16 of 16, verified True, commutative True, cycle factors [4, 4], link classes 6

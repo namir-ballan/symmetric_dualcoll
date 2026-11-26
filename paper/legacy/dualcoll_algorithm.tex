@@ -1,0 +1,274 @@
+\section{DualColl's Scalable Approximation Algorithm}
+\label{sec:dualcoll-algorithm}
+
+Section~\ref{sec:model} formulated bandwidth-bound
+\textsc{AllReduce} scheduling as the fractional tree-packing problem in
+Equations~\eqref{eq:fractional-packing-objective}--%
+\eqref{eq:fractional-packing-nonnegative}. Although this formulation
+contains only one capacity constraint per physical link, it has one
+variable for every feasible collective tree and its physical-path
+mapping. The number of such routed trees is exponential in the number
+of participating ranks, which prevents their direct enumeration.
+
+DualColl solves this problem using a
+Garg--K\"onemann-style multiplicative-weights framework. Rather than
+constructing the complete linear program, the algorithm maintains a
+positive price for every physical edge and repeatedly selects a
+collective tree having minimum cost under the current prices. The
+selected tree is added to the fractional packing, after which the
+prices of the physical edges it uses are increased.
+
+The key problem-specific component of the framework is therefore a
+minimum-cost collective-tree oracle. DualColl implements this oracle by
+projecting the current physical-edge prices onto a logical graph over
+the participating ranks and computing a minimum spanning tree in the
+projected graph.
+
+
+\subsection{Multiplicative-Weights Framework}
+\label{sec:garg-konemann-framework}
+
+DualColl maintains a positive price \(y_e\) for every physical edge and
+a fractional bandwidth \(\lambda_T\) for every tree selected so far.
+Initially, all tree bandwidths are zero and every physical edge is
+assigned a small positive price.
+
+At each iteration, the algorithm performs the following steps:
+
+\begin{enumerate}
+    \item Invoke the minimum-cost collective-tree oracle using the
+    current physical-edge prices.
+
+    \item Let \(T^\star\) be the routed tree returned by the oracle.
+
+    \item Increase the fractional bandwidth assigned to \(T^\star\) by
+    an augmentation value \(\Delta\).
+
+    \item Multiplicatively increase the price of every physical edge
+    according to the normalized load added by \(T^\star\).
+
+    \item Stop when the minimum tree cost reaches the termination
+    threshold prescribed by the selected fractional-packing algorithm.
+\end{enumerate}
+
+The multiplicative updates discourage repeated use of highly loaded
+physical edges. Initially, all physical-edge prices are small, and the
+oracle selects a tree having low physical cost. As trees are added to
+the packing, the prices of frequently used edges increase. Subsequent
+oracle calls are therefore encouraged to select trees that use
+less-congested portions of the network.
+
+At termination, the accumulated tree bandwidths are scaled to satisfy
+the capacity constraints in
+Equation~\eqref{eq:fractional-packing-capacity}.
+
+Algorithm~\ref{alg:dualcoll-framework} summarizes the framework.
+
+\input{algorithms/fractional_tree_packing.tex}
+
+
+
+The outer multiplicative-weights framework is generic to fractional
+packing. The main network-specific challenge is implementing
+Line~4 of Algorithm~\ref{alg:dualcoll-framework}, namely, finding a
+minimum-cost collective tree efficiently.
+
+\subsection{Minimum-Cost Collective-Tree Oracle}
+\label{sec:collective-tree-oracle}
+
+For a fixed price vector \(y\), the oracle must find a logical spanning
+tree and its physical routing that minimize 
+\[
+\sum_{e \in E} y_e A_{e,T}
+\]
+As in ForestColl, the scheduler controls the physical route of every
+logical edge and may select any admissible path in the physical
+network. Consequently, under the current dual prices, the minimum-cost
+realization of a logical edge can be obtained through a shortest-path
+computation using the dual prices as physical-edge weights.
+
+
+For every ordered pair of participating ranks \(u,v\in R\), let
+\[
+d_y(u,v)
+=
+\min_{P\in\mathcal{P}(u,v)}
+\sum_{e\in P}y_e,
+\]
+where \(\mathcal{P}(u,v)\) denotes the set of admissible directed
+physical paths from \(u\) to \(v\).
+
+An undirected logical tree edge \(\{u,v\}\) is used in one direction
+during the reduction phase and in the reverse direction during the
+broadcast phase. Its projected logical-edge weight is therefore
+\begin{equation}
+    W_{\{u,v\}}
+    =
+    d_y(u,v)+d_y(v,u).
+    \label{eq:projected-edge-weight}
+\end{equation}
+
+Thus, \(W_{\{u,v\}}\) accounts for the directed physical resources
+consumed by one unit of bandwidth assigned to the logical tree edge
+\(\{u,v\}\). Under symmetric full-duplex links, the two directional
+costs may be equal, but both directions remain represented in the
+capacity model.
+
+DualColl constructs an undirected projected graph
+\[
+G_R=(R,E_R),
+\]
+whose vertices are the participating ranks. For every unordered pair
+\(\{u,v\}\subseteq R\), the graph contains a logical edge with weight
+\(W_{\{u,v\}}\). Physical switches do not appear as vertices of
+\(G_R\); they are represented implicitly through the directed physical
+paths used to compute the projected edge weights.
+
+The oracle computes a minimum spanning tree of \(G_R\). For every
+logical edge \(\{u,v\}\) selected by the minimum spanning tree, the
+oracle records a minimum-cost physical path from \(u\) to \(v\) and a
+minimum-cost physical path from \(v\) to \(u\). The resulting routed
+logical tree is returned to the multiplicative-weights framework.
+
+\subsection{Correctness of the Dual-Cost Projection}
+\label{sec:projection-correctness}
+
+The projection is valid because the physical dual cost of a routed
+logical tree is additive over its logical edges.
+
+Let \(T\) be a logical spanning tree. For every logical edge
+\(\{u,v\}\in T\), let \(P_{u,v}\) denote the physical path used in one
+direction and let \(P_{v,u}\) denote the physical path used in the
+reverse direction. The dual cost of the routed tree is
+\[
+\operatorname{cost}_y(T)
+=
+\sum_{\{u,v\}\in T}
+\left(
+\sum_{e\in P_{u,v}}y_e
++
+\sum_{e\in P_{v,u}}y_e
+\right).
+\]
+
+Because the routes of different logical edges can be selected
+independently, the minimum physical cost of a fixed logical tree is
+\begin{equation}
+    \min_{\{P_{u,v},P_{v,u}\}}
+    \operatorname{cost}_y(T)
+    =
+    \sum_{\{u,v\}\in T}W_{\{u,v\}}.
+    \label{eq:tree-projected-cost}
+\end{equation}
+
+Minimizing the right-hand side of
+Equation~\eqref{eq:tree-projected-cost} over all logical spanning trees
+is exactly the minimum spanning tree problem in the projected graph
+\(G_R\). Therefore, the projected MST and its associated directed
+physical paths solve the oracle problem $\min_{T} \sum_{e \in E} y_e A_{e,T}$
+
+\begin{theorem}[Oracle correctness]
+\label{thm:oracle-correctness}
+Under the scheduler-routed model, dual-cost projection followed by a minimum spanning tree computation
+returns a routed collective tree of minimum dual cost.
+\end{theorem}
+
+\begin{proof}
+For every logical edge \(\{u,v\}\), the projected weight
+\(W_{\{u,v\}}\) is the minimum combined dual cost of realizing that
+edge in both physical directions. By
+Equation~\eqref{eq:tree-projected-cost}, the minimum routed cost of any
+fixed logical tree equals the sum of its projected edge weights. A
+minimum spanning tree minimizes this sum over all logical spanning
+trees. Hence, the logical tree and physical paths returned by the
+oracle minimize
+\[
+\sum_{e\in E}A_{e,T}y_e
+\]
+over all feasible routed collective trees.
+\end{proof}
+
+\subsection{Oracle Complexity}
+\label{sec:oracle-complexity}
+
+Let \(n=|R|\) be the number of participating ranks and let
+\(N=|V\cup S|\) be the total number of physical-network vertices.
+
+Using Dijkstra's algorithm with a binary heap, one single-source
+shortest-path computation requires
+\[
+\ComplexityDijkstraSingle
+\]
+time. Computing directed shortest-path distances from every
+participating rank therefore requires
+\[
+\ComplexityDijkstraAllRanks
+\]
+time.
+
+The projected graph contains \(n\) vertices and \(O(n^2)\) edges.
+Because the graph is dense, its minimum spanning tree can be computed
+using Prim's algorithm in \(O(n^2)\) time. Hence, one oracle invocation
+requires
+\begin{equation}
+T_{\mathrm{oracle}}
+=
+\ComplexityOracle
+\label{eq:oracle-runtime}
+\end{equation}
+
+\subsection{Approximation Guarantee and Total Complexity}
+\label{sec:approximation-complexity}
+
+Let \(N_{\mathrm{iter}}(\epsilon,|E|)\) denote the number of iterations
+required by the specific Garg--K\"onemann variant used by DualColl.
+Since every iteration invokes the minimum-cost collective-tree oracle
+once, the total running time is
+\begin{equation}
+T_{\mathrm{DualColl}}
+=
+\ComplexityTotal
+\label{eq:dualcoll-total-runtime}
+\end{equation}
+
+The exact expressions for \(N_{\mathrm{iter}}\) and the approximation
+factor depend on the initialization of the dual prices, the
+augmentation rule, the multiplicative update, the stopping condition,
+and the final scaling step. These rules must be specified as part of
+Algorithm~\ref{alg:dualcoll-framework}.
+
+Once these rules are fixed, DualColl inherits the approximation
+guarantee of the corresponding Garg--K\"onemann fractional-packing
+algorithm, because Theorem~\ref{thm:oracle-correctness} establishes
+that each iteration uses an exact minimum-cost column.
+
+\begin{theorem}[Conditional DualColl guarantee]
+\label{thm:dualcoll-approximation}
+Assume that Algorithm~\ref{alg:dualcoll-framework} uses a
+Garg--K\"onemann fractional-packing variant with approximation factor
+\(\alpha(\epsilon)\) and iteration bound
+\(N_{\mathrm{iter}}(\epsilon,|E|)\). Then DualColl returns a feasible
+fractional tree packing \(\widehat{\lambda}\) satisfying
+\[
+\sum_{T\in\mathcal{S}}\widehat{\lambda}_T
+\geq
+\alpha(\epsilon)\,\mathrm{OPT},
+\]
+where \(\mathrm{OPT}\) is the optimal value of
+Equations~\eqref{eq:fractional-packing-objective}--%
+\eqref{eq:fractional-packing-nonnegative}. Its running time is bounded
+by Equation~\eqref{eq:dualcoll-total-runtime}.
+\end{theorem}
+
+After the exact Garg--K\"onemann initialization, update, termination,
+and scaling rules are fixed, the symbolic functions
+\(\alpha(\epsilon)\) and
+\(N_{\mathrm{iter}}(\epsilon,|E|)\) should be replaced by their
+explicit expressions.
+
+DualColl therefore computes a near-optimal solution to the ForestColl
+fractional tree-packing objective without constructing the
+exponentially large set of candidate routed trees. The extensions to
+the routing and bandwidth-allocation models considered in practical
+deployments are presented in Section~\ref{sec:packet-spraying-mmf}.
+

@@ -1,0 +1,28 @@
+=== 4 servers x 4 GPUs, clique, C_nv=4, C_net=1  (n=16)
+  GPU-outside    links: (loads at level-1 offsets, loads at level-2 offsets) = [((0,), (Fraction(1, 1),))]
+  inside server  links: (loads at level-1 offsets, loads at level-2 offsets) = [((0, Fraction(1, 1)), (0,))]
+  hierarchical tree, star inside servers: 2.6667   path inside servers: 2.6667   no links inside servers: 0.5333
+  best mix of (star-hierarchical, none-inside): 2.6667 at weight 1.000 on the hierarchical tree
+  upper bounds: n C_net/(2(S-1)) = 2.6667,  n(C_net+(g-1)C_nv)/(2(n-1)) = 6.9333;  hierarchical optimal iff C_nv >= S C_net/(S-1) = 1.333
+=== 4 servers x 4 GPUs, clique, C_nv=1/2, C_net=1  (n=16)
+  GPU-outside    links: (loads at level-1 offsets, loads at level-2 offsets) = [((0,), (Fraction(1, 1),))]
+  inside server  links: (loads at level-1 offsets, loads at level-2 offsets) = [((0, Fraction(1, 1)), (0,))]
+  hierarchical tree, star inside servers: 1.0000   path inside servers: 0.6667   no links inside servers: 0.5333
+  best mix of (star-hierarchical, none-inside): 1.3333 at weight 0.750 on the hierarchical tree
+  upper bounds: n C_net/(2(S-1)) = 2.6667,  n(C_net+(g-1)C_nv)/(2(n-1)) = 1.3333;  hierarchical optimal iff C_nv >= S C_net/(S-1) = 1.333
+=== 4 servers x 4 GPUs, clique, C_nv=1/4, C_net=1  (n=16)
+  GPU-outside    links: (loads at level-1 offsets, loads at level-2 offsets) = [((0,), (Fraction(1, 1),))]
+  inside server  links: (loads at level-1 offsets, loads at level-2 offsets) = [((0, Fraction(1, 1)), (0,))]
+  hierarchical tree, star inside servers: 0.5000   path inside servers: 0.3333   no links inside servers: 0.5333
+  best mix of (star-hierarchical, none-inside): 0.9331 at weight 0.535 on the hierarchical tree
+  upper bounds: n C_net/(2(S-1)) = 2.6667,  n(C_net+(g-1)C_nv)/(2(n-1)) = 0.9333;  hierarchical optimal iff C_nv >= S C_net/(S-1) = 1.333
+=== 4 servers x 4 GPUs, nvswitch, C_nv=18, C_net=1  (n=16)
+  GPU-outside    links: (loads at level-1 offsets, loads at level-2 offsets) = [((Fraction(1, 2),), (Fraction(1, 1),))]
+  inside server  links: (loads at level-1 offsets, loads at level-2 offsets) = [((Fraction(1, 2),), (0,))]
+  hierarchical tree, star inside servers: 0.8889   path inside servers: 0.8889   no links inside servers: 0.5333
+  best mix of (star-hierarchical, none-inside): 0.8889 at weight 1.000 on the hierarchical tree
+=== 4 servers x 4 GPUs, nvswitch, C_nv=1/2, C_net=1  (n=16)
+  GPU-outside    links: (loads at level-1 offsets, loads at level-2 offsets) = [((Fraction(1, 2),), (Fraction(1, 1),))]
+  inside server  links: (loads at level-1 offsets, loads at level-2 offsets) = [((Fraction(1, 2),), (0,))]
+  hierarchical tree, star inside servers: 0.6667   path inside servers: 0.6667   no links inside servers: 0.5333
+  best mix of (star-hierarchical, none-inside): 0.7998 at weight 0.833 on the hierarchical tree

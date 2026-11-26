@@ -1,0 +1,161 @@
+%%% -*-BibTeX-*-
+%%% Do NOT edit. File created by BibTeX with style
+%%% ACM-Reference-Format-Journals [18-Jan-2012].
+
+\begin{thebibliography}{16}
+
+%%% ====================================================================
+%%% NOTE TO THE USER: you can override these defaults by providing
+%%% customized versions of any of these macros before the \bibliography
+%%% command.  Each of them MUST provide its own final punctuation,
+%%% except for \shownote{} and \showURL{}.  The latter two
+%%% do not use final punctuation, in order to avoid confusing it with
+%%% the Web address.
+%%%
+%%% To suppress output of a particular field, define its macro to expand
+%%% to an empty string, or better, \unskip, like this:
+%%%
+%%% \newcommand{\showURL}[1]{\unskip}   % LaTeX syntax
+%%%
+%%% \def \showURL #1{\unskip}           % plain TeX syntax
+%%%
+%%% ====================================================================
+
+\ifx \showCODEN    \undefined \def \showCODEN     #1{\unskip}     \fi
+\ifx \showISBNx    \undefined \def \showISBNx     #1{\unskip}     \fi
+\ifx \showISBNxiii \undefined \def \showISBNxiii  #1{\unskip}     \fi
+\ifx \showISSN     \undefined \def \showISSN      #1{\unskip}     \fi
+\ifx \showLCCN     \undefined \def \showLCCN      #1{\unskip}     \fi
+\ifx \shownote     \undefined \def \shownote      #1{#1}          \fi
+\ifx \showarticletitle \undefined \def \showarticletitle #1{#1}   \fi
+\ifx \showURL      \undefined \def \showURL       {\relax}        \fi
+% The following commands are used for tagged output and should be
+% invisible to TeX
+\providecommand\bibfield[2]{#2}
+\providecommand\bibinfo[2]{#2}
+\providecommand\natexlab[1]{#1}
+\providecommand\showeprint[2][]{arXiv:#2}
+
+\bibitem[Cai et~al\mbox{.}(2021)]%
+        {sccl}
+\bibfield{author}{\bibinfo{person}{Zixian Cai}, \bibinfo{person}{Zhengyang Liu}, \bibinfo{person}{Saeed Maleki}, \bibinfo{person}{Madanlal Musuvathi}, \bibinfo{person}{Todd Mytkowicz}, \bibinfo{person}{Jacob Nelson}, {and} \bibinfo{person}{Olli Saarikivi}.} \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{Synthesizing Optimal Collective Algorithms}. In \bibinfo{booktitle}{\emph{Proceedings of the 26th ACM SIGPLAN Symposium on Principles and Practice of Parallel Programming}} \emph{(\bibinfo{series}{PPoPP '21})}.
+\newblock
+
+
+\bibitem[Cho et~al\mbox{.}(2019)]%
+        {blueconnect}
+\bibfield{author}{\bibinfo{person}{Minsik Cho}, \bibinfo{person}{Ulrich Finkler}, \bibinfo{person}{David Kung}, {and} \bibinfo{person}{Hillery Hunter}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{{BlueConnect}: Decomposing All-Reduce for Deep Learning on Heterogeneous Network Hierarchy}. In \bibinfo{booktitle}{\emph{Proceedings of Machine Learning and Systems}}, Vol.~\bibinfo{volume}{1}. \bibinfo{pages}{241--251}.
+\newblock
+
+
+\bibitem[Cowan et~al\mbox{.}(2023)]%
+        {mscclang}
+\bibfield{author}{\bibinfo{person}{Meghan Cowan}, \bibinfo{person}{Saeed Maleki}, \bibinfo{person}{Madan Musuvathi}, \bibinfo{person}{Olli Saarikivi}, {and} \bibinfo{person}{Yifan Xiong}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{{MSCCLang}: Microsoft Collective Communication Language}. In \bibinfo{booktitle}{\emph{Proceedings of the 28th ACM International Conference on Architectural Support for Programming Languages and Operating Systems, Volume 2}}. \bibinfo{pages}{502--514}.
+\newblock
+
+
+\bibitem[Garg and K{\"o}nemann(2007)]%
+        {garg2007faster}
+\bibfield{author}{\bibinfo{person}{Naveen Garg} {and} \bibinfo{person}{Jochen K{\"o}nemann}.} \bibinfo{year}{2007}\natexlab{}.
+\newblock \showarticletitle{Faster and Simpler Algorithms for Multicommodity Flow and Other Fractional Packing Problems}.
+\newblock \bibinfo{journal}{\emph{SIAM J. Comput.}} \bibinfo{volume}{37}, \bibinfo{number}{2} (\bibinfo{year}{2007}), \bibinfo{pages}{630--652}.
+\newblock
+
+
+\bibitem[Hwang et~al\mbox{.}(2026)]%
+        {mscclpp}
+\bibfield{author}{\bibinfo{person}{Changho Hwang}, \bibinfo{person}{Peng Cheng}, \bibinfo{person}{Roshan Dathathri}, \bibinfo{person}{Abhinav Jangda}, \bibinfo{person}{Saeed Maleki}, \bibinfo{person}{Madan Musuvathi}, \bibinfo{person}{Olli Saarikivi}, \bibinfo{person}{Aashaka Shah}, \bibinfo{person}{Ziyue Yang}, \bibinfo{person}{Binyang Li}, \bibinfo{person}{Caio Rocha}, \bibinfo{person}{Qinghua Zhou}, \bibinfo{person}{Mahdieh Ghazimirsaeed}, \bibinfo{person}{Sreevatsa Anantharamu}, {and} \bibinfo{person}{Jithin Jose}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \showarticletitle{{MSCCL++}: Rethinking {GPU} Communication Abstractions for {AI} Inference}. In \bibinfo{booktitle}{\emph{Proceedings of the 31st ACM International Conference on Architectural Support for Programming Languages and Operating Systems}}.
+\newblock
+
+
+\bibitem[Jeaugey(2017)]%
+        {nccl}
+\bibfield{author}{\bibinfo{person}{Sylvain Jeaugey}.} \bibinfo{year}{2017}\natexlab{}.
+\newblock \bibinfo{title}{{NCCL}: Optimized Primitives for Collective Multi-GPU Communication}.
+\newblock \bibinfo{howpublished}{GPU Technology Conference (GTC)}.
+\newblock
+\shownote{NVIDIA Collective Communications Library}.
+\newblock
+
+
+\bibitem[Patarasuk and Yuan(2009)]%
+        {patarasuk2009}
+\bibfield{author}{\bibinfo{person}{Pitch Patarasuk} {and} \bibinfo{person}{Xin Yuan}.} \bibinfo{year}{2009}\natexlab{}.
+\newblock \showarticletitle{Bandwidth Optimal All-Reduce Algorithms for Clusters of Workstations}.
+\newblock \bibinfo{journal}{\emph{J. Parallel and Distrib. Comput.}} \bibinfo{volume}{69}, \bibinfo{number}{2} (\bibinfo{year}{2009}), \bibinfo{pages}{117--124}.
+\newblock
+
+
+\bibitem[Rabenseifner(2004)]%
+        {rabenseifner2004}
+\bibfield{author}{\bibinfo{person}{Rolf Rabenseifner}.} \bibinfo{year}{2004}\natexlab{}.
+\newblock \showarticletitle{Optimization of Collective Reduction Operations}. In \bibinfo{booktitle}{\emph{Computational Science -- ICCS 2004}} \emph{(\bibinfo{series}{Lecture Notes in Computer Science}, Vol.~\bibinfo{volume}{3036})}. \bibinfo{publisher}{Springer}, \bibinfo{pages}{1--9}.
+\newblock
+
+
+\bibitem[Radunovi{\'c} and Le~Boudec(2007)]%
+        {radunovic2007}
+\bibfield{author}{\bibinfo{person}{Bo{\v{z}}idar Radunovi{\'c}} {and} \bibinfo{person}{Jean-Yves Le~Boudec}.} \bibinfo{year}{2007}\natexlab{}.
+\newblock \showarticletitle{A Unified Framework for Max-Min and Min-Max Fairness with Applications}.
+\newblock \bibinfo{journal}{\emph{IEEE/ACM Transactions on Networking}} \bibinfo{volume}{15}, \bibinfo{number}{5} (\bibinfo{year}{2007}), \bibinfo{pages}{1073--1083}.
+\newblock
+
+
+\bibitem[Sergeev and Del~Balso(2018)]%
+        {horovod}
+\bibfield{author}{\bibinfo{person}{Alexander Sergeev} {and} \bibinfo{person}{Mike Del~Balso}.} \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{Horovod: Fast and Easy Distributed Deep Learning in {TensorFlow}}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:1802.05799}} (\bibinfo{year}{2018}).
+\newblock
+
+
+\bibitem[Shah et~al\mbox{.}(2023)]%
+        {taccl}
+\bibfield{author}{\bibinfo{person}{Aashaka Shah}, \bibinfo{person}{Vijay Chidambaram}, \bibinfo{person}{Meghan Cowan}, \bibinfo{person}{Saeed Maleki}, \bibinfo{person}{Madan Musuvathi}, \bibinfo{person}{Todd Mytkowicz}, \bibinfo{person}{Jacob Nelson}, \bibinfo{person}{Olli Saarikivi}, {and} \bibinfo{person}{Rachee Singh}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{{TACCL}: Guiding Collective Algorithm Synthesis using Communication Sketches}. In \bibinfo{booktitle}{\emph{20th USENIX Symposium on Networked Systems Design and Implementation (NSDI 23)}}.
+\newblock
+
+
+\bibitem[Tarjan(1977)]%
+        {tarjan1977branchings}
+\bibfield{author}{\bibinfo{person}{Robert~Endre Tarjan}.} \bibinfo{year}{1977}\natexlab{}.
+\newblock \showarticletitle{Finding Optimum Branchings}.
+\newblock \bibinfo{journal}{\emph{Networks}} \bibinfo{volume}{7}, \bibinfo{number}{1} (\bibinfo{year}{1977}), \bibinfo{pages}{25--35}.
+\newblock
+
+
+\bibitem[Thakur et~al\mbox{.}(2005)]%
+        {thakur2005}
+\bibfield{author}{\bibinfo{person}{Rajeev Thakur}, \bibinfo{person}{Rolf Rabenseifner}, {and} \bibinfo{person}{William Gropp}.} \bibinfo{year}{2005}\natexlab{}.
+\newblock \showarticletitle{Optimization of Collective Communication Operations in {MPICH}}.
+\newblock \bibinfo{journal}{\emph{International Journal of High Performance Computing Applications}} \bibinfo{volume}{19}, \bibinfo{number}{1} (\bibinfo{year}{2005}), \bibinfo{pages}{49--66}.
+\newblock
+
+
+\bibitem[{Ultra Ethernet Consortium}(2026)]%
+        {uet}
+\bibfield{author}{\bibinfo{person}{{Ultra Ethernet Consortium}}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \bibinfo{title}{{Ultra Ethernet Specification, Version 1.0.3}}.
+\newblock \bibinfo{howpublished}{\url{https://ultraethernet.org/}}.
+\newblock
+
+
+\bibitem[Wang et~al\mbox{.}(2020)]%
+        {blink}
+\bibfield{author}{\bibinfo{person}{Guanhua Wang}, \bibinfo{person}{Shivaram Venkataraman}, \bibinfo{person}{Amar Phanishayee}, \bibinfo{person}{Jorgen Thelin}, \bibinfo{person}{Nikhil Devanur}, {and} \bibinfo{person}{Ion Stoica}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Blink: Fast and Generic Collectives for Distributed {ML}}. In \bibinfo{booktitle}{\emph{Proceedings of Machine Learning and Systems}}, Vol.~\bibinfo{volume}{2}. \bibinfo{pages}{172--186}.
+\newblock
+
+
+\bibitem[Zhao et~al\mbox{.}(2026)]%
+        {forestcoll}
+\bibfield{author}{\bibinfo{person}{Liangyu Zhao}, \bibinfo{person}{Saeed Maleki}, \bibinfo{person}{Yuanhong Wang}, \bibinfo{person}{Zezhou Wang}, \bibinfo{person}{Ziyue Yang}, \bibinfo{person}{Hossein Pourreza}, {and} \bibinfo{person}{Arvind Krishnamurthy}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \showarticletitle{{ForestColl}: {Throughput-Optimal} Collective Communications on Heterogeneous Network Fabrics}. In \bibinfo{booktitle}{\emph{23rd USENIX Symposium on Networked Systems Design and Implementation (NSDI 26)}}.
+\newblock
+
+
+\end{thebibliography}

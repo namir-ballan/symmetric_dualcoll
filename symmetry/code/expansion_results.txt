@@ -1,0 +1,23 @@
+--- torus 5x5, n=25, representative = comb tree (all rows + one column)
+  regular group A found by the algorithm, comb only (25 trees):        0.600   [predicted (k+1)/(2k) = 0.600]
+  regular group A, comb and its transpose (50 trees):                 1.000
+  one arbitrary symmetry v0->u per u, comb and transpose (50 trees):  0.923
+     25 uniformly random symmetries, comb only:                       0.717
+    100 uniformly random symmetries, comb only:                       0.857
+    400 uniformly random symmetries, comb only:                       0.892
+--- torus 6x6, n=36, representative = comb tree (all rows + one column)
+  regular group A found by the algorithm, comb only (36 trees):        0.583   [predicted (k+1)/(2k) = 0.583]
+  regular group A, comb and its transpose (72 trees):                 1.000
+  one arbitrary symmetry v0->u per u, comb and transpose (72 trees):  0.897
+     36 uniformly random symmetries, comb only:                       0.756
+    144 uniformly random symmetries, comb only:                       0.850
+    576 uniformly random symmetries, comb only:                       0.926
+--- torus 8x8, n=64, representative = comb tree (all rows + one column)
+  regular group A found by the algorithm, comb only (64 trees):        0.562   [predicted (k+1)/(2k) = 0.562]
+  regular group A, comb and its transpose (128 trees):                 1.000
+  one arbitrary symmetry v0->u per u, comb and transpose (128 trees):  0.926
+     64 uniformly random symmetries, comb only:                       0.770
+    256 uniformly random symmetries, comb only:                       0.889
+   1024 uniformly random symmetries, comb only:                       0.940
+--- ring n=8, representative = Hamiltonian path: rotations 1.000, identity+reflections 0.875  [predicted (n-1)/n = 0.875]
+--- ring n=16, representative = Hamiltonian path: rotations 1.000, identity+reflections 0.938  [predicted (n-1)/n = 0.938]

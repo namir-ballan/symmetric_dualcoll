@@ -1,0 +1,38 @@
+\section{Related Work}
+\label{sec:related-work}
+
+The work most closely related to ours is \emph{ForestColl}~\cite{forestcoll},
+which also generates throughput-optimal schedules for collective
+communication on arbitrary network topologies by packing spanning trees.
+ForestColl constructs a set of broadcast (for Allgather) or aggregation
+(for Reduce-Scatter) spanning trees, assigns each an equal share of
+bandwidth, and shows that the achievable throughput is governed by the
+network's bottleneck cut, namely the cut maximizing the ratio of required
+traffic to available cross-cut capacity. Its schedule generation runs in
+polynomial time and applies to both switched fabrics and direct
+accelerator-to-accelerator connections, and it reduces the remaining
+collectives to this core construction, obtaining Reduce and Reduce-Scatter
+by reversing the communication direction of Broadcast and Allgather, and obtaining Allreduce by combining Reduce-Scatter and Allgather.
+Empirically, ForestColl reports throughput improvements over vendor-optimized
+communication libraries and prior schedule generators on production GPU
+clusters.
+ 
+Our work targets the same tree-packing formulation but differs in several
+respects. First, ForestColl operates under a scheduler-routed, single-path
+model with a single collective group, whereas we additionally address
+packet-spraying routing, protocol-determined bandwidths through tree-coupled
+max-min fairness, and multiple concurrent collective groups. Second, our
+Garg--Könemann-based algorithm attains a substantially lower schedule
+generation time complexity than ForestColl's reported bound.
+
+\subsection{Time Complexity}
+The authors of \textit{ForestColl} did not solve Allreduce directly using their main polynomial algorithm; instead, they solved Allgather and used a combination of Allgather and Reduce-Scatter to emulate the Allreduce operation. While they do supply a linear program for solving Allreduce directly, it is unscalable. 
+
+For their polynomial Allgather-based emulation, they establish an asymptotic time complexity of $\ComplexityForestColl$, explicitly stating that this bound is loose. \textit{ForestColl} operates under the same scheduler-routed (SP) model that we present as our primary model, and supports only a single collective group. We therefore compare against our direct single-set Allreduce bound under the SP model: solving Allreduce directly via the Garg--Könemann framework, our oracle runs Dijkstra from every host and one MST per iteration, giving an overall time complexity of $\ComplexityTotal$. Since the number of physical links $|E|$ is at most $O(N^2)$, our algorithm offers a significantly tighter and more scalable polynomial bound, making it substantially more practical for large-scale datacenter networks.
+
+\subsection{Functional Flexibility}
+Beyond runtime efficiency, an additional advantage of our algorithm is its functional flexibility. \textit{ForestColl} lacks the mathematical mechanisms to resolve bandwidth contention between disjoint, competing subsets of nodes, meaning it cannot deal with multiple concurrent collective operations. 
+
+By structuring our oracle to compute independent spanning trees per set during each iteration, our algorithm seamlessly generalizes to optimally handle multiple concurrent Allreduce-sets. The overarching capacity constraint $\sum_{T} A_{e,T}\lambda_T \le C_e$ elegantly enforces that the sum of bandwidths of \textit{all} trees across \textit{all} concurrent sets competing for a physical link cannot exceed its capacity. This solves the isolation limitation where \textit{ForestColl} cannot be applied.
+
+Additionally, \textit{ForestColl} assumes full control over the bandwidths of the trees. This assumption can be removed using our tree duplication algorithm.
