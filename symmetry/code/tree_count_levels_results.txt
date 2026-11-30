@@ -1,0 +1,17 @@
+== whole-multiple level-uniform loads (minimal-face trees only) ==
+ks=(2, 3) y=['3', '2'] tight=[1] c/c_L=['6', '1'] W/c_L=6 lattice=True face_trees=48 tau=6 status=0 err=1.1102230246251565e-16 t=0.0s
+ks=(3, 2) y=['4', '1'] tight=[1] c/c_L=['6', '1'] W/c_L=9 lattice=True face_trees=81 tau=9 status=0 err=1.1102230246251565e-16 t=0.0s
+ks=(3, 2) y=['2', '3'] tight=[] c/c_L=['1', '1'] W/c_L=3 lattice=True face_trees=1296 tau=3 status=0 err=4.996003610813204e-16 t=0.1s
+ks=(2, 3) y=['1', '4'] tight=[] c/c_L=['1', '1'] W/c_L=3 lattice=True face_trees=1296 tau=3 status=0 err=4.996003610813204e-16 t=0.1s
+ks=(2, 2, 2) y=['4', '2', '1'] tight=[1, 2] c/c_L=['16', '4', '1'] W/c_L=16 lattice=True face_trees=256 tau=16 status=0 err=1.1102230246251565e-16 t=0.0s
+ks=(2, 4) y=['4', '3'] tight=[1] c/c_L=['8', '1'] W/c_L=8 lattice=True face_trees=1024 tau=8 status=0 err=5.551115123125783e-17 t=0.1s
+ks=(4, 2) y=['6', '1'] tight=[1] c/c_L=['8', '1'] W/c_L=16 lattice=True face_trees=4096 tau=16 status=0 err=2.1649348980190553e-15 t=1.0s
+== other loads ==
+shift expansion of a hierarchical tree on (2,3), top offsets (0,1),(1,1): tau=6 lower bound n=6
+single switch n=5, uniform load: symmetric-pair tau=4, W/c=5/2
+ks=(2, 2) y=['2', '1'] W/c_L=4.000 symmetric-pair tau=4 status=0 (0=optimal,1=time limit) dual_bound=4.0 t=0.0s
+ks=(2, 2) y=['1', '2'] W/c_L=2.000 symmetric-pair tau=2 status=0 (0=optimal,1=time limit) dual_bound=2.0 t=0.0s
+ks=(2, 2) y=['0', '3'] W/c_L=1.333 symmetric-pair tau=4 status=0 (0=optimal,1=time limit) dual_bound=4.0 t=0.0s
+ks=(2, 2) y=['3/2', '3/2'] W/c_L=2.667 symmetric-pair tau=5 status=0 (0=optimal,1=time limit) dual_bound=5.0 t=0.0s
+ks=(2, 2) y=['1/2', '5/2'] W/c_L=1.600 symmetric-pair tau=5 status=0 (0=optimal,1=time limit) dual_bound=4.999999999999996 t=0.0s
+ks=(2, 3) y=['5/2', '5/2'] W/c_L=4.800 symmetric-pair tau=8 status=1 (0=optimal,1=time limit) dual_bound=6.0 t=300.0s

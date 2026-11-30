@@ -1,0 +1,222 @@
+=== 4-ary fat-tree  (n=16)
+  types (3): 1:1 offsets, 2:2 offsets, 3:12 offsets
+  rows: 96 links, 96 blocks; single rows not type-only: 0 []; blocks not type-only after averaging: 0
+  Q has 4 vertices; type LP value V = 0.533333333; support 1 vertex(es): y=(0, 0, 15) rate 0.533333
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 0.533333333; distinct trees = 16 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 0.533333333 after 0 rounds, 1 columns; V - OPT = 0.00e+00
+=== 2 leaves x 2 servers x 4 GPUs (clique), 2 spine(s); C_nv=1/2, C_leaf=1, C_spine=4  (n=16)
+  types (3): 1:3 offsets, 2:4 offsets, 3:8 offsets
+  rows: 88 links, 41 blocks; single rows not type-only: 48 ['direct level 1']; blocks not type-only after averaging: 0
+  Q has 4 vertices; type LP value V = 1.333333333; support 2 vertex(es): y=(12, 2, 1) rate 1.000000; y=(0, 14, 1) rate 0.333333
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 1.333333333; distinct trees = 16 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 1.333333333 after 4 rounds, 5 columns; V - OPT = -4.44e-16
+=== 2 leaves x 2 servers x 4 GPUs (clique), 2 spine(s); C_nv=1/4, C_leaf=1, C_spine=1  (n=16)
+  types (3): 1:3 offsets, 2:4 offsets, 3:8 offsets
+  rows: 88 links, 41 blocks; single rows not type-only: 48 ['direct level 1']; blocks not type-only after averaging: 0
+  Q has 4 vertices; type LP value V = 0.933333333; support 2 vertex(es): y=(12, 2, 1) rate 0.500000; y=(0, 14, 1) rate 0.433333
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 0.933333333; distinct trees = 16 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 0.933333333 after 5 rounds, 6 columns; V - OPT = 0.00e+00
+=== 2 leaves x 2 servers x 4 GPUs (clique), 2 spine(s); C_nv=1/4, C_leaf=1, C_spine=2  (n=16)
+  types (3): 1:3 offsets, 2:4 offsets, 3:8 offsets
+  rows: 88 links, 41 blocks; single rows not type-only: 48 ['direct level 1']; blocks not type-only after averaging: 0
+  Q has 4 vertices; type LP value V = 0.933333333; support 2 vertex(es): y=(12, 2, 1) rate 0.500000; y=(0, 14, 1) rate 0.433333
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 0.933333333; distinct trees = 16 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 0.933333333 after 4 rounds, 5 columns; V - OPT = 0.00e+00
+=== 2 leaves x 2 servers x 4 GPUs (clique), 2 spine(s); C_nv=2, C_leaf=1, C_spine=2  (n=16)
+  types (3): 1:3 offsets, 2:4 offsets, 3:8 offsets
+  rows: 88 links, 41 blocks; single rows not type-only: 48 ['direct level 1']; blocks not type-only after averaging: 0
+  Q has 4 vertices; type LP value V = 2.666666667; support 1 vertex(es): y=(12, 2, 1) rate 2.666667
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 2.666666667; distinct trees = 8 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 2.666666667 after 3 rounds, 4 columns; V - OPT = 0.00e+00
+=== 2 leaves x 2 servers x 4 GPUs (clique), 2 spine(s); C_nv=8, C_leaf=1, C_spine=2  (n=16)
+  types (3): 1:3 offsets, 2:4 offsets, 3:8 offsets
+  rows: 88 links, 41 blocks; single rows not type-only: 48 ['direct level 1']; blocks not type-only after averaging: 0
+  Q has 4 vertices; type LP value V = 2.666666667; support 1 vertex(es): y=(12, 2, 1) rate 2.666667
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 2.666666667; distinct trees = 8 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 2.666666667 after 3 rounds, 4 columns; V - OPT = 0.00e+00
+=== 2 leaves x 2 servers x 4 GPUs (clique), 2 spine(s); C_nv=1/2, C_leaf=1, C_spine=1/4  (n=16)
+  types (3): 1:3 offsets, 2:4 offsets, 3:8 offsets
+  rows: 88 links, 41 blocks; single rows not type-only: 48 ['direct level 1']; blocks not type-only after averaging: 0
+  Q has 4 vertices; type LP value V = 0.500000000; support 1 vertex(es): y=(12, 2, 1) rate 0.500000
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 0.500000000; distinct trees = 8 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 0.500000000 after 1 rounds, 2 columns; V - OPT = 0.00e+00
+=== 2 leaves x 2 servers x 4 GPUs (nvswitch), 2 spine(s); C_nv=2, C_leaf=1, C_spine=1/4  (n=16)
+  types (3): 1:3 offsets, 2:4 offsets, 3:8 offsets
+  rows: 72 links, 72 blocks; single rows not type-only: 0 []; blocks not type-only after averaging: 0
+  Q has 4 vertices; type LP value V = 0.500000000; support 1 vertex(es): y=(12, 2, 1) rate 0.500000
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 0.500000000; distinct trees = 8 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 0.500000000 after 1 rounds, 2 columns; V - OPT = 0.00e+00
+=== 2 leaves x 2 servers x 4 GPUs (nvswitch), 2 spine(s); C_nv=2, C_leaf=1, C_spine=2  (n=16)
+  types (3): 1:3 offsets, 2:4 offsets, 3:8 offsets
+  rows: 72 links, 72 blocks; single rows not type-only: 0 []; blocks not type-only after averaging: 0
+  Q has 4 vertices; type LP value V = 0.888888889; support 1 vertex(es): y=(12, 0, 3) rate 0.888889
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 0.888888889; distinct trees = 8 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 0.888888889 after 2 rounds, 3 columns; V - OPT = 0.00e+00
+=== 2 leaves x 2 servers x 4 GPUs (nvswitch), 2 spine(s); C_nv=4, C_leaf=1, C_spine=1/4  (n=16)
+  types (3): 1:3 offsets, 2:4 offsets, 3:8 offsets
+  rows: 72 links, 72 blocks; single rows not type-only: 0 []; blocks not type-only after averaging: 0
+  Q has 4 vertices; type LP value V = 0.500000000; support 1 vertex(es): y=(12, 2, 1) rate 0.500000
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 0.500000000; distinct trees = 8 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 0.500000000 after 1 rounds, 2 columns; V - OPT = 0.00e+00
+=== 2 leaves x 2 servers x 4 GPUs (nvswitch), 2 spine(s); C_nv=8, C_leaf=1, C_spine=2  (n=16)
+  types (3): 1:3 offsets, 2:4 offsets, 3:8 offsets
+  rows: 72 links, 72 blocks; single rows not type-only: 0 []; blocks not type-only after averaging: 0
+  Q has 4 vertices; type LP value V = 0.888888889; support 1 vertex(es): y=(12, 0, 3) rate 0.888889
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 0.888888889; distinct trees = 8 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 0.888888889 after 2 rounds, 3 columns; V - OPT = 0.00e+00
+=== 2 leaves x 2 servers x 4 GPUs (nvswitch), 2 spine(s); C_nv=1, C_leaf=1, C_spine=8  (n=16)
+  types (3): 1:3 offsets, 2:4 offsets, 3:8 offsets
+  rows: 72 links, 72 blocks; single rows not type-only: 0 []; blocks not type-only after averaging: 0
+  Q has 4 vertices; type LP value V = 0.888888889; support 1 vertex(es): y=(12, 2, 1) rate 0.888889
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 0.888888889; distinct trees = 8 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 0.888888889 after 1 rounds, 2 columns; V - OPT = 0.00e+00
+=== 2 leaves x 2 servers x 4 GPUs (nvswitch), 2 spine(s); C_nv=1/2, C_leaf=1, C_spine=4  (n=16)
+  types (3): 1:3 offsets, 2:4 offsets, 3:8 offsets
+  rows: 72 links, 72 blocks; single rows not type-only: 0 []; blocks not type-only after averaging: 0
+  Q has 4 vertices; type LP value V = 0.800000000; support 2 vertex(es): y=(12, 2, 1) rate 0.666667; y=(0, 14, 1) rate 0.133333
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 0.800000000; distinct trees = 16 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 0.800000000 after 1 rounds, 2 columns; V - OPT = 0.00e+00
+=== rail-optimized 4 servers x 4 GPUs (clique), 1 spine(s); C_nv=1/4, C_rail=1, C_spine=1  (n=16)
+  types (3): (1,):3 offsets, (1, 2):9 offsets, (2,):3 offsets
+  rows: 80 links, 33 blocks; single rows not type-only: 48 ['direct level 1']; blocks not type-only after averaging: 0
+  Q has 5 vertices; type LP value V = 0.933333333; support 2 vertex(es): y=(12, 0, 3) rate 0.355556; y=(3, 0, 12) rate 0.577778
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 0.933333333; distinct trees = 32 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 0.933333333 after 6 rounds, 7 columns; V - OPT = 0.00e+00
+=== rail-optimized 4 servers x 4 GPUs (clique), 1 spine(s); C_nv=1/4, C_rail=1, C_spine=1/4  (n=16)
+  types (3): (1,):3 offsets, (1, 2):9 offsets, (2,):3 offsets
+  rows: 80 links, 33 blocks; single rows not type-only: 48 ['direct level 1']; blocks not type-only after averaging: 0
+  Q has 5 vertices; type LP value V = 0.933333333; support 2 vertex(es): y=(12, 0, 3) rate 0.355556; y=(3, 0, 12) rate 0.577778
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 0.933333333; distinct trees = 32 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 0.933333333 after 6 rounds, 7 columns; V - OPT = 0.00e+00
+=== rail-optimized 4 servers x 4 GPUs (clique), 1 spine(s); C_nv=1/4, C_rail=1, C_spine=8  (n=16)
+  types (3): (1,):3 offsets, (1, 2):9 offsets, (2,):3 offsets
+  rows: 80 links, 33 blocks; single rows not type-only: 48 ['direct level 1']; blocks not type-only after averaging: 0
+  Q has 5 vertices; type LP value V = 0.933333333; support 2 vertex(es): y=(12, 0, 3) rate 0.355556; y=(3, 0, 12) rate 0.577778
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 0.933333333; distinct trees = 32 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 0.933333333 after 6 rounds, 7 columns; V - OPT = 0.00e+00
+=== rail-optimized 4 servers x 4 GPUs (clique), 1 spine(s); C_nv=4, C_rail=1, C_spine=1/4  (n=16)
+  types (3): (1,):3 offsets, (1, 2):9 offsets, (2,):3 offsets
+  rows: 80 links, 33 blocks; single rows not type-only: 48 ['direct level 1']; blocks not type-only after averaging: 0
+  Q has 5 vertices; type LP value V = 2.666666667; support 1 vertex(es): y=(12, 3, 0) rate 2.666667
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 2.666666667; distinct trees = 16 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 2.666666667 after 1 rounds, 2 columns; V - OPT = 0.00e+00
+=== rail-optimized 4 servers x 4 GPUs (clique), 1 spine(s); C_nv=2, C_rail=1, C_spine=8  (n=16)
+  types (3): (1,):3 offsets, (1, 2):9 offsets, (2,):3 offsets
+  rows: 80 links, 33 blocks; single rows not type-only: 48 ['direct level 1']; blocks not type-only after averaging: 0
+  Q has 5 vertices; type LP value V = 2.666666667; support 1 vertex(es): y=(12, 0, 3) rate 2.666667
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 2.666666667; distinct trees = 16 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 2.666666667 after 1 rounds, 2 columns; V - OPT = 0.00e+00
+=== rail-optimized 4 servers x 4 GPUs (clique), 1 spine(s); C_nv=1/2, C_rail=1, C_spine=2  (n=16)
+  types (3): (1,):3 offsets, (1, 2):9 offsets, (2,):3 offsets
+  rows: 80 links, 33 blocks; single rows not type-only: 48 ['direct level 1']; blocks not type-only after averaging: 0
+  Q has 5 vertices; type LP value V = 1.333333333; support 2 vertex(es): y=(12, 0, 3) rate 0.888889; y=(3, 0, 12) rate 0.444444
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 1.333333333; distinct trees = 32 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 1.333333333 after 8 rounds, 9 columns; V - OPT = 0.00e+00
+=== rail-optimized 4 servers x 4 GPUs (nvswitch), 1 spine(s); C_nv=8, C_rail=1, C_spine=1/4  (n=16)
+  types (3): (1,):3 offsets, (1, 2):9 offsets, (2,):3 offsets
+  rows: 72 links, 72 blocks; single rows not type-only: 0 []; blocks not type-only after averaging: 0
+  Q has 5 vertices; type LP value V = 2.666666667; support 1 vertex(es): y=(12, 0, 3) rate 2.666667
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 2.666666667; distinct trees = 16 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 2.666666667 after 2 rounds, 3 columns; V - OPT = 0.00e+00
+=== rail-optimized 4 servers x 4 GPUs (nvswitch), 1 spine(s); C_nv=4, C_rail=1, C_spine=1/2  (n=16)
+  types (3): (1,):3 offsets, (1, 2):9 offsets, (2,):3 offsets
+  rows: 72 links, 72 blocks; single rows not type-only: 0 []; blocks not type-only after averaging: 0
+  Q has 5 vertices; type LP value V = 2.666666667; support 1 vertex(es): y=(12, 0, 3) rate 2.666667
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 2.666666667; distinct trees = 16 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 2.666666667 after 2 rounds, 3 columns; V - OPT = 0.00e+00
+=== rail-optimized 4 servers x 4 GPUs (nvswitch), 1 spine(s); C_nv=2, C_rail=1, C_spine=2  (n=16)
+  types (3): (1,):3 offsets, (1, 2):9 offsets, (2,):3 offsets
+  rows: 72 links, 72 blocks; single rows not type-only: 0 []; blocks not type-only after averaging: 0
+  Q has 5 vertices; type LP value V = 1.600000000; support 2 vertex(es): y=(12, 0, 3) rate 1.244444; y=(3, 0, 12) rate 0.355556
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 1.600000000; distinct trees = 32 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 1.600000000 after 2 rounds, 3 columns; V - OPT = 0.00e+00
+=== rail-optimized 4 servers x 4 GPUs (nvswitch), 1 spine(s); C_nv=4, C_rail=1, C_spine=1/2  (n=16)
+  types (3): (1,):3 offsets, (1, 2):9 offsets, (2,):3 offsets
+  rows: 72 links, 72 blocks; single rows not type-only: 0 []; blocks not type-only after averaging: 0
+  Q has 5 vertices; type LP value V = 2.666666667; support 1 vertex(es): y=(12, 0, 3) rate 2.666667
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 2.666666667; distinct trees = 16 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 2.666666667 after 2 rounds, 3 columns; V - OPT = 0.00e+00
+=== rail-optimized 4 servers x 4 GPUs (nvswitch), 1 spine(s); C_nv=1, C_rail=1, C_spine=1/2  (n=16)
+  types (3): (1,):3 offsets, (1, 2):9 offsets, (2,):3 offsets
+  rows: 72 links, 72 blocks; single rows not type-only: 0 []; blocks not type-only after averaging: 0
+  Q has 5 vertices; type LP value V = 1.066666667; support 2 vertex(es): y=(12, 0, 3) rate 0.533333; y=(3, 0, 12) rate 0.533333
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 1.066666667; distinct trees = 32 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 1.066666667 after 2 rounds, 3 columns; V - OPT = 2.22e-16
+=== rail-optimized 4 servers x 4 GPUs (nvswitch), 1 spine(s); C_nv=8, C_rail=1, C_spine=1/2  (n=16)
+  types (3): (1,):3 offsets, (1, 2):9 offsets, (2,):3 offsets
+  rows: 72 links, 72 blocks; single rows not type-only: 0 []; blocks not type-only after averaging: 0
+  Q has 5 vertices; type LP value V = 2.666666667; support 1 vertex(es): y=(12, 0, 3) rate 2.666667
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 2.666666667; distinct trees = 16 (r*n = 48)
+  column generation over all pairs: OPT(LP_A) = 2.666666667 after 2 rounds, 3 columns; V - OPT = 0.00e+00
+=== rail-optimized 3 servers x 4 GPUs (clique), 1 spine(s); C_nv=2, C_rail=1, C_spine=1  (n=12)
+  types (3): (1,):3 offsets, (1, 2):6 offsets, (2,):2 offsets
+  rows: 60 links, 25 blocks; single rows not type-only: 36 ['direct level 1']; blocks not type-only after averaging: 0
+  Q has 5 vertices; type LP value V = 3.000000000; support 1 vertex(es): y=(9, 0, 2) rate 3.000000
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 3.000000000; distinct trees = 12 (r*n = 36)
+  column generation over all pairs: OPT(LP_A) = 3.000000000 after 1 rounds, 2 columns; V - OPT = 0.00e+00
+=== rail-optimized 3 servers x 4 GPUs (clique), 1 spine(s); C_nv=1/4, C_rail=1, C_spine=2  (n=12)
+  types (3): (1,):3 offsets, (1, 2):6 offsets, (2,):2 offsets
+  rows: 60 links, 25 blocks; single rows not type-only: 36 ['direct level 1']; blocks not type-only after averaging: 0
+  Q has 5 vertices; type LP value V = 0.954545455; support 2 vertex(es): y=(9, 0, 2) rate 0.272727; y=(3, 0, 8) rate 0.681818
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 0.954545455; distinct trees = 24 (r*n = 36)
+  column generation over all pairs: OPT(LP_A) = 0.954545455 after 7 rounds, 8 columns; V - OPT = 3.33e-16
+=== rail-optimized 3 servers x 4 GPUs (clique), 1 spine(s); C_nv=4, C_rail=1, C_spine=8  (n=12)
+  types (3): (1,):3 offsets, (1, 2):6 offsets, (2,):2 offsets
+  rows: 60 links, 25 blocks; single rows not type-only: 36 ['direct level 1']; blocks not type-only after averaging: 0
+  Q has 5 vertices; type LP value V = 3.000000000; support 1 vertex(es): y=(9, 2, 0) rate 3.000000
+    unbalanced block direct level 1 (36 links) for y=[(9, 2, 0)]; its max load/capacity in the packing 0.500000
+  vertex trees balanced on every block (exact): False; packing max load/capacity = 1.000000000; delivered value = 3.000000000; distinct trees = 12 (r*n = 36)
+  column generation over all pairs: OPT(LP_A) = 3.000000000 after 1 rounds, 2 columns; V - OPT = 0.00e+00
+=== rail-optimized 3 servers x 4 GPUs (clique), 1 spine(s); C_nv=1/4, C_rail=1, C_spine=1/2  (n=12)
+  types (3): (1,):3 offsets, (1, 2):6 offsets, (2,):2 offsets
+  rows: 60 links, 25 blocks; single rows not type-only: 36 ['direct level 1']; blocks not type-only after averaging: 0
+  Q has 5 vertices; type LP value V = 0.954545455; support 2 vertex(es): y=(9, 0, 2) rate 0.272727; y=(3, 0, 8) rate 0.681818
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 0.954545455; distinct trees = 24 (r*n = 36)
+  column generation over all pairs: OPT(LP_A) = 0.954545455 after 7 rounds, 8 columns; V - OPT = 3.33e-16
+=== 2 leaves x 2 servers x 8 GPUs (clique), 2 spine(s); C_nv=1/3, C_leaf=1, C_spine=1/2  (n=32)
+  types (3): 1:7 offsets, 2:8 offsets, 3:16 offsets
+  rows: 296 links, 73 blocks; single rows not type-only: 224 ['direct level 1']; blocks not type-only after averaging: 0
+  Q has 4 vertices; type LP value V = 1.000000000; support 1 vertex(es): y=(28, 2, 1) rate 1.000000
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 1.000000000; distinct trees = 16 (r*n = 96)
+  column generation over all pairs: OPT(LP_A) = 1.000000000 after 1 rounds, 2 columns; V - OPT = 0.00e+00
+=== 2 leaves x 2 servers x 8 GPUs (nvswitch), 2 spine(s); C_nv=1/3, C_leaf=1, C_spine=1/2  (n=32)
+  types (3): 1:7 offsets, 2:8 offsets, 3:16 offsets
+  rows: 136 links, 136 blocks; single rows not type-only: 0 []; blocks not type-only after averaging: 0
+  Q has 4 vertices; type LP value V = 0.688172043; support 2 vertex(es): y=(28, 2, 1) rate 0.380952; y=(0, 30, 1) rate 0.307220
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 0.688172043; distinct trees = 32 (r*n = 96)
+  column generation over all pairs: OPT(LP_A) = 0.688172043 after 2 rounds, 3 columns; V - OPT = 0.00e+00
+=== rail-optimized 4 servers x 8 GPUs (nvswitch), 1 spine(s); C_nv=1, C_rail=1, C_spine=1/2  (n=32)
+  types (3): (1,):7 offsets, (1, 2):21 offsets, (2,):3 offsets
+  rows: 144 links, 144 blocks; single rows not type-only: 0 []; blocks not type-only after averaging: 0
+  Q has 5 vertices; type LP value V = 1.032258065; support 2 vertex(es): y=(28, 0, 3) rate 0.417819; y=(7, 0, 24) rate 0.614439
+  vertex trees balanced on every block (exact): True; packing max load/capacity = 1.000000000; delivered value = 1.032258065; distinct trees = 64 (r*n = 96)
+  column generation over all pairs: OPT(LP_A) = 1.032258065 after 2 rounds, 3 columns; V - OPT = 0.00e+00
+
+SUMMARY (switch-based networks): 32/32 cases with V = OPT(LP_A) by column generation and the r-vertex shift packing delivering V; all balanced: False; support sizes [1, 2]; max distinct trees / n = 2.00
+
+T51's network (tiered, two offset types):
+=== 2 cliques of 4 ranks, cross links eps=1/16  (n=8)
+  types (2): 1:3 offsets, 2:4 offsets
+  rows: 56 links, 2 blocks; single rows not type-only: 56 ['direct level 1', 'direct level 2']; blocks not type-only after averaging: 0
+  Q has 2 vertices; type LP value V = 1.000000000; support 1 vertex(es): y=(6, 1) rate 1.000000
+    unbalanced block direct level 2 (32 links) for y=[(6, 1)]; its max load/capacity in the packing 2.000000
+  vertex trees balanced on every block (exact): False; packing max load/capacity = 2.000000000; delivered value = 0.500000000; distinct trees = 8 (r*n = 16)
+  column generation over all pairs: OPT(LP_A) = 1.000000000 after 10 rounds, 11 columns; V - OPT = 0.00e+00
+  every pair puts its whole rate on one cross link (capacity eps), so any packing of value c*OPT has >= c*OPT/eps = c*16.0 pairs; n^2/(2p) = 16.0
+=== 3 cliques of 3 ranks, cross links eps=1/18  (n=9)
+  types (2): 1:2 offsets, 2:6 offsets
+  rows: 72 links, 2 blocks; single rows not type-only: 72 ['direct level 1', 'direct level 2']; blocks not type-only after averaging: 0
+  Q has 2 vertices; type LP value V = 0.750000000; support 1 vertex(es): y=(6, 2) rate 0.750000
+    unbalanced block direct level 2 (54 links) for y=[(6, 2)]; its max load/capacity in the packing 1.500000
+  vertex trees balanced on every block (exact): False; packing max load/capacity = 1.500000000; delivered value = 0.500000000; distinct trees = 9 (r*n = 18)
+  column generation over all pairs: OPT(LP_A) = 0.750000000 after 17 rounds, 18 columns; V - OPT = 0.00e+00
+  every pair puts its whole rate on one cross link (capacity eps), so any packing of value c*OPT has >= c*OPT/eps = c*13.5 pairs; n^2/(2p) = 13.5
+=== 2 cliques of 6 ranks, cross links eps=1/24  (n=12)
+  types (2): 1:5 offsets, 2:6 offsets
+  rows: 132 links, 2 blocks; single rows not type-only: 132 ['direct level 1', 'direct level 2']; blocks not type-only after averaging: 0
+  Q has 2 vertices; type LP value V = 1.500000000; support 1 vertex(es): y=(10, 1) rate 1.500000
+    unbalanced block direct level 2 (72 links) for y=[(10, 1)]; its max load/capacity in the packing 3.000000
+  vertex trees balanced on every block (exact): False; packing max load/capacity = 3.000000000; delivered value = 0.500000000; distinct trees = 12 (r*n = 24)
+  column generation over all pairs: OPT(LP_A) = 1.500000000 after 22 rounds, 23 columns; V - OPT = 0.00e+00
+  every pair puts its whole rate on one cross link (capacity eps), so any packing of value c*OPT has >= c*OPT/eps = c*36.0 pairs; n^2/(2p) = 36.0
+exit 0

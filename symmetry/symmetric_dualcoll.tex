@@ -61,7 +61,13 @@ trees (Proposition~\ref{prop:repack-lb}). For the complete graph with
 circulant capacities near uniform, where symmetric realizations need
 $\approx n^2/2$ pairs, an explicit asymmetric family of at most $7n-10$
 trees covers the logical load of every optimum exactly
-(Theorem~\ref{thm:circ-cover}). We also correct the constant in
+(Theorem~\ref{thm:circ-cover}). Far from uniform the answer depends on
+$n$: for prime $n$ every circulant load is covered by at most $2n-3$ pairs
+(Theorem~\ref{thm:coprime-cover}), while for composite $n$ a tight cut
+between the cosets of a subgroup forces every optimal packing to use at
+least $n^2/(2p)$ pairs, $p$ the smallest prime factor of $n$, so
+$\Theta(n^2)$ for even $n$, even with only two link classes
+(Theorem~\ref{thm:coset-lb}). We also correct the constant in
 DualColl's displayed GK iteration count (Lemma~\ref{lem:gk-iter}).
 (iv) \emph{Finding the group.} When only the topology is given,
 Section~\ref{sec:find} constructs a group of automorphisms acting regularly
@@ -844,9 +850,12 @@ $O(m_Hn)$ pairs suffice, far below $L_x$. With weak symmetry, $\Theta(n^2)$
 can be unavoidable. The open middle case is rank-regular symmetry with
 many link classes, e.g.\ the complete graph with circulant capacities:
 there T30 gives $\lfloor n/2\rfloor\cdot n\approx n^2/2$ while T32 gives only
-$\lfloor n/2\rfloor$. Theorem~\ref{thm:circ-cover} below settles this test
-case: near-uniform circulant loads are covered by at most $7n-10$ pairs,
-so the answer there is $\Theta(n)$; the general rank-transitive case is P6.
+$\lfloor n/2\rfloor$. Theorems~\ref{thm:circ-cover}--\ref{thm:coset-lb}
+below settle this case: near-uniform circulant loads are covered by at most
+$7n-10$ pairs for every $n$; for prime $n$ every circulant load is covered
+by at most $2n-3$ pairs; for composite $n$ a tight cut between cosets forces
+at least $n^2/(2p)$ pairs ($p$ the smallest prime factor), $\Theta(n^2)$ for
+even $n$. So rank-regular symmetry alone does not give $o(n^2)$.
 \end{remark}
 
 \subsection*{Near-uniform circulant loads need only $O(n)$ pairs}
@@ -1048,7 +1057,8 @@ not a lower bound on the cover).
 $u\mapsto-u$; under rotations alone an $\mathrm{RLP}_H$ optimum could in
 principle have $x_{(u,v)}\ne x_{(v,u)}$ for $2(v-u)\not\equiv0$, and such
 loads, as well as circulant loads far from uniform, are not covered by
-Theorem~\ref{thm:circ-cover} (P6, updated).
+Theorem~\ref{thm:circ-cover}; for the latter see
+Theorems~\ref{thm:coprime-cover} and~\ref{thm:coset-lb}.
 (d) What the argument uses from symmetry is exactly that $x$ lies in the
 $\lfloor n/2\rfloor$-dimensional space spanned by chord-class indicators;
 the trees themselves break the symmetry. The same perturbation argument
@@ -1056,6 +1066,264 @@ works on any network and any $H$ as soon as one has $O(n)$ trees whose
 span contains all logical-link-class indicators and whose cone contains
 the uniform load in its relative interior; the construction of such
 trees is what is specific to circulants here.
+\end{remark}
+
+\subsection*{All circulant loads: prime versus composite $n$}
+
+Theorem~\ref{thm:circ-cover} covers circulant loads near the uniform one.
+On the whole circulant part of the tree cone the answer depends on the
+arithmetic of $n$. If $n$ is prime, every direction-symmetric circulant load
+is covered by at most $2n-3$ pairs, with no proximity condition
+(Theorem~\ref{thm:coprime-cover}). If $n$ is composite, a nearly tight cut
+between the cosets of a subgroup of $\mathbb Z_n$ forces many pairs
+(Lemma~\ref{lem:cut-count}), and for the capacities of
+Theorem~\ref{thm:coset-lb} that cut is tight at every optimum: every
+optimal packing, symmetric or not, then needs at least $n^2/(2p)$ pairs,
+$p$ the smallest prime factor of $n$, so $\Theta(n^2)$ for even $n$, and the
+bound persists at loads in the interior of the cone. This answers P6
+negatively in general.
+
+We keep the setting of the previous subsection: the complete graph on
+$R=\mathbb Z_n$ with direct links, chord classes $D_d$, and pairs $P(T)$.
+For a spanning tree $T$ let $\pi_d(T)=|T\cap D_d|$ (its \emph{profile}). A
+logical load $x$ is \emph{circulant} if it is constant on each set of arcs
+$\{(u,u+\delta):u\in\mathbb Z_n\}$ and \emph{direction-symmetric} if
+$x_{(u,v)}=x_{(v,u)}$; then $x=\sum_dc_d\mathbf 1_{D_d}$ in both
+directions with $c_d\ge0$, and its \emph{support} is $\{d:c_d>0\}$.
+
+\setcounter{theorem}{48}\begin{theorem}[T49. Circulant loads on coprime chord lengths: at most $n+2k-2$ pairs, $2n-3$ for prime $n$]\label{thm:coprime-cover}
+Let $n\ge3$ and let $x\ne0$ be a direction-symmetric circulant load whose
+support consists of $k$ chord lengths, all coprime to $n$. Then there are
+spanning trees $T_1,\dots,T_t$ with $t\le n+2k-2$, using only chord lengths
+of the support, and weights $w_i>0$ with
+$\sum_iw_i\mathbf 1_{P(T_i)}=x$. In particular, if $n$ is prime,
+\emph{every} direction-symmetric circulant load (every point of the
+circulant part of the tree cone, boundary included) is covered by at most
+$2n-3$ pairs. Consequently, for prime $n$, $H\supseteq\mathbb Z_n$ and any
+$H$-invariant capacities, the logical load of $\Phi(\mu)$ is covered by at
+most $2n-3$ pairs, which form an optimal packing
+(Theorem~\ref{thm:repack}), for every optimum $\mu$ of $\mathrm{RLP}_H$ if
+$H$ contains the reflection $u\mapsto-u$, and for a suitable optimum
+otherwise.
+\end{theorem}
+
+\begin{proof}
+List the support as $d_1,\dots,d_k$. Since $\gcd(d_j,n)=1$, each
+$D_{d_j}$ is a Hamiltonian cycle, so for every link $f$ of length
+$d(f)=d_j$ the graph $Q_f=D_{d(f)}-f$ is a Hamiltonian path, a spanning
+tree.
+
+\emph{Step 1: an identity.} For every spanning tree $S$ whose lengths are
+in the support,
+\begin{equation}\label{eq:path-identity}
+\mathbf 1_S+\sum_{f\in S}\mathbf 1_{Q_f}=\sum_{f\in S}\mathbf 1_{D_{d(f)}}=\sum_d\pi_d(S)\,\mathbf 1_{D_d},
+\end{equation}
+because $\mathbf 1_{Q_f}=\mathbf 1_{D_{d(f)}}-e_f$. If $S_1,\dots,S_q$ are
+such trees with weights $s_i\ge0$, $U=\bigcup_iS_i$ and
+$\sigma(f)=\sum_is_i\,[f\in S_i]$, then summing \eqref{eq:path-identity}
+with weights $s_i$ and collecting equal paths gives
+\begin{equation}\label{eq:chain-identity}
+\sum_is_i\mathbf 1_{S_i}+\sum_{f\in U}\sigma(f)\,\mathbf 1_{Q_f}=\sum_d\Bigl(\sum_is_i\,\pi_d(S_i)\Bigr)\mathbf 1_{D_d},
+\end{equation}
+a cover by at most $q+|U|$ trees. So it suffices to find trees whose
+weighted profiles add up to $(c_d)_d$ and which share most of their links.
+
+\emph{Step 2: profiles and swaps.} (i) Every vector $(k_d)$ of nonnegative
+integers on the support with sum $n-1$ is the profile of a spanning tree
+with lengths in the support: grow a tree from rank $0$, adding for each
+required length $d$ a link of $D_d$ that leaves the current vertex set $A$;
+one exists because $A$ is proper and nonempty and $D_d$ is connected.
+(ii) If $S$ is such a tree, $f\in S$ has length $d'$ and $d$ is in the
+support, then $S-f$ has two components and the connected graph $D_d$ has a
+link $e$ joining them, so $S-f+e$ is a spanning tree with profile
+$\pi(S)-\delta_{d'}+\delta_d$ that has exactly one link not in $S$.
+
+\emph{Step 3: rounding the profile.} Let $C=\sum_dc_d>0$, $N=n-1$,
+$y_j=Nc_{d_j}/C$ and $z_j=y_1+\dots+y_j$, so $z_0=0$ and $z_k=N$. For
+$t\in[0,1)$ let $k(t)_j=\lfloor z_j+t\rfloor-\lfloor z_{j-1}+t\rfloor$, a
+vector of nonnegative integers with sum $N$. Since
+$\int_0^1\lfloor z+t\rfloor\,dt=z$ for every real $z$,
+$\int_0^1k(t)\,dt=y$. On $[0,1)$ each $\lfloor z_j+t\rfloor$ with
+$1\le j\le k-1$ increases at most once (at $t=1-\{z_j\}$, if
+$z_j\notin\mathbb Z$) and $\lfloor z_0+t\rfloor$, $\lfloor z_k+t\rfloor$ are
+constant. So $k(t)$ takes values $k^{(1)},\dots,k^{(q)}$, $q\le k$, on
+consecutive intervals of lengths $\mu_1,\dots,\mu_q>0$, and
+$\sum_i\mu_ik^{(i)}=y$. Passing from $k^{(i)}$ to $k^{(i+1)}$ increases
+$\lfloor z_j+t\rfloor$ for $j$ in a set $J_i$, which adds
+$\sum_{j\in J_i}(\delta_j-\delta_{j+1})$ to the profile, and each $j$ lies
+in at most one $J_i$.
+
+\emph{Step 4: a chain of trees.} Take $S_1$ with profile $k^{(1)}$ by (i).
+Given $S_i$ with profile $k^{(i)}$, perform for $j\in J_i$, in decreasing
+order of $j$, a swap (ii) that removes a link of length $d_{j+1}$ and adds
+one of length $d_j$. When the move for $j$ is made, only the move for
+$j+1$ has changed the number of links of length $d_{j+1}$, so that number
+is $k^{(i)}_{j+1}+[j+1\in J_i]=k^{(i+1)}_{j+1}+1\ge1$ and the swap
+exists. The result $S_{i+1}$ has profile $k^{(i+1)}$. There are at most
+$k-1$ swaps in all, each adding one link, so $|U|\le(n-1)+(k-1)$.
+
+\emph{Step 5: weights.} With $s_i=(C/N)\mu_i>0$ we get
+$\sum_is_i\pi(S_i)=(C/N)\,y=(c_d)_d$, so by \eqref{eq:chain-identity} the
+trees $S_i$ (weights $s_i$) and $Q_f$, $f\in U$ (weights $\sigma(f)>0$)
+cover $\sum_dc_d\mathbf 1_{D_d}$. There are at most
+$q+|U|\le k+(n-1)+(k-1)=n+2k-2$ of them, all with lengths in the support,
+and since $\mathbf 1_{P(T)}$ is $\mathbf 1_T$ in both directions the pairs
+$P(\cdot)$ cover $x$.
+
+\emph{Prime $n$ and optima.} For prime $n$ every length is coprime to $n$
+and $k\le(n-1)/2$, so $t\le2n-3$; every nonnegative direction-symmetric
+circulant load is a nonnegative combination of the Hamiltonian cycles
+$D_d$, hence in the tree cone, and all of them are covered. For
+$H\supseteq\mathbb Z_n$ the logical load of $\Phi(\mu)$ is constant on
+classes of arcs (Lemma~\ref{lem:xload}), hence circulant. If $H$ contains
+$u\mapsto-u$, which maps the arc $(u,u+\delta)$ to $(-u,-u-\delta)$, an arc
+of offset $-\delta$, the load is also direction-symmetric. Otherwise
+reverse every pair: $(R_{\mathrm{in}},D_{\mathrm{out}})\mapsto
+(D_{\mathrm{out}}^{\mathrm{rev}},R_{\mathrm{in}}^{\mathrm{rev}})$ is again a
+pair with the same root. With direct links $A_{e,P^{\mathrm{rev}}}=A_{\bar e,P}$,
+reversal maps link classes to link classes ($h\bar e=\overline{he}$) and
+$C_{\bar e}=C_e$, so $\mu\mapsto\mu^{\mathrm{rev}}$ preserves feasibility
+for $\mathrm{RLP}_H$ and the value, commutes with $\Phi$, and reverses the
+logical load. For any optimum $\mu$, $(\mu+\mu^{\mathrm{rev}})/2$ is an
+optimum whose logical load $(x+x^{\mathrm{rev}})/2$ is direction-symmetric.
+\end{proof}
+
+\setcounter{theorem}{49}\begin{lemma}[T50. A nearly tight cut forces many pairs]\label{lem:cut-count}
+Any network, PS. Let $\sum_{i\in I}w_i\mathbf 1_{P_i}=x$ with all $w_i>0$
+be an exact cover of a logical load $x$ by pairs, and let $\mathcal P$ be a
+partition of the ranks into $r\ge2$ parts. Call an ordered rank pair
+\emph{crossing} if its two ranks lie in different parts. Let $X$ be the
+total load of $x$ on crossing pairs, $W=\sum_ax_a/(2(n-1))$ the value, and
+$s=X-2(r-1)W$ the \emph{slack} of $\mathcal P$. If $A$ crossing pairs each
+carry load at least $\epsilon_{\min}>0$, then $s\ge0$ and
+\[
+|I|\ \ge\ \frac{A-(2r-1)\,s/\epsilon_{\min}}{2(r-1)} .
+\]
+In particular, if $s=0$ then every $P_i$ contains exactly $2(r-1)$ crossing
+pairs (with multiplicity) and $|I|\ge A/(2(r-1))$. For SR trees the same
+holds with crossing links, $s=X-(r-1)W$ and
+$|I|\ge(A-r\,s/\epsilon_{\min})/(r-1)$.
+\end{lemma}
+
+\begin{proof}
+Every pair has $2(n-1)$ ordered rank pairs (with multiplicity), so
+$\sum_iw_i=W$. Let $a_i$ be the number of crossing pairs of $P_i$. Its
+in-arborescence connects all $r$ parts, so it contains at least $r-1$
+crossing pairs, and so does its out-arborescence; hence $a_i\ge2(r-1)$ and,
+as $\sum_iw_ia_i=X$, $s=\sum_iw_i(a_i-2(r-1))\ge0$. Let
+$I_0=\{i:a_i=2(r-1)\}$. For $i\notin I_0$ we have $a_i\ge2r-1$, hence
+$a_i\le(2r-1)(a_i-2(r-1))$ (the difference is $(2r-2)(a_i-2r+1)\ge0$), so
+the pairs outside $I_0$ carry crossing load
+$\sum_{i\notin I_0}w_ia_i\le(2r-1)s$. A crossing pair with load at least
+$\epsilon_{\min}$ that lies in no $P_i$ with $i\in I_0$ gets all its load
+from pairs outside $I_0$, so there are at most $(2r-1)s/\epsilon_{\min}$
+such crossing pairs. Each of the other at least
+$A-(2r-1)s/\epsilon_{\min}$ lies in some $P_i$ with $i\in I_0$, and each such
+$P_i$ contains at most $2(r-1)$ distinct crossing pairs. Hence
+$|I|\ge|I_0|\ge(A-(2r-1)s/\epsilon_{\min})/(2(r-1))$; if $s=0$ then
+$I_0=I$. For SR trees replace $2(r-1)$ by $r-1$ and use
+$a\le r(a-(r-1))$ for $a\ge r$.
+\end{proof}
+
+\setcounter{theorem}{50}\begin{theorem}[T51. A tight coset cut forces $n^2/(2p)$ pairs]\label{thm:coset-lb}
+Let $n$ be composite, $p$ its smallest prime factor and $0<\epsilon\le1/n$.
+Let the physical network be the complete graph on $R=\mathbb Z_n$ with
+direct links of capacity $1$ between ranks in the same coset of
+$p\mathbb Z_n$ and capacity $\epsilon$ between ranks in different cosets.
+The rotations $H=\mathbb Z_n$ (regular on the ranks, $m_H=n-1$) and the
+group $H'$ of all rank permutations that map cosets to cosets (transitive
+on the ranks, $m_{H'}=2$) are groups of automorphisms. Then:
+\begin{itemize}
+\item[(a)] $\mathrm{OPT}=\epsilon n^2/(2p)$, in the PS and in the SR model.
+\item[(b)] Every optimal packing has at least $n^2/(2p)$ pairs (trees). In
+particular, for every optimum $\mu$ of $\mathrm{RLP}_H$ or of
+$\mathrm{RLP}_{H'}$, every exact cover of the logical load of $\Phi(\mu)$
+(Theorem~\ref{thm:repack}) has at least $n^2/(2p)$ members: $n^2/4$ for even
+$n$, which is $\Theta(n^2)$ as $L_x\le n(n-1)$, and at least $n^{3/2}/2$
+for every composite $n$, as $p\le\sqrt n$.
+\item[(c)] The bound persists in the interior. Let $x^*$ be the
+direction-symmetric circulant load equal to $\epsilon n$ on arcs inside a
+coset and $\epsilon$ on arcs between cosets, and $\mathbf 1$ the all-ones
+load. For $0<\tau\le\epsilon/(4p)$ the load
+$c_\tau=(1-\tau)x^*+\tau\mathbf 1$ lies in the interior of the cone of pair
+loads (so in the relative interior of its circulant part), and every exact
+cover of $c_\tau$ by pairs has at least $n^2/(4p)$ members.
+\end{itemize}
+\end{theorem}
+
+\begin{proof}
+Let $\mathcal P$ be the partition into the $p$ cosets, each of size $n/p$.
+There are $A=n(n-n/p)=n^2(p-1)/p$ crossing arcs, i.e.\ $n^2(p-1)/(2p)$
+crossing links, and $n(n-p)/(2p)$ links inside cosets. Both groups preserve
+the links and the capacities. $H'$ is transitive on ordered pairs of
+distinct cosets and, within a coset, on ordered pairs of distinct ranks
+($n/p\ge2$), so it has one class of arcs inside cosets and one class of
+crossing arcs.
+
+(a) Upper bound: by the proof of Lemma~\ref{lem:cut-count} every pair has at
+least $2(p-1)$ crossing arcs, and the crossing arcs have total capacity
+$\epsilon A$, so $2(p-1)\sum_P\lambda_P\le\epsilon A$, i.e.
+$\sum_P\lambda_P\le\epsilon n^2/(2p)=:\kappa$; the same holds for SR trees
+with $p-1$ crossing links. Lower bound: let $T_0$ consist of a spanning tree
+inside each coset and $p-1$ crossing links joining the cosets, and give each
+of the trees $hT_0$, $h\in H'$, the rate $\kappa/|H'|$ (as the pair
+$P(hT_0)$ in PS). Since $H'$ is transitive on crossing links and on links
+inside cosets, the average of $\mathbf 1_{hT_0}$ over $h\in H'$ is $p-1$
+divided by the number of crossing links on every crossing link and $n-p$
+divided by the number of inside links on every inside link, i.e.\ $2p/n^2$
+and $2p/n$. So every crossing arc carries $\kappa\cdot2p/n^2=\epsilon$ and
+every inside arc $\kappa\cdot2p/n=\epsilon n\le1$: the packing is feasible,
+has value $\kappa$, and its logical load is $x^*$.
+
+(b) Let $\lambda$ be an optimal packing with logical load $x$. By (a),
+$W=\kappa$ and $X\le\epsilon A=2(p-1)\kappa$, while $s=X-2(p-1)W\ge0$; so
+$s=0$ and every crossing arc carries exactly $\epsilon$.
+Lemma~\ref{lem:cut-count} with $r=p$ and $\epsilon_{\min}=\epsilon$ gives at
+least $A/(2(p-1))=n^2/(2p)$ pairs, and in SR at least
+$(A/2)/(p-1)=n^2/(2p)$ trees. For every optimum $\mu$ of either reduced
+LP, $\Phi(\mu)$ is optimal (Theorem~\ref{thm:reduced}), and every exact
+cover of its logical load is an optimal packing
+(Theorem~\ref{thm:repack}).
+
+(c) $\mathbf 1$ is a positive multiple of the uniform vector, which lies in
+the interior of the cone of pair loads (proof of
+Theorem~\ref{thm:ps-lb}: $Q$ contains a neighbourhood of it in the
+hyperplane of coordinate sum $2(n-1)$), and $x^*$ lies in the cone by (a);
+hence $c_\tau$ lies in the interior for every $\tau\in(0,1]$, and it is
+circulant and direction-symmetric. $X$ and $W$ are linear in the load,
+$s(x^*)=0$ by (b), and $s(\mathbf 1)=A-2(p-1)\cdot\frac n2=(p-1)n(n-p)/p$;
+so $s(c_\tau)=\tau(p-1)n(n-p)/p$. Every crossing arc carries
+$(1-\tau)\epsilon+\tau\ge\epsilon$. Lemma~\ref{lem:cut-count} gives at least
+\[
+\frac{n^2(p-1)/p-(2p-1)\,\tau(p-1)n(n-p)/(p\epsilon)}{2(p-1)}
+=\frac{n^2}{2p}-\frac{(2p-1)\,\tau\,n(n-p)}{2p\,\epsilon}
+\ \ge\ \frac{n^2}{2p}-\frac{\tau n^2}{\epsilon}\ \ge\ \frac{n^2}{4p}
+\]
+pairs.
+\end{proof}
+
+\begin{remark}
+(a) \emph{Why primes.} The obstruction of Theorem~\ref{thm:coset-lb} is a
+partition into the cosets of a proper nontrivial subgroup of $\mathbb Z_n$,
+which exists exactly when $n$ is composite. For prime $n$ every chord graph
+is a Hamiltonian cycle and Theorem~\ref{thm:coprime-cover} applies to every
+circulant load; the proof never uses proximity to the uniform load.
+(b) \emph{What the obstruction needs.} Lemma~\ref{lem:cut-count} counts
+crossing logical links that carry load. Here every ordered rank pair has
+its own physical link, so a tight cut forces load on all $n^2(p-1)/p$
+crossing pairs. In switched networks crossing logical links share physical
+links, and with a regular rank symmetry and few link classes T30 still
+gives at most $m_Hn$ pairs. With $H'$ ($m_{H'}=2$, transitive but not
+regular), Theorem~\ref{thm:coset-lb} shows that the regularity assumption
+behind the $O(n)$ of T30 and T34(d) cannot be dropped.
+(c) \emph{What remains for composite $n$.} Known: $O(n)$ pairs near the
+uniform load (Theorem~\ref{thm:circ-cover}) and for loads supported on
+lengths coprime to $n$ (Theorem~\ref{thm:coprime-cover}); at least
+Lemma~\ref{lem:cut-count}'s bound near tight coset cuts. Whether nearly
+tight coset cuts are the only obstruction is P6 (revised). Direction-asymmetric
+circulant loads on a prime number of ranks under rotations alone are not
+covered by Theorem~\ref{thm:coprime-cover}, which handles a suitable optimum
+only.
 \end{remark}
 
 \section{Networks with $O(1)$ link classes}\label{sec:const}
@@ -1880,38 +2148,44 @@ logical load $x$ decomposes exactly into $O(m_H+|\{c:N_c>0\}|)$ trees,
 or does some symmetric topology force $\Omega(n)$ for every choice?
 \end{conjecture}
 
-\begin{conjecture}[P6, few trees for the logical load under rank-transitive symmetry]
+\begin{conjecture}[P6, which logical loads need few pairs under rank-transitive symmetry]
 PS model, $H$ transitive on the ranks, $m_H$ possibly large. Let $\mu$ be an
 optimum of $\mathrm{RLP}_H$ and $x$ the logical load of $\Phi(\mu)$
 (Lemma~\ref{lem:xload}): the rate on each ordered rank pair, constant
 on logical-link classes. By Theorem~\ref{thm:repack}, \emph{any} pairs $P_i$
 with weights $w_i\ge0$ and $\sum_i w_i\mathbf 1_{P_i}=x$ form an optimal
 packing with the same physical loads, whether or not the $P_i$ are symmetric
-under $H$ or under any other symmetry. Conjecture: $x$ always has such a
-decomposition with $O(n)$ pairs (or at least $o(n^2)$); a weaker version
-allows choosing the optimum $\mu$ (cf.\ P5).
+under $H$ or under any other symmetry.
+
+\emph{Original question, now answered.} Does $x$ always have such a
+decomposition with $O(n)$, or at least $o(n^2)$, pairs, for every optimum
+or for a suitable one? No: on the complete graph with a composite number
+$n$ of ranks, capacity $1$ inside the cosets of $p\mathbb Z_n$ and
+$\epsilon\le1/n$ between them, every optimal packing needs at least
+$n^2/(2p)$ pairs, $n^2/4$ for even $n$, both for $H$ the rotations
+(regular, $m_H=n-1$) and for $H$ the coset-preserving permutations
+($m_H=2$) (Theorem~\ref{thm:coset-lb}). The obstruction is a tight cut
+(Lemma~\ref{lem:cut-count}), not dimension: the argument of T32 gives at
+most $n-1$ here (Lemma~\ref{lem:dH}).
+
+\emph{Known positive cases.} At most $m_Hn$ pairs when $H$ is regular on the
+ranks (T30); at most $7n-10$ pairs for near-uniform circulant loads on the
+complete graph (Theorem~\ref{thm:circ-cover}); at most $2n-3$ pairs for every
+direction-symmetric circulant load on the complete graph with $n$ prime, and
+$n+2k-2$ for loads on $k$ chord lengths coprime to $n$
+(Theorem~\ref{thm:coprime-cover}).
+
+\emph{Still open.} (a) Complete graph, composite $n$: are nearly tight coset
+cuts the only obstruction? For instance, if for every proper nontrivial
+subgroup of $\mathbb Z_n$ the slack $s$ of its coset partition
+(Lemma~\ref{lem:cut-count}) is at least $\theta X$, is the load covered by
+$O_\theta(n)$ pairs? (b) Direction-asymmetric circulant loads on a prime
+number of ranks under rotations alone. (c) Networks with switches, where
+crossing logical links share physical links: when does a regular rank
+symmetry with many link classes still give $o(m_Hn)$ pairs?
 
 \emph{Not the question:} how many trees a \emph{symmetric} realization of
-$\mu$ needs. That number is at least $n/2$ (T20) and can be large, and T30's
-bound $m_H|H_R|$ concerns it; P6 asks about arbitrary, possibly asymmetric,
-decompositions of the logical load $x$, which can need far fewer trees
-(compare T21: $2$ trees versus $\ge n/2$ symmetric ones).
-
-Test case: complete graph with rotations and generic near-uniform circulant
-capacities. There $x=C$ is forced (proof of T32), and the bounds were
-$\lfloor n/2\rfloor$ (T31, T32) versus $\approx n^2/2$ (T30). This case is
-now settled by Theorem~\ref{thm:circ-cover}: every optimum's $x$ is covered
-by at most $7n-10$ pairs, so $\Theta(n)$ is the right order there, and by
-Lemma~\ref{lem:dH} the dimension argument of T32 can never give more than
-$n-1$ under rank-transitive symmetry of the complete graph. Still open:
-(a) circulant loads far from uniform (all of the circulant part of the
-spanning-tree cone), and direction-asymmetric loads $x_{(u,v)}\ne x_{(v,u)}$
-under rotations alone; (b) other rank-transitive $H$ on the complete graph,
-e.g.\ $H$ with $d_H\approx n-1$ link classes, where the method of
-Theorem~\ref{thm:circ-cover} needs $O(n)$ trees whose span contains all
-$d_H$ link-class indicators and whose cone has the uniform load in its
-relative interior; (c) general networks with switches, where $x$ is
-constant on logical-link classes but the trees are routed.
+$\mu$ needs (at least $n/2$ by T20; T30's bound $m_H|H_R|$ concerns it).
 \end{conjecture}
 
 \begin{conjecture}[P7, the best regular group]
@@ -1980,6 +2254,17 @@ $\beta$ of the proof satisfies $M\beta=J$ to $10^{-15}$ with all entries
 positive, and the bound $\eta_n\ge\min\beta/\max\sum_d|\alpha_{d,\cdot}|$
 with least-norm $\alpha$ was $0.070, 0.048, 0.020, 0.022, 0.014, 0.012,
 0.0097, 0.0098, 0.0074, 0.0068, 0.0057$.
+\item Theorem~\ref{thm:coprime-cover}: the construction run in exact
+rational arithmetic for $n\in\{3,5,7,11,13,17,19,23\}$ (all chord lengths)
+and composite $n\in\{8,9,12,15,16,21,25,30,32\}$ (lengths coprime to $n$),
+40 random loads each with about a quarter of the lengths set to zero: every
+member is a spanning tree, the cover is exact, and the number of distinct
+trees never exceeded $n+2k-2$ (and reached it).
+\item Theorem~\ref{thm:coset-lb}: LP by column generation (SR) for
+$n\in\{4,6,8,9,10,12,15\}$ with $\epsilon=1/(2n)$: $\mathrm{OPT}$ equals
+$\epsilon n^2/(2p)$, every tree of the LP optimum has exactly $p-1$ crossing
+links, every crossing link is saturated, and the basic optimum used
+$4,9,16,21,28,43,61$ trees ($\ge n^2/(2p)$).
 \item P5: exact MILP over all $1296$ spanning trees on a single switch with
 $n=6$, $H=\mathbb Z_6$: the minimum number of trees whose weighted sum is
 rotation-invariant is exactly $3$ (vs.\ $6$ for the Hamiltonian-path
