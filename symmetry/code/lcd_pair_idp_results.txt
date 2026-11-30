@@ -1,0 +1,6 @@
+=== P10, exhaustive: integer points of l*Pi that are not sums of l pairs
+  n=3 l=2: 15 pair vectors, 90 sums of 2; 90 integer points pass the cut tests, 0 of them are not sums of 2 pairs; of those, in l*Pi: 0  (0s)
+  n=3 l=3: 15 pair vectors, 338 sums of 3; 338 integer points pass the cut tests, 0 of them are not sums of 3 pairs; of those, in l*Pi: 0  (0s)
+  n=3 l=4: 15 pair vectors, 963 sums of 4; 963 integer points pass the cut tests, 0 of them are not sums of 4 pairs; of those, in l*Pi: 0  (0s)
+  n=4 l=2: 604 pair vectors, 48053 sums of 2; 54083 integer points pass the cut tests, 6030 of them are not sums of 2 pairs; of those, in l*Pi: 0  (23s)
+  n=4 l=3: 604 pair vectors, 1142736 sums of 3; 1277316 integer points pass the cut tests, 134580 of them are not sums of 3 pairs; of those, in l*Pi: 0  (546s)

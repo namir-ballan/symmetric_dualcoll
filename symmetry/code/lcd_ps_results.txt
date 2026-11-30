@@ -1,0 +1,28 @@
+=== 4. PS: classes of random pairs (in- and out-arborescence on different trees, common root)
+    D_comb = LCD of the combined arc load, D_split = LCD of in- and out-loads separately;
+    "comb ok" = the combined load times D_comb splits into D_comb pairs (exact integer test)
+  n=4 H=Z_n                classes=  3 trials=12 D_comb<D_split in 5, comb ok in 12/12, mean D_comb=3.2 mean D_split=4.0
+  n=4 H=D_n                classes=  2 trials=12 D_comb<D_split in 7, comb ok in 12/12, mean D_comb=4.7 mean D_split=6.3
+  n=4 H=S_n                classes=  1 trials=12 D_comb<D_split in 12, comb ok in 12/12, mean D_comb=2.0 mean D_split=4.0
+  n=4 H=Z_2^d              classes=  3 trials=12 D_comb<D_split in 4, comb ok in 12/12, mean D_comb=3.3 mean D_split=4.0
+  n=5 H=Z_n                classes=  4 trials=12 D_comb<D_split in 0, comb ok in 12/12, mean D_comb=5.0 mean D_split=5.0
+  n=5 H=D_n                classes=  2 trials=12 D_comb<D_split in 2, comb ok in 12/12, mean D_comb=7.9 mean D_split=8.8
+  n=5 H=S_n                classes=  1 trials=12 D_comb<D_split in 0, comb ok in 12/12, mean D_comb=5.0 mean D_split=5.0
+  n=6 H=Z_n                classes=  5 trials=12 D_comb<D_split in 0, comb ok in 12/12, mean D_comb=6.0 mean D_split=6.0
+  n=6 H=D_n                classes=  3 trials=12 D_comb<D_split in 4, comb ok in 12/12, mean D_comb=9.8 mean D_split=11.5
+  n=6 H=S_n                classes=  1 trials=12 D_comb<D_split in 12, comb ok in 12/12, mean D_comb=3.0 mean D_split=6.0
+  n=6 H=Z_2 x Z_3 (= Z_6)  classes=  5 trials=12 D_comb<D_split in 0, comb ok in 12/12, mean D_comb=6.0 mean D_split=6.0
+  n=7 H=Z_n                classes=  6 trials=12 D_comb<D_split in 0, comb ok in 12/12, mean D_comb=7.0 mean D_split=7.0
+  n=7 H=D_n                classes=  3 trials=12 D_comb<D_split in 3, comb ok in 12/12, mean D_comb=10.5 mean D_split=12.2
+  n=7 H=S_n                classes=  1 trials=12 D_comb<D_split in 0, comb ok in 12/12, mean D_comb=7.0 mean D_split=7.0
+  n=8 H=Z_n                classes=  7 trials=12 D_comb<D_split in 0, comb ok in 12/12, mean D_comb=8.0 mean D_split=8.0
+  n=8 H=D_n                classes=  4 trials=12 D_comb<D_split in 1, comb ok in 12/12, mean D_comb=15.3 mean D_split=16.0
+  n=8 H=S_n                classes=  1 trials=12 D_comb<D_split in 12, comb ok in 12/12, mean D_comb=4.0 mean D_split=8.0
+  n=8 H=Z_2^d              classes=  7 trials=12 D_comb<D_split in 0, comb ok in 12/12, mean D_comb=8.0 mean D_split=8.0
+=== 5. Pair polytope: random walk over integer points of l*Pi (exact integer split test at each)
+  n=5 l=2: 1465 distinct integer points of l*Pi visited, IDP failures: 0 (10s)
+  n=5 l=3: 1861 distinct integer points of l*Pi visited, IDP failures: 0 (18s)
+  n=6 l=2: 1577 distinct integer points of l*Pi visited, IDP failures: 0 (18s)
+  n=6 l=3: 1291 distinct integer points of l*Pi visited, IDP failures: 0 (18s)
+  n=7 l=2: 845 distinct integer points of l*Pi visited, IDP failures: 0 (16s)
+  n=7 l=3: 664 distinct integer points of l*Pi visited, IDP failures: 0 (13s)

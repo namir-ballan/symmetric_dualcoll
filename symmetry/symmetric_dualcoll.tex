@@ -67,7 +67,15 @@ $n$: for prime $n$ every circulant load is covered by at most $2n-3$ pairs
 between the cosets of a subgroup forces every optimal packing to use at
 least $n^2/(2p)$ pairs, $p$ the smallest prime factor of $n$, so
 $\Theta(n^2)$ for even $n$, even with only two link classes
-(Theorem~\ref{thm:coset-lb}). We also correct the constant in
+(Theorem~\ref{thm:coset-lb}). Covering one tree class at a time by trees
+of equal rate, the fewest trees is the least common denominator $D_T$ of
+the class's fractions $\nu_c(T)/|c|$: it is always attained, by one
+spanning-tree packing that needs only the logical-link classes, it divides
+the size of the class, and it is the number of copies with which tree-coupled
+max-min fairness delivers a single-class optimum exactly (LCD repacking,
+Theorem~\ref{thm:lcd}); on the coset network with $n$ even it gives exactly
+$n^2/4$ trees, so the bound above is attained (Remark~\ref{rem:lcd-examples}).
+We also correct the constant in
 DualColl's displayed GK iteration count (Lemma~\ref{lem:gk-iter}).
 (iv) \emph{Finding the group.} When only the topology is given,
 Section~\ref{sec:find} constructs a group of automorphisms acting regularly
@@ -615,6 +623,308 @@ the support must be covered. (b) Apply (a). (c) Trees inside the $n$-cycle
 are the cycle minus one link; the link $\{i,i+1\}$ receives
 $\sum_jw_j-w_i$, so equal coverage forces all $n$ weights equal and
 positive.
+\end{proof}
+
+\subsection*{Fewest equal-rate trees per class: LCD repacking}
+
+Theorem~\ref{thm:repack} lets any exact cover of the logical load replace
+$\Phi(\mu)$. Here the load of one tree class is covered at a time, by trees of
+\emph{equal} rate, with as few trees as possible. For a routed tree $T$ let
+$y^T$ be the logical load of its class per unit rate,
+$y^T_\rho=\nu_{c(\rho)}(T)/|c(\rho)|$ (Lemma~\ref{lem:xload} with
+$\mu=\delta_T$), so a representative with rate $\mu_T$ puts $\mu_Ty^T$ on the
+routed logical links. An \emph{equal-rate cover of the class of $T$ by $l$
+trees} is a list of routed trees $T_1,\dots,T_l$, repetitions allowed, with
+$\frac1l\sum_j\mathbf 1_{T_j}=y^T$; giving each the rate $\mu_T/l$ reproduces
+$\mu_Ty^T$. The \emph{LCD number} of $T$ is the least common denominator of the
+fractions $\nu_c(T)/|c|$,
+\[
+D_T=\operatorname{lcm}\Bigl\{\frac{|c|}{\gcd(\nu_c(T),|c|)}:\ c\in\mathcal L_H,\ \nu_c(T)>0\Bigr\},
+\]
+$M_T$ is the multigraph on $R$ with $D_Ty^T_\rho$ parallel copies of each routed
+logical link $\rho$, and $L_T=\sum_{c:\,\nu_c(T)>0}|c|$ is the number of routed
+logical links the class uses.
+
+\setcounter{theorem}{53}\begin{theorem}[T54. LCD repacking]\label{thm:lcd}
+Let $T$ be a routed tree.
+(a) The class of $T$ has an equal-rate cover by $l$ trees if and only if $D_T$
+divides $l$.
+(b) Every family of $D_T$ edge-disjoint spanning trees of $M_T$ is an
+equal-rate cover by $D_T$ trees, and it uses every edge of $M_T$ exactly once;
+such a family exists. The same holds for every $l$ with $ly^T$ integral, in place
+of $D_T$.
+(c) $D_T$ divides $|H\cdot T|$ and $\operatorname{lcm}\{|c|:\nu_c(T)>0\}$.
+(d) For $\mu$ feasible for $\mathrm{RLP}_H$, covering each class of
+$\operatorname{supp}\mu$ by $D_T$ trees of rate $\mu_T/D_T$ gives a feasible
+packing with value $\sum\mu$ and exactly the physical loads of $\Phi(\mu)$, with
+$\sum_TD_T$ trees counted with repetition.
+(e) If $\mathrm{RLP}_H$ has an optimum on one representative $T^\star$, then
+instantiating the $D_{T^\star}$ trees of an equal-rate cover once each (a
+repeated tree as separate copies) gives, under tree-coupled max-min fairness,
+exactly $\mathrm{OPT}/D_{T^\star}$ per copy and $\mathrm{OPT}$ in total, with
+$D_{T^\star}\le|H\cdot T^\star|$ copies instead of the $|H\cdot T^\star|$ of
+Theorem~\ref{thm:mmf-exact}.
+(f) $D_T$ needs only $\nu(T)$ and the sizes of the logical-link classes. The
+cover needs the members of the classes $T$ uses and one packing of $D_T$
+edge-disjoint spanning trees in a multigraph with $n$ vertices and $D_T(n-1)$
+edges: $O(D_T^2n^2)$ time by Roskind and Tarjan's algorithm, or
+$O(D_Tn^2\log D_T)$ by Gabow and Westermann's (bounds as tabulated by Arkhipov
+and Kolmogorov, arXiv:2409.20314). The group elements and the trees of the
+class are never needed.
+\end{theorem}
+\begin{proof}
+In $\Phi(\delta_T)=\frac1{|H|}\sum_h\delta_{hT}$ each distinct member of
+$H\cdot T$ occurs $|\mathrm{Stab}_H(T)|$ times, so with weight $1/|H\cdot T|$,
+and by Lemma~\ref{lem:xload} the logical load is $y^T$. Hence (i) $y^T$ is the
+average of $\mathbf 1_{T'}$ over the members $T'$ of the class, and (ii)
+$\sum_\rho y^T_\rho=\sum_c\nu_c(T)=n-1$.
+
+(a) If $\frac1l\sum_j\mathbf 1_{T_j}=y^T$, then $ly^T_\rho$ is the number of
+$j$ with $\rho\in T_j$, an integer. $y^T$ takes the value $\nu_c(T)/|c|$ on every
+member of each class $c$ with $\nu_c(T)>0$, so $l$ is a multiple of each reduced
+denominator, hence of $D_T$. Conversely, if $D_T\mid l$, repeat the cover of (b)
+$l/D_T$ times.
+
+(b) Let $ly^T$ be integral and let $M$ be the multigraph with $ly^T_\rho$ copies of
+each $\rho$; by (ii) it has $l(n-1)$ edges. A spanning tree of $M$ contains at most
+one routed logical link per rank pair (two would form a cycle), so it is a routed
+tree, with admissible routes since all of them come from members of the class.
+$l$ edge-disjoint spanning trees have $l(n-1)$ edges, so they use every edge of $M$
+exactly once: $\sum_j\mathbf 1_{T_j}=ly^T$. Existence: by the Nash-Williams--Tutte
+theorem, a multigraph contains $l$ edge-disjoint spanning trees if and only if, for
+every partition of its vertices into $r$ parts, at least $l(r-1)$ of its edges join
+different parts. Every spanning tree has at least $r-1$ links joining different
+parts, so by (i) the links joining different parts carry total value at least
+$r-1$ in $y^T$, and $M$ has at least $l(r-1)$ such edges.
+
+(c) By (i) the class itself is an equal-rate cover by $|H\cdot T|$ trees, so (a)
+gives $D_T\mid|H\cdot T|$. Each reduced denominator divides its $|c|$.
+
+(d) Summing the covers gives the logical load
+$\sum_T\frac{\mu_T}{D_T}\sum_j\mathbf 1_{T_j}=\sum_T\mu_Ty^T$, which is that of
+$\Phi(\mu)$ (Lemma~\ref{lem:xload}); apply Theorem~\ref{thm:repack}.
+
+(e) By (d) the allocation giving each copy $\mathrm{OPT}/D_{T^\star}$ is feasible.
+By [DC]'s max-min lower bound lemma (T3), tree-coupled max-min fairness gives every
+copy at least that much, so at least $\mathrm{OPT}$ in total; the max-min
+allocation is feasible, so the total is at most $\mathrm{OPT}$. Hence every copy
+gets exactly $\mathrm{OPT}/D_{T^\star}$. The bound on the copies is (c).
+
+(f) $\nu(T)$ has at most $n-1$ nonzero entries, so $D_T$ is an lcm of at most $n-1$
+numbers. The classes of the links of $T$ can be listed by union--find under the
+generators of $H$ (in the tiered setting they are offset classes). The packing is
+the cited problem with $k=D_T$ trees and $m=D_T(n-1)$ edges.
+\end{proof}
+
+\begin{remark}[The search over $l$]\label{rem:lcd-search}
+Theorem~\ref{thm:lcd} answers the following proposal. For a representative $T$ of
+rate $\mu_T$ and a candidate $l$: (i) check that every logical load of the class,
+divided by the per-tree rate $\mu_T/l$, is an integer; (ii) check whether $l$
+trees can be packed into these integer loads; and binary-search the least $l$
+passing both. The saturation claim is right: $l$ packed trees use all
+$l(n-1)$ units of load, so they cover it exactly (part (b)). Check (ii) never
+fails once (i) holds (part (b)), so it can be dropped. The values of $l$ that
+pass are exactly the multiples of $D_T$ (part (a)), which is not monotone in
+$l$: with $D_T=4$, the values $4,8,12$ pass and $5,6,7$ fail, and a binary search
+on $[1,12]$ tests $6$, $9$, $11$ and returns $12$. No search is needed, because
+the least value that passes is $D_T$ itself. As the proposal argued, some $l$
+always passes, namely $|H\cdot T|$ (the class itself), and $D_T$ divides it
+(part (c)). Only the logical-link classes are needed, and they must be those of
+the group whose link classes define $\mathrm{RLP}_H$: spreading counts over
+coarser sets can leave the spanning-tree polytope or overload single links (the
+analogue of Proposition~\ref{prop:classes-match}).
+\end{remark}
+
+\begin{remark}[Examples]\label{rem:lcd-examples}
+$D_T$ is often far below $|H\cdot T|$, and it depends on the group.
+(i) On a single switch with $H=S_n$ all rank pairs form one class, so every tree
+has $y^T=\frac2n$ on every pair and $D_T=n/\gcd(n,2)$, while $|H\cdot T|$ is $n$
+for a star and $n!/2$ for a Hamiltonian path ($D_T=4$ against $20160$ for $n=8$).
+(ii) If $H$ is regular on the ranks, $D_T$ divides $|H\cdot T|$, which divides
+$n$. On the $k\times k$ torus ($k\ge3$) under the translations every spanning tree
+has $D_T=k^2$: the horizontal and the vertical links form two classes of size
+$k^2$, and since $\nu_{\mathrm h}+\nu_{\mathrm v}=k^2-1$ is prime to $k$, no prime
+dividing $k$ divides both counts. Write the ranks of the $4$-ary fat-tree
+($n=16$) as digit vectors $(d_1,d_2,d_3)\in\mathbb Z_2\times\mathbb Z_2\times\mathbb Z_4$
+(host within its edge switch, edge switch within its pod, pod), let $H$ be the
+digit shifts, and let $T^\star$ be the hierarchical tree that joins every rank to
+the rank with its lowest nonzero digit set to $0$ (a star inside every unit). Its
+links of levels $1,2,3$ have $y^{T^\star}=1,\frac12,\frac18$, so
+$D_{T^\star}=8$, and every spanning tree of the support has a link of level $3$,
+so $\omega_{T^\star}=\frac18$ in Proposition~\ref{prop:lcd-distinct}(d); the same
+holds on leaf--spine with $4$ leaves of $4$ hosts ($y^{T^\star}=\frac12,\frac18$).
+If $T^\star$ satisfies the certificate of Theorem~\ref{thm:tiered-closed}(a), then
+$8$ symmetric pairs (Proposition~\ref{prop:lcd-ps}(c)) instantiated once each
+deliver $\mathrm{OPT}$ under tree-coupled max-min fairness (as in
+Theorem~\ref{thm:lcd}(e)) instead of the $16$ shifted pairs, and no exact cover by
+trees or symmetric pairs has fewer.
+(iii) A larger group can raise $D_T$. Under the full symmetry group of the torus
+all $2k^2$ links form one class with $\nu=k^2-1$, so every spanning tree has
+$D_T=2k^2/\gcd(k^2-1,2)$: $k^2$ for odd $k$, but $2k^2$ for even $k$ ($32$ instead
+of $16$ on the $4\times4$ torus). The binomial tree of the $3$-cube has $D_T=4$
+under the translations and $12$ under the full group. In the tiered setting, let
+$s_j=|B_j|$ and suppose $H$ permutes the level-$(j-1)$ units inside every
+level-$j$ unit arbitrarily, at every level (the full wreath product, which the
+fat-tree and leaf--spine networks have). Then the pairs of level $j$ form one
+class, of size $ns_{j-1}(k_j-1)/2$, and a hierarchical tree has $q_j(k_j-1)$ of
+them, so $y^T=2/(s_{j-1}s_j)$ on level $j$. The reduced denominators divide the
+one of level $L$, so $D_T=n^2/(2k_L)$ when some $k_j$ is even, and
+$\omega_T=2k_L/n^2$ because every spanning tree has a link of level $L$: no exact
+cover with any rates has fewer than $D_T$ trees. This is $32$ on both networks of
+(ii), $9>n$ for $(k_1,k_2)=(3,2)$, and $128>n$ for $(k_1,k_2,k_3)=(4,2,4)$
+($n=32$).
+(iv) The optimum in the proof of Theorem~\ref{thm:coset-lb}(a) is the $H'$-class of
+a tree $T_0$ made of a spanning tree inside each coset and $p-1$ crossing links;
+$y^{T_0}$ is $2p/n^2$ on the crossing links and $2p/n$ on the links inside cosets.
+Writing $n=pm$, these are $2/(pm^2)$ and $2/m$, so $D_{T_0}=n^2/(2p)$ when $n$ is
+even (then $p=2$) and $n^2/p$ when $n$ is odd. For even $n$, LCD repacking therefore
+covers this optimum with exactly $n^2/4$ trees, or symmetric pairs
+(Proposition~\ref{prop:lcd-ps}(c)), so the bound $n^2/(2p)$ of
+Theorem~\ref{thm:coset-lb}(b) is attained; here $\omega_{T_0}=4/n^2$, since every
+spanning tree has a crossing link. For odd $n$ it uses $n^2/p$, twice the bound.
+\end{remark}
+
+\setcounter{theorem}{54}\begin{proposition}[T55. Copies versus distinct trees]\label{prop:lcd-distinct}
+An equal-rate cover may repeat trees; merging the repeats leaves at most $D_T$
+distinct trees, with rates in $\frac{\mu_T}{D_T}\mathbb Z$.
+(a) Some equal-rate cover by $D_T$ trees has at most $\min(D_T,L_T)$ distinct
+trees.
+(b) $D_T$ can be exponentially larger than the number of distinct trees needed.
+Let ranks $u_0,\dots,u_k$ form a chain in which $u_{i-1}$ and $u_i$ are joined
+through $p_i$ switches (each linked to both, capacity $C$), with
+$p_1,\dots,p_k$ distinct primes, and let $H=\mathbb Z_{p_1}\times\dots\times
+\mathbb Z_{p_k}$ rotate the switches of each bundle. The path
+$T^\star=u_0\text{--}u_1\text{--}\cdots\text{--}u_k$, routed through the first
+switch of each bundle in both directions, is an optimal single representative,
+$D_{T^\star}=\prod_ip_i=|H\cdot T^\star|$, and an equal-rate cover by
+$D_{T^\star}$ trees with at most $1+\sum_i(p_i-1)$ distinct trees exists.
+(c) On a single switch with $n=5$ and $H=S_5$, $D_T=5$ for every tree $T$; the
+cover $T_1,T_1,T_2,T_3,T_4$ with $T_1=\{01,03,14,24\}$, $T_2=\{02,04,12,23\}$,
+$T_3=\{02,12,13,34\}$, $T_4=\{04,13,23,34\}$ has $4$ distinct trees, and no exact
+cover with any rates has fewer.
+(d) Let $\omega_T$ be the largest value of $\min_{\rho\in S}y^T_\rho$ over the
+spanning trees $S$ made of routed logical links with $y^T_\rho>0$ (a maximum
+spanning tree attains it). Every exact cover of $y^T$, with any rates, has at
+least $1/\omega_T$ distinct trees. So $D_T$ is the least number of distinct trees
+of any exact cover when $D_T\omega_T=1$: on a single switch with $H=S_n$ and $n$
+even ($D_T=n/2$); on the $d$-cube under the translations, for the binomial tree
+and for the Gray-code path ($D_T=2^{d-1}$); for the hierarchical trees of
+Remark~\ref{rem:lcd-examples}(ii),(iii); and for the optimum of
+Theorem~\ref{thm:coset-lb}(a) with $n$ even ($D_T=n^2/4$,
+Remark~\ref{rem:lcd-examples}(iv)). It is also the least number for the
+Hamiltonian path under $H=\mathbb Z_n$ ($D_T=n$), although there $1/\omega_T<2$.
+\end{proposition}
+\begin{proof}
+(a) Gijswijt and Regts (arXiv:1004.4552) show that matroid base polytopes have the
+integer Carath\'eodory property: every integer point of $kP$ is $\sum_in_ix_i$ with
+affinely independent integer points $x_i\in P$ and integers $n_i\ge1$,
+$\sum_in_i=k$. Apply this to the spanning-tree polytope $P$ of the graph of routed
+logical links with $y^T_\rho>0$ (the base polytope of its graphic matroid), with
+$k=D_T$ and the point $D_Ty^T\in D_TP$ (proof of Theorem~\ref{thm:lcd}, (i)). The
+$x_i$ are spanning trees; there are at most $\dim P+1\le L_T$ of them, and at most
+$\sum_in_i=D_T$.
+
+(b) Every spanning tree crosses each of the $k$ cuts between
+$\{u_0,\dots,u_{i-1}\}$ and the rest, and a routed logical link crossing cut $i$
+goes through a switch of bundle $i$ in each direction, so it loads each of the four
+link classes of bundle $i$ (into a switch from $u_{i-1}$, out of a switch to
+$u_i$, and the reverses) by at least $1$. $T^\star$ crosses each cut once and
+attains these minima, so it is optimal by Theorem~\ref{thm:simul}. Its class
+consists of the $\prod_ip_i$ paths that choose one switch per bundle; each routed
+logical link of bundle $i$ through a single switch lies in a class of size $p_i$
+with $\nu=1$, so $y=1/p_i$ there and $D_{T^\star}=\prod_ip_i$. For the small
+cover, cut $[0,1)$ at the points $j/p_i$ ($1\le j<p_i$, all $i$) into at most
+$1+\sum_i(p_i-1)$ intervals. For an interval $I$ let $T_I$ route bundle $i$
+through switch $\lfloor p_it\rfloor$, $t\in I$ (constant on $I$), and give it rate
+$|I|$. Switch $j$ of bundle $i$ is used by the intervals inside
+$[j/p_i,(j+1)/p_i)$, of total length $1/p_i$. All lengths are multiples of
+$1/\prod_ip_i$, so this is an equal-rate cover by $D_{T^\star}$ trees with
+repetitions.
+
+(c) There is one logical-link class (all $10$ pairs) and $\nu=4$, so $y=2/5$ on
+every pair and $D_T=5$. With rates $\frac25,\frac15,\frac15,\frac15$ every pair
+lies in trees of total rate $\frac25$ (direct check). Fewer than $4$ trees cannot
+work: two trees have $8<10$ link slots, and three have $12$, so at most two pairs
+lie in two of them; then each of the three has a pair lying in it alone, whose load
+$\frac25$ is its rate, and the rates add up to $\frac65$ instead of
+$\sum_\rho y_\rho/(n-1)=1$.
+
+(d) If $\sum_iw_i\mathbf 1_{T_i}=y^T$ with all $w_i>0$, every $T_i$ is a spanning
+tree made of links with $y^T_\rho>0$, so $w_i\le\min_{\rho\in T_i}y^T_\rho\le\omega_T$,
+while $(n-1)\sum_iw_i=\sum_\rho y^T_\rho=n-1$; so there are at least $1/\omega_T$
+trees. On a single switch with $S_n$, $y^T=2/n$ on every pair. On the $d$-cube the
+link classes of the translations are the $d$ directions, of $2^{d-1}$ links each.
+Both trees have $2^{d-1-b}$ links in direction $b$ (the binomial tree joins each
+$x\ne0$ to $x$ with its lowest set bit cleared, and step $i$ of the Gray-code path
+flips the lowest set bit of $i$), so $y^T=2^{-b}$ in direction $b$ and
+$D_T=2^{d-1}$; every spanning tree has a link in direction $d-1$, so
+$\omega_T=2^{1-d}$. For the Hamiltonian path, $y^T=(n-1)/n$ on the $n$ cycle links,
+so $D_T=n$, and Proposition~\ref{prop:repack-lb}(c) gives at least $n$ trees.
+\end{proof}
+
+\begin{remark}[Fewer distinct trees by peeling]\label{rem:lcd-peel}
+A packing algorithm returns some cover by $D_T$ trees, not necessarily one with
+few distinct trees. A simple refinement: in the current multigraph $M$, with $l$
+trees still to place, take a spanning tree $S$ of maximum bottleneck multiplicity
+and the largest $t$ such that $M-t\mathbf 1_S$ still contains $l-t$ edge-disjoint
+spanning trees; record $S$ with rate $t\mu_T/D_T$ and repeat until $l=0$. The test
+is monotone in $t$ (if $t$ passes, so does $t-1$: add $S$ back), so here binary
+search is valid. On the examples it gave $4$ distinct trees for $n=5$ (optimal by
+(c)), $6$ instead of $9$ for the comb on the $3\times3$ torus under translations
+(optimal by an exact MILP), $5$ instead of $7$ for $n=7$ under $S_7$, and $13$ for
+the chain with $p=2,3,5,7$ ($D_{T^\star}=210$). This is a heuristic: I have no
+bound for it beyond Proposition~\ref{prop:lcd-distinct}(a).
+\end{remark}
+
+\setcounter{theorem}{55}\begin{proposition}[T56. LCD repacking under packet spraying]\label{prop:lcd-ps}
+PS model. For a pair $P=(R,D)$ (in- and out-arborescence with a common root) and
+an ordered rank pair $a$, let $y^{\mathrm{in}}_a=\nu^{\mathrm{in}}_{c(a)}(P)/|c(a)|$
+and $y^{\mathrm{out}}_a=\nu^{\mathrm{out}}_{c(a)}(P)/|c(a)|$, where
+$\nu^{\mathrm{in}}_c(P)$ and $\nu^{\mathrm{out}}_c(P)$ count the arcs of $R$,
+resp.\ $D$, in the class $c$ of ordered rank pairs; $y^P=y^{\mathrm{in}}+y^{\mathrm{out}}$
+is the logical load of the class of $P$ per unit rate. Let $D_P$ be the least
+common denominator of the values of $y^P$, and $D^\pm_P$ that of the values of
+$y^{\mathrm{in}}$ and $y^{\mathrm{out}}$ together; then
+$D_P\mid D^\pm_P\mid|H\cdot P|$.
+(a) Every equal-rate cover of the class of $P$ by $l$ pairs has $D_P\mid l$.
+(b) There is an equal-rate cover by $D^\pm_P$ pairs whose in-arborescences cover
+$D^\pm_Py^{\mathrm{in}}$ and whose out-arborescences cover $D^\pm_Py^{\mathrm{out}}$;
+it is found by packing arborescences, and every equal-rate cover that splits the
+load this way has $D^\pm_P\mid l$.
+(c) If $y^P$ is direction-symmetric ($y^P_{(u,v)}=y^P_{(v,u)}$), for example when
+both arborescences of $P$ lie on the same tree (the oracle's output under property
+(R), Theorem~\ref{thm:tiered-oracle}), there is an equal-rate cover by $D_P$
+symmetric pairs $P(T_j)=(T_j,T_j)$.
+\end{proposition}
+\begin{proof}
+As in Theorem~\ref{thm:lcd}, $y^{\mathrm{in}}$ and $y^{\mathrm{out}}$ are the
+averages of $\mathbf 1_{R'}$ and $\mathbf 1_{D'}$ over the members $(R',D')$ of the
+class. So $|H\cdot P|\,y^{\mathrm{in}}$ and $|H\cdot P|\,y^{\mathrm{out}}$ are
+integral, which gives $D^\pm_P\mid|H\cdot P|$; the denominators of $y^P$ divide
+$D^\pm_P$; and (a) is proved as Theorem~\ref{thm:lcd}(a).
+
+(b) Let $k=D^\pm_P$ and let $\varrho(v)$ be the fraction of the class rooted at
+$v$. Every out-arborescence enters each non-root vertex once, so
+$\varrho(v)=1-y^{\mathrm{out}}(\delta^{\mathrm{in}}(v))$ and $k\varrho$ is
+integral. Edmonds' branching theorem: a multi-digraph contains $k$ arc-disjoint
+spanning out-arborescences with prescribed roots $r_1,\dots,r_k$ if and only if
+every nonempty $X\subseteq R$ is entered by at least $|\{j:r_j\notin X\}|$ arcs.
+Take $ky^{\mathrm{out}}_a$ copies of each arc $a$ and the roots $v$, each $k\varrho(v)$
+times. Every out-arborescence of the class whose root is outside $X$ enters $X$, so
+$y^{\mathrm{out}}(\delta^{\mathrm{in}}(X))\ge\varrho(R\setminus X)$, and the
+condition follows by multiplying with $k$. The $k$ arborescences have $k(n-1)$
+arcs, which are all of them. Reversing all arcs gives $k$ in-arborescences
+covering $ky^{\mathrm{in}}$ with the same roots
+($\varrho(v)=1-y^{\mathrm{in}}(\delta^{\mathrm{out}}(v))$). Pair them root by
+root. The divisibility is (a) applied to each half.
+
+(c) Let $\bar y_{\{u,v\}}=y^P_{(u,v)}=y^P_{(v,u)}$. It is the class average of
+$\frac12(\mathbf 1_{\bar R'}+\mathbf 1_{\bar D'})$, $\bar R',\bar D'$ the spanning
+trees underlying $R',D'$, so it lies in the spanning-tree polytope, its entries
+sum to $n-1$, and $D_P\bar y$ is integral. The proof of Theorem~\ref{thm:lcd}(b)
+gives $D_P$ spanning trees $T_j$ with $\sum_j\mathbf 1_{T_j}=D_P\bar y$, and
+$\sum_j\mathbf 1_{P(T_j)}=D_Py^P$ because $P(T_j)$ uses each link of $T_j$ once
+in each direction.
 \end{proof}
 
 \section{A faster oracle from class counts}\label{sec:fast-oracle}
@@ -2222,6 +2532,20 @@ is level-monotone (Theorem~\ref{thm:tiered-closed}(b)), and computing the load
 classes of Theorem~\ref{thm:rank-only} deterministically in $O(n(N+|E|))$.
 \end{conjecture}
 
+\begin{conjecture}[P10, equal-rate pair covers without a prescribed split]
+Under packet spraying, is the necessary count $D_P$ of
+Proposition~\ref{prop:lcd-ps}(a) always attained, that is, does the pair polytope
+$\Pi=\mathrm{conv}\{\mathbf 1_R+\mathbf 1_D\}$ (in- and out-arborescence with a
+common root) have the integer decomposition property? An integer load $z$ splits
+into $l$ pairs if and only if some integer split $z=x+(z-x)$ satisfies Edmonds'
+conditions for $l$ in-arborescences in $x$ and $l$ out-arborescences in $z-x$ with
+one common root multiset (proof of Proposition~\ref{prop:lcd-ps}(b)); the same
+system with real $x$ describes $l\Pi$. So the question is whether this system has
+an integer solution whenever it has a real one, and how fast that can be decided.
+Evidence in Appendix~\ref{app:evidence}: no counterexample for $n\le4$
+(exhaustive, $l\le4$ resp.\ $l\le3$) or on random walks for $n=5,6,7$.
+\end{conjecture}
+
 \appendix
 \section{Computational evidence (not proof)}\label{app:evidence}
 Exact LPs by column generation with [DC]'s MST pricing (scipy/HiGHS):
@@ -2270,6 +2594,43 @@ $n=6$, $H=\mathbb Z_6$: the minimum number of trees whose weighted sum is
 rotation-invariant is exactly $3$ (vs.\ $6$ for the Hamiltonian-path
 representative, Proposition~\ref{prop:repack-lb}(c), and $2$ when matching
 physical loads only).
+\item {\sloppy Theorem~\ref{thm:lcd}, Propositions~\ref{prop:lcd-distinct}
+and~\ref{prop:lcd-ps}, Remark~\ref{rem:lcd-examples} and P10 (scripts
+\texttt{lcd\_repacking\_experiment.py}, \texttt{lcd\_ps\_experiment.py} and
+\texttt{lcd\_pair\_idp\_exhaustive.py} in \texttt{code/}; class loads in exact
+rational arithmetic, covers checked as integer identities). On
+$143$ cases (a single switch with $n=4,\dots,9$ under $S_n$, $D_n$ and $\mathbb Z_n$,
+with a Hamiltonian path, a star and the double star of Proposition~\ref{prop:star2};
+rings; tori $3\times3$ to $6\times6$ and hypercubes $d=3,4,5$ under the translations
+and the full group, with combs, snakes, binomial trees, Gray-code paths and random
+spanning trees; the $4$-ary fat-tree, leaf--spine $4\times4$ and tiered networks with
+digits $(2,3)$, $(3,2)$, $(2,2,2)$, $(4,2,4)$ under the digit shifts and the full
+wreath product; the coset network of Theorem~\ref{thm:coset-lb} with the tree $T_0$ of
+Remark~\ref{rem:lcd-examples}(iv), where $D_{T_0}=9,16,27,36$ under $H'$ for
+$n=6,8,9,12$) $D_T$ was computed, and in the $141$ with $D_T\le300$ matroid
+partition found $D_T$ edge-disjoint spanning trees of $M_T$, which covered $D_Ty^T$
+exactly, every time (the other two, random trees under the wreath product with
+digits $(4,2,4)$, have $D_T=384$, too many for the pure-Python packing). $D_T$ divided $|H\cdot T|$ in all
+$136$ cases where the class was enumerated (up to $181440$ trees) and was smaller in
+$62$ of them; the bound $1/\omega_T$ of Proposition~\ref{prop:lcd-distinct}(d)
+equalled $D_T$ in $51$ cases. An exact MILP over all spanning trees of the support
+($n\le7$, the $3\times3$ torus, the $3$-cube) found the least number of distinct trees
+with any rates in $47$ cases: it equalled $D_T$ in $36$ and was smaller in
+$11$ (e.g.\ $4$ vs.\ $5$ for $n=5$, $4$ vs.\ $6$ for the double star with $n=6$,
+$6$ vs.\ $9$ on the $3\times3$ torus under the translations). The proposed search
+over $l$ ($D_T=3,4,6$): only multiples of $D_T$ passed, the packing check never
+failed once the divisibility check passed, and a plain binary search on
+$[1,3D_T]$ returned $3D_T$. Distinct trees,
+plain packing vs.\ peeling: $5,7,9$ vs.\ $4,5,6$ under $S_5,S_7,S_9$; $9$ vs.\ $6$ for
+the comb on the $3\times3$ torus; $4,8,14$ vs.\ $4,8,13$ for chains with
+$p=(2,3),(2,3,5),(2,3,5,7)$ ($D_{T^\star}=6,30,210$). PS: for $216$ random pairs with
+the two arborescences on different trees ($n=4,\dots,8$,
+$H=\mathbb Z_n,D_n,S_n,\mathbb Z_2^d$), $D_P<D^\pm_P$ in $62$, and $D_Py^P$ always split into $D_P$ pairs (exact
+integer test of the split system). P10: every integer point of $l\Pi$ is a sum of $l$
+pairs for $n=3$, $l\le4$, and $n=4$, $l\le3$ (exhaustive; for $n=4$, $l=3$,
+$1\,277\,316$ integer points pass the cut tests, and the $134\,580$ that are not sums
+of $3$ pairs all lie outside $3\Pi$ by LP), and at all $7\,703$ integer points of
+$l\Pi$ visited by random walks ($n=5,6,7$, $l=2,3$).\par}
 \item Proposition~\ref{prop:star2}: LP over $\{P,D\}$ equals OPT for
 $n=4,6,8,10$.
 \item Section~\ref{sec:find}: a pure-Python prototype
