@@ -1,0 +1,44 @@
+# lcd_ps_p10.py results (sections 1-6: python3 lcd_ps_p10.py; section 7: the --large option, run separately)
+=== 1. Counterexample of T57(b): ranks a,a',b,b',c,c' = 0..5, h = (a a')(b b')(c c')
+  y^P = 0/1 vector of 10 arcs [(0, 2), (0, 3), (1, 2), (1, 3), (2, 0), (2, 4), (3, 1), (3, 5), (4, 0), (5, 1)] -> D_P = 1
+  R and hR are disjoint: True, so y^in = 1/2 on their arcs -> D^pm_P = 2
+  pairs inside the support of y^P: 96; equal to y^P: 0 (so y^P is not one pair)
+  y^P in Pi (LP): True
+  l=1: l*y^P splits into l pairs: False
+  l=2: l*y^P splits into l pairs: True
+  l=3: l*y^P splits into l pairs: False
+  l=4: l*y^P splits into l pairs: True
+  l=5: l*y^P splits into l pairs: False
+  l=6: l*y^P splits into l pairs: True
+  undirected multigraph of y^P is 2 edge-disjoint spanning trees: True
+=== 2. l = 1: integer points of Pi that are not one pair (exhaustive)
+  n=3: 15 pair loads; 15 integer points pass the cut tests, 0 are not one pair, of those in Pi: 0  (0s)
+  n=4: 604 pair loads; 676 integer points pass the cut tests, 72 are not one pair, of those in Pi: 0  (0s)
+  n=5: 47955 pair loads; 64635 integer points pass the cut tests, 16680 are not one pair, of those in Pi: 0  (26s)
+=== 3. n = 6, H = {1, h}: every h-invariant integer point of Pi (l = 1)
+  h=(01)(23)(45): 15 arc classes, 9828 invariant candidates, 600 in Pi, not one pair: 96; class loads (p + hp)/2 with D_P = 1 among the points: 600  (5s)
+  h=(01)(23): 16 arc classes, 14196 invariant candidates, 258 in Pi, not one pair: 0  (2s)
+  h=(01): 21 arc classes, 900084 invariant candidates, 13972 in Pi, not one pair: 0  (75s)
+=== 4. Regular groups (ranks = group elements, H acting by left multiplication): every class
+    load with D_P = n/2 < D^pm_P = n, tested for a split into n/2 pairs
+  H=Z_4        n=4: 9 class loads with D_P = n/2, not split into n/2 pairs: 0  (0s)
+  H=Z_2^2      n=4: 7 class loads with D_P = n/2, not split into n/2 pairs: 0  (0s)
+  H=Z_6        n=6: 115 class loads with D_P = n/2, not split into n/2 pairs: 0  (1s)
+  H=S_3        n=6: 105 class loads with D_P = n/2, not split into n/2 pairs: 0  (1s)
+  H=Z_8        n=8: 1658 class loads with D_P = n/2, not split into n/2 pairs: 0  (50s)
+  H=Z_2 x Z_4  n=8: 1554 class loads with D_P = n/2, not split into n/2 pairs: 0  (48s)
+  H=Z_2^3      n=8: 1394 class loads with D_P = n/2, not split into n/2 pairs: 0  (41s)
+  H=D_4        n=8: 1510 class loads with D_P = n/2, not split into n/2 pairs: 0  (45s)
+  H=Q_8        n=8: 1598 class loads with D_P = n/2, not split into n/2 pairs: 0  (54s)
+=== 5. Transitive groups on 6 ranks: every H-invariant integer point of 3*Pi
+  H=S_3 (regular): 5 arc classes, 105 invariant integer points of 3Pi, not a sum of 3 pairs: 0  (2s)
+  H=Z_6 (regular): 5 arc classes, 115 invariant integer points of 3Pi, not a sum of 3 pairs: 0  (2s)
+  H=S_3 x Z_2: 3 arc classes, 5 invariant integer points of 3Pi, not a sum of 3 pairs: 0  (0s)
+  H=A_4 (on the edges of K_4): 3 arc classes, 5 invariant integer points of 3Pi, not a sum of 3 pairs: 0  (0s)
+=== 6. Root-forcing gadget of T57(c), brute force
+  950/950 random loads agree (80 split with root r)  (218s)
+=== 7. Sampled class loads with D_P = n/2 under abelian regular groups of order 10 and 12
+    (R' random in-arborescence at 0 with class counts t; D' = reverse of -R' has the same counts)
+  H=Z_10 (n=10): 500 class loads, not split into n/2 pairs: 0  (105s)
+  H=Z_2 x Z_6 (n=12): 100 class loads, not split into n/2 pairs: 0  (125s)
+  H=Z_12 (n=12): 100 class loads, not split into n/2 pairs: 0  (126s)
