@@ -1,0 +1,35 @@
+=== 1. LCD count under the digit shifts (PS, symmetric pairs (T,T))
+  digits (4,) (n=4): star in every unit D_P=2, 1/beta=2  [= n/gcd(n,2), n/2]; path in every unit D_P=4, 1/beta=4/3
+  digits (5,) (n=5): star in every unit D_P=5, 1/beta=5/2  [= n/gcd(n,2), n/2]; path in every unit D_P=5, 1/beta=5/4
+  digits (6,) (n=6): star in every unit D_P=3, 1/beta=3  [= n/gcd(n,2), n/2]; path in every unit D_P=6, 1/beta=6/5
+  digits (8,) (n=8): star in every unit D_P=4, 1/beta=4  [= n/gcd(n,2), n/2]; path in every unit D_P=8, 1/beta=8/7
+  digits (2, 2) (n=4): star in every unit D_P=2, 1/beta=2  [= n/gcd(n,2), n/2]; path in every unit D_P=2, 1/beta=2
+  digits (2, 3) (n=6): star in every unit D_P=3, 1/beta=3  [= n/gcd(n,2), n/2]; path in every unit D_P=3, 1/beta=3
+  digits (3, 2) (n=6): star in every unit D_P=3, 1/beta=3  [= n/gcd(n,2), n/2]; path in every unit D_P=3, 1/beta=3
+  digits (3, 3) (n=9): star in every unit D_P=9, 1/beta=9/2  [= n/gcd(n,2), n/2]; path in every unit D_P=9, 1/beta=9/2
+  digits (4, 4) (n=16): star in every unit D_P=8, 1/beta=8  [= n/gcd(n,2), n/2]; path in every unit D_P=16, 1/beta=16/3
+  digits (2, 2, 4) (n=16): star in every unit D_P=8, 1/beta=8  [= n/gcd(n,2), n/2]; path in every unit D_P=16, 1/beta=16/3
+  digits (2, 2, 2) (n=8): star in every unit D_P=4, 1/beta=4  [= n/gcd(n,2), n/2]; path in every unit D_P=4, 1/beta=4
+  digits (4, 2, 4) (n=32): star in every unit D_P=16, 1/beta=16  [= n/gcd(n,2), n/2]; path in every unit D_P=32, 1/beta=32/3
+  digits (3, 5) (n=15): star in every unit D_P=15, 1/beta=15/2  [= n/gcd(n,2), n/2]; path in every unit D_P=15, 1/beta=15/4
+  digits (2, 3, 5) (n=30): star in every unit D_P=15, 1/beta=15  [= n/gcd(n,2), n/2]; path in every unit D_P=15, 1/beta=15/2
+  digits (4, 3) (n=12): star in every unit D_P=6, 1/beta=6  [= n/gcd(n,2), n/2]; path in every unit D_P=12, 1/beta=6
+  digits (8, 4) (n=32): star in every unit D_P=16, 1/beta=16  [= n/gcd(n,2), n/2]; path in every unit D_P=32, 1/beta=32/3
+  digits (8, 5) (n=40): star in every unit D_P=20, 1/beta=20  [= n/gcd(n,2), n/2]; path in every unit D_P=40, 1/beta=10
+  digits (3, 3, 3) (n=27): star in every unit D_P=27, 1/beta=27/2  [= n/gcd(n,2), n/2]; path in every unit D_P=27, 1/beta=27/2
+  digits (2, 2, 6) (n=24): star in every unit D_P=12, 1/beta=12  [= n/gcd(n,2), n/2]; path in every unit D_P=24, 1/beta=24/5
+  random pairs and arc sets with 2(n-1) arcs, 300 each: D_P values {(4, 4): [8, 16], (2, 3): [3, 6], (2, 2, 2): [4, 8], (3, 3): [9], (2, 2, 4): [8, 16], (6,): [3, 6], (4, 3): [6, 12]} (always n/2 or n)
+=== 2. Full-bisection networks: two trees (T21) reach the NIC bound n/(2(n-1))
+  single switch n=6 (n=6): value 3/5 = n/(2(n-1)); max load/capacity over 6 rank orders 1 -> feasible, so 2 trees are optimal; LCD needs n/2 = 3
+  single switch n=10 (n=10): value 5/9 = n/(2(n-1)); max load/capacity over 6 rank orders 1 -> feasible, so 2 trees are optimal; LCD needs n/2 = 5
+  leaf-spine 4 leaves x 4 hosts, 4 spines, uplink 1 (n=16): value 8/15 = n/(2(n-1)); max load/capacity over 6 rank orders 1 -> feasible, so 2 trees are optimal; LCD needs n/2 = 8
+  leaf-spine 3 leaves x 4 hosts, 2 spines, uplink 2 (n=12): value 6/11 = n/(2(n-1)); max load/capacity over 6 rank orders 1 -> feasible, so 2 trees are optimal; LCD needs n/2 = 6
+  fat-tree k=4 (n=16): value 8/15 = n/(2(n-1)); max load/capacity over 6 rank orders 1 -> feasible, so 2 trees are optimal; LCD needs n/2 = 8
+  fat-tree k=6 (n=54): value 27/53 = n/(2(n-1)); max load/capacity over 6 rank orders 1 -> feasible, so 2 trees are optimal; LCD needs n/2 = 27
+=== 3. S servers x g GPUs, NVLink switch + NIC hop, C_net = 1, C_nv = n/(S-1)
+  S=3, g=4 (n=12): OPT = n/(2(S-1)) = 3; 3 equal-rate pairs at rate 1: max load/capacity 1, every NIC uplink saturated: True; LCD (star in every unit) = 6; any-rate lower bound ceil(n/(2(S-1))) = 3
+  S=4, g=4 (n=16): OPT = n/(2(S-1)) = 8/3; 8 equal-rate pairs at rate 1/3: max load/capacity 1, every NIC uplink saturated: True; LCD (star in every unit) = 8; any-rate lower bound ceil(n/(2(S-1))) = 3
+  S=3, g=8 (n=24): OPT = n/(2(S-1)) = 6; 6 equal-rate pairs at rate 1: max load/capacity 1, every NIC uplink saturated: True; LCD (star in every unit) = 12; any-rate lower bound ceil(n/(2(S-1))) = 6
+  S=5, g=8 (n=40): OPT = n/(2(S-1)) = 5; 5 equal-rate pairs at rate 1: max load/capacity 1, every NIC uplink saturated: True; LCD (star in every unit) = 20; any-rate lower bound ceil(n/(2(S-1))) = 5
+  S=2, g=4 (n=8): OPT = n/(2(S-1)) = 4; 4 equal-rate pairs at rate 1: max load/capacity 1, every NIC uplink saturated: True; LCD (star in every unit) = 4; any-rate lower bound ceil(n/(2(S-1))) = 4
+  S=4, g=6 (n=24): OPT = n/(2(S-1)) = 4; 4 equal-rate pairs at rate 1: max load/capacity 1, every NIC uplink saturated: True; LCD (star in every unit) = 12; any-rate lower bound ceil(n/(2(S-1))) = 4
