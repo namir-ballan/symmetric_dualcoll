@@ -103,6 +103,18 @@ oracle becomes one spanning tree found from subgroup sizes
 the level, or more generally passes a one-oracle-call certificate, the optimum
 has a closed form attained exactly by $n$ pairs, written down in $O(n^2)$ time
 (Theorem~\ref{thm:tiered-closed}).
+(vi) \emph{Several AllReduce sets.} When several AllReduce collectives run at once
+on rank sets that the symmetries map onto each other (for example one per rail),
+averaging over the symmetries makes any packing fair without changing its total.
+So the slowest set gets exactly the optimal total divided by the number $K$ of
+sets, and one symmetric optimum maximizes the total, the slowest set and every
+concave symmetric objective (Theorem~\ref{thm:multi-obj}). The class-reduced LP
+needs routed trees on one set only, with the same $m_H$ rows and DualColl's
+unchanged oracle; each representative stands for trees on every set
+(Theorem~\ref{thm:multi-rlp}). LCD repacking carries over by giving every set an
+equal part of each class: $KD^1_T$ trees, the images on the $K$ sets of $D^1_T$
+trees on one set, where $D^1_T$ is the LCD number under the symmetries that map
+that set to itself (Theorem~\ref{thm:multi-lcd}).
 \end{abstract}
 
 \section{Model and notation}\label{sec:model}
@@ -1090,6 +1102,249 @@ odd, $j$ is even, that is, $n\mid l$. Conversely the $n$ members of the class fo
 a cover (Proposition~\ref{prop:lcd-ps}(b)). Finally, $(12)(34)$ and $(123)$
 generate $A_4$, and $(12)$ and $(234)$ generate $S_4$.
 \end{proof}
+
+\section{Several symmetric AllReduce sets}\label{sec:multi}
+
+Several AllReduce collectives often run at once, for example one per rail
+(data-parallel groups) or one per server. Let $R_1,\dots,R_K\subseteq V$
+($K\ge2$) be their rank sets, which may overlap; each set reduces its own data.
+A column is now a pair $(i,T)$ of an index $i$ and a routed tree $T$ on $R_i$ (in
+PS, a pair on $R_i$), with $A_{e,(i,T)}=A_{e,T}$. A packing $\lambda\ge0$ is
+feasible if $\sum_{(i,T)}A_{e,T}\lambda_{(i,T)}\le C_e$ for every link $e$, and it
+gives set $i$ the throughput $\lambda_i=\sum_T\lambda_{(i,T)}$. Let
+$\mathrm{OPT}_{\mathrm{sum}}=\max\sum_i\lambda_i$ (the total) and
+$\mathrm{OPT}_{\min}=\max\min_i\lambda_i$ (the slowest set), both over feasible
+packings.
+
+\emph{Symmetry.} $H$ is now a group of automorphisms (Definition~\ref{def:aut}
+with $R=\bigcup_iR_i$) that also acts on the indices, $i\mapsto h\cdot i$, with
+$h(R_i)=R_{h\cdot i}$; when the sets are distinct this action is determined by
+$h$. It acts on columns by $h(i,T)=(h\cdot i,hT)$, and
+Lemma~\ref{lem:invariance} gives $A_{he,h(i,T)}=A_{e,(i,T)}$. The sets are
+\emph{symmetric} if $H$ is transitive on the indices: every set is mapped onto
+every other set by some symmetry. Then $H_1=\{h\in H:h\cdot1=1\}$, the
+symmetries that map $R_1$ to itself, has $|H|/|H_1|=K$ (orbit--stabilizer) and
+acts on the routed trees and the logical links of $R_1$; $\mathcal L_{H_1}$ is
+the set of classes of routed logical links of $R_1$ under $H_1$. Since each set
+reduces its own data, the logical load of a packing is now indexed by the pairs
+$(i,\rho)$ of an index and a routed logical link $\rho$ on $R_i$: two sets that
+share a logical link have separate loads on it. An \emph{equal-rate cover} of a
+class of columns by $l$ columns is defined as before Theorem~\ref{thm:lcd}, with
+these pairs in place of the routed logical links.
+
+\setcounter{theorem}{59}\begin{theorem}[T60. Symmetric sets: one optimum for every objective]\label{thm:multi-obj}
+Let the sets be symmetric.
+(a) For every feasible $\lambda$, $\bar\lambda=\frac1{|H|}\sum_{h\in H}h\lambda$ is
+feasible, $H$-invariant, has the same total, and gives every set exactly
+$\frac1K\sum_i\lambda_i$.
+(b) $\mathrm{OPT}_{\min}=\mathrm{OPT}_{\mathrm{sum}}/K$. Every packing that
+maximizes the slowest set also maximizes the total and gives every set
+$\mathrm{OPT}_{\mathrm{sum}}/K$; for every packing $\lambda$ that maximizes the
+total, $\bar\lambda$ maximizes the slowest set. (A total-maximizing packing itself
+need not be fair.)
+(c) More generally, let $f:\mathbb R^K_{\ge0}\to\mathbb R\cup\{-\infty\}$ be
+concave, nondecreasing in every coordinate, and invariant under the permutations
+of the indices induced by $H$. Then the largest value of
+$f(\lambda_1,\dots,\lambda_K)$ over feasible packings is
+$f(\mathrm{OPT}_{\mathrm{sum}}/K,\dots,\mathrm{OPT}_{\mathrm{sum}}/K)$, attained by
+$\bar\lambda$ for every total-maximizing $\lambda$. Examples: the total, the
+slowest set, $\sum_i\log\lambda_i$, and, for equal data $B$ per set and an
+allocation that does not change with time, the completion time of the slowest
+set, $\max_iB/\lambda_i$, and the total completion time, $\sum_iB/\lambda_i$
+(both minimized, that is, their negatives maximized).
+(d) Among allocations that change with time, the slowest set still finishes no
+earlier than $B/\mathrm{OPT}_{\min}$, which $\bar\lambda$ attains. The total
+completion time can be smaller than $KB/\mathrm{OPT}_{\min}$: if one set alone
+reaches $\mathrm{OPT}_{\mathrm{sum}}$, running the sets one after another gives
+$\frac{K(K+1)}2B/\mathrm{OPT}_{\mathrm{sum}}<K^2B/\mathrm{OPT}_{\mathrm{sum}}=KB/\mathrm{OPT}_{\min}$.
+\end{theorem}
+\begin{proof}
+(a) By Lemma~\ref{lem:invariance} every $h\lambda$ is feasible with the same
+total, and the feasible set is convex. In $h\lambda$, set $j$ receives what set
+$h^{-1}\cdot j$ receives in $\lambda$. As $h$ runs over $H$, $h^{-1}\cdot j$ takes
+every index exactly $|H|/K$ times (orbit--stabilizer), so
+$\bar\lambda_j=\frac1K\sum_i\lambda_i$. Invariance is as in
+Corollary~\ref{cor:sym-opt}.
+
+(b) Every feasible $\lambda$ has
+$\min_i\lambda_i\le\frac1K\sum_i\lambda_i\le\mathrm{OPT}_{\mathrm{sum}}/K$, and by
+(a) $\bar\lambda$ attains this when $\lambda$ maximizes the total. If $\lambda$
+maximizes the slowest set, then
+$\sum_i\lambda_i\ge K\,\mathrm{OPT}_{\min}=\mathrm{OPT}_{\mathrm{sum}}$, so it
+maximizes the total; every $\lambda_i\ge\mathrm{OPT}_{\mathrm{sum}}/K$ while they
+add up to at most $\mathrm{OPT}_{\mathrm{sum}}$, so all are equal.
+
+(c) Write $\pi_h$ for the permutation of coordinates induced by $h$. The
+throughput vector of $\bar\lambda$ is $\frac1{|H|}\sum_h\pi_h(\lambda_1,\dots,\lambda_K)$,
+so by concavity and invariance
+$f(\bar\lambda)\ge\frac1{|H|}\sum_hf(\pi_h\lambda)=f(\lambda)$. By (a) every
+coordinate of $\bar\lambda$ is $\frac1K\sum_i\lambda_i\le\mathrm{OPT}_{\mathrm{sum}}/K$,
+and $f$ is nondecreasing, so
+$f(\lambda)\le f(\mathrm{OPT}_{\mathrm{sum}}/K,\dots,\mathrm{OPT}_{\mathrm{sum}}/K)$,
+with equality for $\bar\lambda$ when $\lambda$ maximizes the total. The examples
+are concave because $\lambda\mapsto B/\lambda$ is convex for $\lambda>0$ and a
+maximum or a sum of convex functions is convex.
+
+(d) If every set finishes by time $\tau$, the average of the allocation over
+$[0,\tau]$ is a feasible packing (convexity) in which every set gets at least
+$B/\tau$, so $B/\tau\le\mathrm{OPT}_{\min}$. If set $1$ alone reaches
+$\mathrm{OPT}_{\mathrm{sum}}$, so does every set (apply $h_i$), and running them
+one at a time they finish at $jB/\mathrm{OPT}_{\mathrm{sum}}$, $j=1,\dots,K$, which
+add up as stated; the inequality is $K+1<2K$.
+\end{proof}
+
+\setcounter{theorem}{60}\begin{theorem}[T61. Class-reduced LP for symmetric sets]\label{thm:multi-rlp}
+Let the sets be symmetric, and let $\mathrm{RLP}^K_H$ be $\mathrm{RLP}_H$
+(Definition~\ref{def:rlp}) with the routed trees on $R_1$ alone as columns and the
+link classes $\mathcal O_H$ of $H$ as rows: maximize $\sum_T\mu_T$ subject to
+$\sum_T\bar A_{o,T}\mu_T\le|o|C_o$ for every $o$. Its expansion
+$\Phi(\mu)=\sum_T\mu_T\frac1{|H|}\sum_{h\in H}\delta_{h(1,T)}$ puts trees on every
+set.
+(a) $\mathrm{OPT}(\mathrm{RLP}^K_H)=\mathrm{OPT}_{\mathrm{sum}}$. For feasible
+$\mu$, $\Phi(\mu)$ is a feasible packing with total $\sum_T\mu_T$, it loads every
+link $e$ by exactly $\sum_T\mu_T\bar A_{o(e),T}/|o(e)|$, and it gives every set
+exactly $\frac1K\sum_T\mu_T$. So an optimum of $\mathrm{RLP}^K_H$ gives every set
+$\mathrm{OPT}_{\min}$ and is optimal for every objective of
+Theorem~\ref{thm:multi-obj}(c).
+(b) Algorithm~1 of [DC] on $\mathrm{RLP}^K_H$ runs at most
+$m_H\lceil\epsilon^{-1}(1+\log_{1+\epsilon}m_H)\rceil$ iterations and returns
+$\hat\mu$ such that $\Phi(\hat\mu)$ is feasible and gives every set at least
+$(1-\epsilon)^2\mathrm{OPT}_{\min}$. Its oracle is DualColl's unchanged oracle
+with participating ranks $R_1$ and prices $y_e=\eta_{o(e)}$ on all links. So each
+iteration returns one representative tree on $R_1$, which stands for its
+symmetric trees on $R_1$ and on every other set; neither the number of rows nor
+the oracle grows with $K$.
+(c) The same holds for PS pairs.
+\end{theorem}
+\begin{proof}
+(a) For a column $x=(i,T)$ and $h\in H$,
+$\bar A_{o,hx}=\sum_{e\in o}A_{h^{-1}e,x}=\bar A_{o,x}$ because $h^{-1}$ permutes
+$o$, and $\Phi(\delta_{hx})=\Phi(\delta_x)$ because $h'\mapsto h'h$ permutes $H$.
+Summing the constraints of a feasible packing $\lambda$ over the links of each
+class gives $\sum_x\bar A_{o,x}\lambda_x\le|o|C_o$; moving every column $(i,T)$ to
+$h(i,T)=(1,hT)$ for some $h$ with $h\cdot i=1$ changes neither the coefficients
+nor the total, so $\mathrm{RLP}^K_H$ has a feasible point of value
+$\sum_i\lambda_i$, and $\mathrm{OPT}(\mathrm{RLP}^K_H)\ge\mathrm{OPT}_{\mathrm{sum}}$.
+Conversely, the proof of Lemma~\ref{lem:even} uses only
+$A_{e,hx}=A_{h^{-1}e,x}$, so $\Phi(\delta_{(1,T)})$ loads every $e\in o$ by
+$\bar A_{o,T}/|o|$, and $\Phi(\mu)$ is feasible with total $\sum_T\mu_T$ as in
+Theorem~\ref{thm:reduced}. In $\Phi(\delta_{(1,T)})$ set $i$ receives
+$|\{h:h\cdot1=i\}|/|H|=1/K$. The last sentence is Theorem~\ref{thm:multi-obj}.
+
+(b) $\mathrm{RLP}^K_H$ is a packing LP with $m_H$ rows. Regrouping as in
+Theorem~\ref{thm:reduced-oracle},
+$\sum_o\eta_o\bar A_{o,T}=\sum_ey_eA_{e,T}$, which [DC]'s oracle minimizes over the
+routed trees on $R_1$, so the argument of Theorem~\ref{thm:sym-gk} applies, and by
+(a) every set receives $\frac1K\sum_T\hat\mu_T\ge(1-\epsilon)^2\mathrm{OPT}_{\mathrm{sum}}/K$.
+
+(c) Lemma~\ref{lem:invariance} covers pairs, and the rest is unchanged.
+\end{proof}
+
+\setcounter{theorem}{61}\begin{theorem}[T62. LCD repacking for symmetric sets]\label{thm:multi-lcd}
+Let the sets be symmetric, let $T$ be a routed tree on $R_1$, and give its class
+the rate $\mu$, that is, take $\Phi(\mu\delta_T)$. For every set $i$ fix
+$h_i\in H$ with $h_i\cdot1=i$.
+(a) \emph{Equal parts.} Every set receives exactly $\mu/K$. The part on $R_1$ is
+$\frac\mu K\cdot\frac1{|H_1|}\sum_{g\in H_1}\delta_{gT}$, the single-set expansion
+of $T$ under $H_1$, with logical load $\frac\mu Ky^{T,1}$, where
+$y^{T,1}_\rho=\nu_{d(\rho)}(T)/|d(\rho)|$ over the classes $d\in\mathcal L_{H_1}$.
+The part on $R_i$ is the image of the part on $R_1$ under $h_i$.
+(b) Let $D^1_T$ be the least common denominator of the fractions $\nu_d(T)/|d|$,
+$d\in\mathcal L_{H_1}$ (the LCD number of Theorem~\ref{thm:lcd} for $T$ under
+$H_1$). The class of $(1,T)$ has an equal-rate cover by $l$ columns if and only
+if $l=Km$ with $D^1_T\mid m$; then every set has exactly $m$ of them. A cover by
+$KD^1_T$ trees: pack $D^1_T$ edge-disjoint spanning
+trees $T_1,\dots,T_{D^1_T}$ of the multigraph on $R_1$ with $D^1_Ty^{T,1}_\rho$
+copies of each $\rho$ (Theorem~\ref{thm:lcd}(b)), give set $i$ the trees
+$h_iT_1,\dots,h_iT_{D^1_T}$, and give all of them the rate $\mu/(KD^1_T)$. It has
+exactly the physical loads of $\Phi(\mu\delta_T)$, and $D^1_T$ divides
+$|H_1\cdot T|=|H\cdot(1,T)|/K$.
+(c) If $\mathrm{RLP}^K_H$ has an optimum on one representative $T^\star$, then
+instantiating these $KD^1_{T^\star}$ trees once each (a repeated tree as separate
+copies) gives, under tree-coupled
+max-min fairness, exactly $\mathrm{OPT}_{\mathrm{sum}}/(KD^1_{T^\star})$ per tree
+and exactly $\mathrm{OPT}_{\min}$ to every set.
+(d) Under PS the same holds for a pair $P$ on $R_1$, with the denominators
+$D^1_P\mid D^{\pm,1}_P$ of Proposition~\ref{prop:lcd-ps} under $H_1$: an equal-rate
+cover of the class of $(1,P)$ has the same number $m$ of pairs on every set, and
+$D^1_P\mid m$; $m=D^{\pm,1}_P$ always works, and so does $m=D^1_P$ when $y^P$ is
+direction-symmetric (symmetric pairs). In general the fewest $m$ is the least
+multiple of $D^1_P$ for which the load of the part on $R_1$ splits into $m$ pairs,
+which can exceed $D^1_P$ (Propositions~\ref{prop:pair-split}(b)
+and~\ref{prop:regular-gap}, on two copies of their networks joined by one link,
+one set on each copy).
+\end{theorem}
+\begin{proof}
+(a) $h(1,T)$ lies on set $h\cdot1$, and $\{h:h\cdot1=i\}=h_iH_1$ has
+$|H_1|=|H|/K$ elements. So the part of
+$\Phi(\mu\delta_T)=\frac\mu{|H|}\sum_h\delta_{h(1,T)}$ on set $i$ is
+$\frac\mu{|H|}\sum_{g\in H_1}\delta_{h_ig(1,T)}$: it has total $\mu/K$, it is the
+image under $h_i$ of the part on set $1$, and for $i=1$ it equals
+$\frac\mu K\cdot\frac1{|H_1|}\sum_{g\in H_1}\delta_{gT}$, whose logical load is
+$\frac\mu Ky^{T,1}$ by Lemma~\ref{lem:xload} for $H_1$ on $R_1$.
+
+(b) Give the $l$ columns of an equal-rate cover the rate $\mu/l$. Only the
+columns on set $i$ load the pairs $(i,\rho)$, so they alone reproduce the part on
+set $i$. Every tree on $R_i$ has $|R_i|-1=|R_1|-1$ logical links, and the part on
+set $i$ has total logical load $\frac\mu K(|R_1|-1)$ (by (a), as
+$\sum_\rho y^{T,1}_\rho=|R_1|-1$), so every set has $m=l/K$ columns. Those on
+$R_1$ satisfy $\frac\mu l\sum_j\mathbf 1_{T_j}=\frac\mu Ky^{T,1}$, that is,
+$\frac1m\sum_j\mathbf 1_{T_j}=y^{T,1}$: they form an equal-rate cover of the class
+of $T$ under $H_1$ by $m$ trees, so $D^1_T\mid m$ by Theorem~\ref{thm:lcd}(a). Conversely, by Theorem~\ref{thm:lcd}(b) the trees $T_j$
+use every edge of the multigraph once, so $\sum_j\mathbf 1_{T_j}=D^1_Ty^{T,1}$,
+and at rate $\mu/(KD^1_T)$ they reproduce the logical load of the part on $R_1$;
+by Lemma~\ref{lem:invariance} the trees $h_iT_j$ reproduce the part on set $i$.
+The physical load is the sum over all sets and routed logical links of rate times
+the route's use of the link, so it is the same as that of $\Phi(\mu\delta_T)$. For
+larger multiples of $D^1_T$ repeat the trees. Divisibility is
+Theorem~\ref{thm:lcd}(c) for $H_1$, and $|H\cdot(1,T)|=K|H_1\cdot T|$ by (a).
+
+(c) As in Theorem~\ref{thm:mmf-exact}: the equal allocation is feasible by (b),
+so by [DC]'s max-min lower bound lemma every tree gets at least
+$\mathrm{OPT}_{\mathrm{sum}}/(KD^1_{T^\star})$; the total of a feasible allocation
+is at most $\mathrm{OPT}_{\mathrm{sum}}$, so every tree gets exactly that, and the
+$D^1_{T^\star}$ trees of each set give it $\mathrm{OPT}_{\mathrm{sum}}/K=\mathrm{OPT}_{\min}$.
+
+(d) Parts (a) and (b) use only Lemma~\ref{lem:invariance}, which covers pairs,
+and Theorem~\ref{thm:lcd} for $H_1$ on $R_1$; replace the latter by
+Proposition~\ref{prop:lcd-ps} and Proposition~\ref{prop:pair-split}(b) for $H_1$
+on $R_1$, and map the pairs to the other sets by the $h_i$.
+\end{proof}
+
+\begin{remark}[What the repacking needs; an example]\label{rem:multi}
+LCD repacking for $K$ symmetric sets needs the counts $\nu_d(T)$ over the classes
+of logical links of $R_1$ under $H_1$ (these are the classes of the pairs
+$(1,\rho)$ under $H$), one packing of $D^1_T$ spanning trees on $R_1$, and one
+symmetry $h_i$ per set. The classes of logical links under all of $H$, ignoring the
+sets, can be coarser when the sets overlap: on a single switch with the $6$ cyclic
+windows $\{j,j+1,j+2,j+3\}$ of $6$ ranks under the dihedral group and
+$R_1=\{0,1,2,3\}$, the logical links $\{0,1\}$ and $\{1,2\}$ are symmetric, but
+$H_1=\{1,\ x\mapsto3-x\}$ keeps them apart; and
+coarser classes can overload links (Remark~\ref{rem:lcd-search}). Example: $S$ servers of $g$ GPUs, an NVLink
+switch in every server, one uplink of capacity $C_{\mathrm{up}}$ from every NVLink
+switch to a core switch, and the $g$ rails (GPU $j$ of every server) as the sets;
+$H$ rotates the GPU index and the servers, so $H_1$ rotates the servers. Every
+logical link of a rail crosses two uplinks in each direction, so
+$\mathrm{OPT}_{\mathrm{sum}}=SC_{\mathrm{up}}/(2(S-1))$ when the NVLink links are
+fast, and every rail gets $\mathrm{OPT}_{\mathrm{sum}}/g$. A star on one rail has
+$D^1_T=S/\gcd(S,2)$, so for even $S$ LCD uses $gS/2$ trees, $S/2$ per rail,
+instead of the $gS$ trees of the class. One rail alone can saturate every
+uplink, so a total-maximizing packing may give everything to one rail, and
+Theorem~\ref{thm:multi-obj}(d) applies: with $S=g=4$, running the rails one after
+another finishes them in $15B$ in total instead of $24B$, where $B$ is the data
+per rail and $C_{\mathrm{up}}=1$.
+\end{remark}
+
+\begin{remark}[Sets that are not all symmetric]
+If the sets fall into several classes, Theorem~\ref{thm:multi-obj} fails. On the
+path $a\text{--}b\text{--}c$ of three ranks with links of capacity $1$ and the sets
+$\{a,b\}$, $\{b,c\}$, $\{a,c\}$, the links $ab$ and $bc$ give
+$\lambda_{ab}+\lambda_{ac}\le1$ and $\lambda_{bc}+\lambda_{ac}\le1$, so the only
+packing that maximizes the total (value $2$) gives $\{a,c\}$ nothing, while the
+slowest set gets at most $\frac12$ (total $\frac32$). The reduction of
+Theorem~\ref{thm:multi-rlp} then needs one reference set per class of sets, and
+the total and the slowest set are different LPs; we have not worked this case out.
+\end{remark}
 
 \section{A faster oracle from class counts}\label{sec:fast-oracle}
 
@@ -2851,6 +3106,25 @@ that are not regular and have a class not closed under reversal (sampled pairs,
 exact split test of every class load whose $D_P$ is below every sampled $D^\pm$):
 $3$ groups on $6$ ranks and $5$ on $8$ ranks with $7$ to $41$ such loads each, no
 failure (the group of order $21$ found on $7$ ranks had none).\par}
+\item {\sloppy Theorems~\ref{thm:multi-obj}--\ref{thm:multi-lcd} (script
+\texttt{multi\_ar.py} in \texttt{code/}; PS, with the symmetric pairs $(T,T)$ of all
+spanning trees $T$ of every set as columns, an $H$-invariant family for which the
+proofs are the same; LPs with scipy/HiGHS, covers checked in exact rational
+arithmetic). On $7$ networks (rails of
+$4$ servers with $3$ and $4$ GPUs, one uplink of capacity $1$ per server and NVLink
+links of capacity $4$, under the rotations of the servers and of the GPU index, and
+with $3$ GPUs also under all permutations of both, $|H|=144$; the $4$-ary fat-tree
+with core links of capacity $\frac14$ and $1$, the sets being the hosts in the same
+position of every pod, under the digit shifts; a single switch with the overlapping
+cyclic windows of $4$ of $6$ and of $3$ of $7$ ranks under the dihedral group)
+$K\,\mathrm{OPT}_{\min}=\mathrm{OPT}_{\mathrm{sum}}=\mathrm{OPT}(\mathrm{RLP}^K_H)$,
+the expansion gave every set $\mathrm{OPT}_{\mathrm{sum}}/K$ with no link overloaded,
+and for every representative whose class alone is optimal ($16$ in each of the first
+six networks, $3$ in the last) the cover by $KD^1_T$ symmetric pairs of
+Theorem~\ref{thm:multi-lcd}(b),(d) reproduced the physical and the per-set logical
+loads exactly; $D^1_T\in\{1,2,4\}$, against class sizes $|H\cdot(1,T)|$ up to $36$. The
+solver's own total-maximizing optimum was unfair in $6$ of the $7$ networks, for
+example $(\frac23,0,0,0)$ on the rails with $4$ GPUs.\par}
 \item Proposition~\ref{prop:star2}: LP over $\{P,D\}$ equals OPT for
 $n=4,6,8,10$.
 \item Section~\ref{sec:find}: a pure-Python prototype
