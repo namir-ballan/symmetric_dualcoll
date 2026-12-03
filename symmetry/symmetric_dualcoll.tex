@@ -61,7 +61,27 @@ trees (Proposition~\ref{prop:repack-lb}). For the complete graph with
 circulant capacities near uniform, where symmetric realizations need
 $\approx n^2/2$ pairs, an explicit asymmetric family of at most $7n-10$
 trees covers the logical load of every optimum exactly
-(Theorem~\ref{thm:circ-cover}). We also correct the constant in
+(Theorem~\ref{thm:circ-cover}). Far from uniform the answer depends on
+$n$: for prime $n$ every circulant load is covered by at most $2n-3$ pairs
+(Theorem~\ref{thm:coprime-cover}), while for composite $n$ a tight cut
+between the cosets of a subgroup forces every optimal packing to use at
+least $n^2/(2p)$ pairs, $p$ the smallest prime factor of $n$, so
+$\Theta(n^2)$ for even $n$, even with only two link classes
+(Theorem~\ref{thm:coset-lb}). Covering one tree class at a time by trees
+of equal rate, the fewest trees is the least common denominator $D_T$ of
+the class's fractions $\nu_c(T)/|c|$: it is always attained, by one
+spanning-tree packing that needs only the logical-link classes, it divides
+the size of the class, and it is the number of copies with which tree-coupled
+max-min fairness delivers a single-class optimum exactly (LCD repacking,
+Theorem~\ref{thm:lcd}); on the coset network with $n$ even it gives exactly
+$n^2/4$ trees, so the bound above is attained (Remark~\ref{rem:lcd-examples}).
+Under packet spraying the analogous denominator $D_P$ of a pair class is
+necessary but not always enough, even when the symmetries act regularly on the
+ranks: a pair class on $6$ ranks has $D_P=1$ yet needs an even number of pairs,
+under $A_4$ acting regularly on $12$ ranks a pair class has $D_P=6$ yet needs $12$
+pairs, and deciding whether a load splits into pairs is NP-hard
+(Propositions~\ref{prop:pair-split} and~\ref{prop:regular-gap}).
+We also correct the constant in
 DualColl's displayed GK iteration count (Lemma~\ref{lem:gk-iter}).
 (iv) \emph{Finding the group.} When only the topology is given,
 Section~\ref{sec:find} constructs a group of automorphisms acting regularly
@@ -83,6 +103,18 @@ oracle becomes one spanning tree found from subgroup sizes
 the level, or more generally passes a one-oracle-call certificate, the optimum
 has a closed form attained exactly by $n$ pairs, written down in $O(n^2)$ time
 (Theorem~\ref{thm:tiered-closed}).
+(vi) \emph{Several AllReduce sets.} When several AllReduce collectives run at once
+on rank sets that the symmetries map onto each other (for example one per rail),
+averaging over the symmetries makes any packing fair without changing its total.
+So the slowest set gets exactly the optimal total divided by the number $K$ of
+sets, and one symmetric optimum maximizes the total, the slowest set and every
+concave symmetric objective (Theorem~\ref{thm:multi-obj}). The class-reduced LP
+needs routed trees on one set only, with the same $m_H$ rows and DualColl's
+unchanged oracle; each representative stands for trees on every set
+(Theorem~\ref{thm:multi-rlp}). LCD repacking carries over by giving every set an
+equal part of each class: $KD^1_T$ trees, the images on the $K$ sets of $D^1_T$
+trees on one set, where $D^1_T$ is the LCD number under the symmetries that map
+that set to itself (Theorem~\ref{thm:multi-lcd}).
 \end{abstract}
 
 \section{Model and notation}\label{sec:model}
@@ -611,6 +643,721 @@ $\sum_jw_j-w_i$, so equal coverage forces all $n$ weights equal and
 positive.
 \end{proof}
 
+\subsection*{Fewest equal-rate trees per class: LCD repacking}
+
+Theorem~\ref{thm:repack} lets any exact cover of the logical load replace
+$\Phi(\mu)$. Here the load of one tree class is covered at a time, by trees of
+\emph{equal} rate, with as few trees as possible. For a routed tree $T$ let
+$y^T$ be the logical load of its class per unit rate,
+$y^T_\rho=\nu_{c(\rho)}(T)/|c(\rho)|$ (Lemma~\ref{lem:xload} with
+$\mu=\delta_T$), so a representative with rate $\mu_T$ puts $\mu_Ty^T$ on the
+routed logical links. An \emph{equal-rate cover of the class of $T$ by $l$
+trees} is a list of routed trees $T_1,\dots,T_l$, repetitions allowed, with
+$\frac1l\sum_j\mathbf 1_{T_j}=y^T$; giving each the rate $\mu_T/l$ reproduces
+$\mu_Ty^T$. The \emph{LCD number} of $T$ is the least common denominator of the
+fractions $\nu_c(T)/|c|$,
+\[
+D_T=\operatorname{lcm}\Bigl\{\frac{|c|}{\gcd(\nu_c(T),|c|)}:\ c\in\mathcal L_H,\ \nu_c(T)>0\Bigr\},
+\]
+$M_T$ is the multigraph on $R$ with $D_Ty^T_\rho$ parallel copies of each routed
+logical link $\rho$, and $L_T=\sum_{c:\,\nu_c(T)>0}|c|$ is the number of routed
+logical links the class uses.
+
+\setcounter{theorem}{53}\begin{theorem}[T54. LCD repacking]\label{thm:lcd}
+Let $T$ be a routed tree.
+(a) The class of $T$ has an equal-rate cover by $l$ trees if and only if $D_T$
+divides $l$.
+(b) Every family of $D_T$ edge-disjoint spanning trees of $M_T$ is an
+equal-rate cover by $D_T$ trees, and it uses every edge of $M_T$ exactly once;
+such a family exists. The same holds for every $l$ with $ly^T$ integral, in place
+of $D_T$.
+(c) $D_T$ divides $|H\cdot T|$ and $\operatorname{lcm}\{|c|:\nu_c(T)>0\}$.
+(d) For $\mu$ feasible for $\mathrm{RLP}_H$, covering each class of
+$\operatorname{supp}\mu$ by $D_T$ trees of rate $\mu_T/D_T$ gives a feasible
+packing with value $\sum\mu$ and exactly the physical loads of $\Phi(\mu)$, with
+$\sum_TD_T$ trees counted with repetition.
+(e) If $\mathrm{RLP}_H$ has an optimum on one representative $T^\star$, then
+instantiating the $D_{T^\star}$ trees of an equal-rate cover once each (a
+repeated tree as separate copies) gives, under tree-coupled max-min fairness,
+exactly $\mathrm{OPT}/D_{T^\star}$ per copy and $\mathrm{OPT}$ in total, with
+$D_{T^\star}\le|H\cdot T^\star|$ copies instead of the $|H\cdot T^\star|$ of
+Theorem~\ref{thm:mmf-exact}.
+(f) $D_T$ needs only $\nu(T)$ and the sizes of the logical-link classes. The
+cover needs the members of the classes $T$ uses and one packing of $D_T$
+edge-disjoint spanning trees in a multigraph with $n$ vertices and $D_T(n-1)$
+edges: $O(D_T^2n^2)$ time by Roskind and Tarjan's algorithm, or
+$O(D_Tn^2\log D_T)$ by Gabow and Westermann's (bounds as tabulated by Arkhipov
+and Kolmogorov, arXiv:2409.20314). The group elements and the trees of the
+class are never needed.
+\end{theorem}
+\begin{proof}
+In $\Phi(\delta_T)=\frac1{|H|}\sum_h\delta_{hT}$ each distinct member of
+$H\cdot T$ occurs $|\mathrm{Stab}_H(T)|$ times, so with weight $1/|H\cdot T|$,
+and by Lemma~\ref{lem:xload} the logical load is $y^T$. Hence (i) $y^T$ is the
+average of $\mathbf 1_{T'}$ over the members $T'$ of the class, so the class itself
+is an equal-rate cover by $|H\cdot T|$ trees, and (ii)
+$\sum_\rho y^T_\rho=\sum_c\nu_c(T)=n-1$. For every $l\ge1$ with $ly^T$ integral,
+let $M_l$ be the multigraph on $R$ with $ly^T_\rho$ copies of each routed logical
+link $\rho$: the load of the class counted in units of $1/l$, the rate of each tree
+in a cover by $l$ trees. So $M_T=M_{D_T}$, and by (ii) $M_l$ has $l(n-1)$ edges.
+
+(a) If $\frac1l\sum_j\mathbf 1_{T_j}=y^T$, then $ly^T_\rho$ is the number of
+$j$ with $\rho\in T_j$, an integer. $y^T$ takes the value $\nu_c(T)/|c|$ on every
+member of each class $c$ with $\nu_c(T)>0$, so $l$ is a common denominator of these
+fractions, that is, a multiple of $D_T$. Conversely, if $D_T\mid l$, then $ly^T$ is
+integral, and (b) gives a cover by $l$ trees.
+
+(b) A spanning tree of $M_l$ contains at most one routed logical link per rank pair
+(two would form a cycle), so it is a routed tree, with admissible routes since all
+of them come from members of the class. $l$ edge-disjoint spanning trees of $M_l$
+have $l(n-1)$ edges, so they use every edge of $M_l$ exactly once:
+$\sum_j\mathbf 1_{T_j}=ly^T$, and they form an equal-rate cover by $l$ trees.
+
+It remains to show that $M_l$ contains $l$ edge-disjoint spanning trees. By the
+Nash-Williams--Tutte theorem, a multigraph contains $l$ edge-disjoint spanning trees
+if and only if, for every partition of its vertices into $r$ parts, at least
+$l(r-1)$ of its edges join different parts. Start from any cover that is already
+known, by $l'$ trees, for instance the class itself ($l'=|H\cdot T|$, by (i)). Its
+trees are $l'$ edge-disjoint spanning trees of $M_{l'}$, and each of them has at
+least $r-1$ edges joining different parts, so $M_{l'}$ has at least $l'(r-1)$ such
+edges. Since $M_l$ and $M_{l'}$ are the multiples $ly^T$ and $l'y^T$ of the same
+load, $M_l$ has exactly $l/l'$ times as many edges joining different parts as
+$M_{l'}$, hence at least $\frac l{l'}\cdot l'(r-1)=l(r-1)$, which is the condition
+for $l$ trees. The ratio $l/l'$ need not be an integer.
+
+(c) By (i) the class itself is an equal-rate cover by $|H\cdot T|$ trees, so (a)
+gives $D_T\mid|H\cdot T|$. Each reduced denominator divides its $|c|$.
+
+(d) Summing the covers gives the logical load
+$\sum_T\frac{\mu_T}{D_T}\sum_j\mathbf 1_{T_j}=\sum_T\mu_Ty^T$, which is that of
+$\Phi(\mu)$ (Lemma~\ref{lem:xload}); apply Theorem~\ref{thm:repack}.
+
+(e) By (d) the allocation giving each copy $\mathrm{OPT}/D_{T^\star}$ is feasible.
+By [DC]'s max-min lower bound lemma (T3), tree-coupled max-min fairness gives every
+copy at least that much, so at least $\mathrm{OPT}$ in total; the max-min
+allocation is feasible, so the total is at most $\mathrm{OPT}$. Hence every copy
+gets exactly $\mathrm{OPT}/D_{T^\star}$. The bound on the copies is (c).
+
+(f) $\nu(T)$ has at most $n-1$ nonzero entries, so $D_T$ is an lcm of at most $n-1$
+numbers. The classes of the links of $T$ can be listed by union--find under the
+generators of $H$ (in the tiered setting they are offset classes). The packing is
+the cited problem with $k=D_T$ trees and $m=D_T(n-1)$ edges.
+\end{proof}
+
+\begin{remark}[The search over $l$]\label{rem:lcd-search}
+Theorem~\ref{thm:lcd} answers the following proposal. For a representative $T$ of
+rate $\mu_T$ and a candidate $l$: (i) check that every logical load of the class,
+divided by the per-tree rate $\mu_T/l$, is an integer; (ii) check whether $l$
+trees can be packed into these integer loads; and binary-search the least $l$
+passing both. The saturation claim is right: $l$ packed trees use all
+$l(n-1)$ units of load, so they cover it exactly (part (b)). Check (ii) never
+fails once (i) holds (part (b)), so it can be dropped. The values of $l$ that
+pass are exactly the multiples of $D_T$ (part (a)), which is not monotone in
+$l$: with $D_T=4$, the values $4,8,12$ pass and $5,6,7$ fail, and a binary search
+on $[1,12]$ tests $6$, $9$, $11$ and returns $12$. No search is needed, because
+the least value that passes is $D_T$ itself. As the proposal argued, some $l$
+always passes, namely $|H\cdot T|$ (the class itself), and $D_T$ divides it
+(part (c)). Only the logical-link classes are needed, and they must be those of
+the group whose link classes define $\mathrm{RLP}_H$: spreading counts over
+coarser sets can leave the spanning-tree polytope or overload single links (the
+analogue of Proposition~\ref{prop:classes-match}).
+\end{remark}
+
+\begin{remark}[Examples]\label{rem:lcd-examples}
+$D_T$ is often far below $|H\cdot T|$, and it depends on the group.
+(i) On a single switch with $H=S_n$ all rank pairs form one class, so every tree
+has $y^T=\frac2n$ on every pair and $D_T=n/\gcd(n,2)$, while $|H\cdot T|$ is $n$
+for a star and $n!/2$ for a Hamiltonian path ($D_T=4$ against $20160$ for $n=8$).
+(ii) If $H$ is regular on the ranks, $D_T$ divides $|H\cdot T|$, which divides
+$n$. On the $k\times k$ torus ($k\ge3$) under the translations every spanning tree
+has $D_T=k^2$: the horizontal and the vertical links form two classes of size
+$k^2$, and since $\nu_{\mathrm h}+\nu_{\mathrm v}=k^2-1$ is prime to $k$, no prime
+dividing $k$ divides both counts. Write the ranks of the $4$-ary fat-tree
+($n=16$) as digit vectors $(d_1,d_2,d_3)\in\mathbb Z_2\times\mathbb Z_2\times\mathbb Z_4$
+(host within its edge switch, edge switch within its pod, pod), let $H$ be the
+digit shifts, and let $T^\star$ be the hierarchical tree that joins every rank to
+the rank with its lowest nonzero digit set to $0$ (a star inside every unit). Its
+links of levels $1,2,3$ have $y^{T^\star}=1,\frac12,\frac18$, so
+$D_{T^\star}=8$, and every spanning tree of the support has a link of level $3$,
+so $\omega_{T^\star}=\frac18$ in Proposition~\ref{prop:lcd-distinct}(d); the same
+holds on leaf--spine with $4$ leaves of $4$ hosts ($y^{T^\star}=\frac12,\frac18$).
+If $T^\star$ satisfies the certificate of Theorem~\ref{thm:tiered-closed}(a), then
+$8$ symmetric pairs (Proposition~\ref{prop:lcd-ps}(c)) instantiated once each
+deliver $\mathrm{OPT}$ under tree-coupled max-min fairness (as in
+Theorem~\ref{thm:lcd}(e)) instead of the $16$ shifted pairs, and no exact cover by
+trees or symmetric pairs has fewer.
+(iii) A larger group can raise $D_T$. Under the full symmetry group of the torus
+all $2k^2$ links form one class with $\nu=k^2-1$, so every spanning tree has
+$D_T=2k^2/\gcd(k^2-1,2)$: $k^2$ for odd $k$, but $2k^2$ for even $k$ ($32$ instead
+of $16$ on the $4\times4$ torus). The binomial tree of the $3$-cube has $D_T=4$
+under the translations and $12$ under the full group. In the tiered setting, let
+$s_j=|B_j|$ and suppose $H$ permutes the level-$(j-1)$ units inside every
+level-$j$ unit arbitrarily, at every level (the full wreath product, which the
+fat-tree and leaf--spine networks have). Then the pairs of level $j$ form one
+class, of size $ns_{j-1}(k_j-1)/2$, and a hierarchical tree has $q_j(k_j-1)$ of
+them, so $y^T=2/(s_{j-1}s_j)$ on level $j$. The reduced denominators divide the
+one of level $L$, so $D_T=n^2/(2k_L)$ when some $k_j$ is even, and
+$\omega_T=2k_L/n^2$ because every spanning tree has a link of level $L$: no exact
+cover with any rates has fewer than $D_T$ trees. This is $32$ on both networks of
+(ii), $9>n$ for $(k_1,k_2)=(3,2)$, and $128>n$ for $(k_1,k_2,k_3)=(4,2,4)$
+($n=32$).
+(iv) The optimum in the proof of Theorem~\ref{thm:coset-lb}(a) is the $H'$-class of
+a tree $T_0$ made of a spanning tree inside each coset and $p-1$ crossing links;
+$y^{T_0}$ is $2p/n^2$ on the crossing links and $2p/n$ on the links inside cosets.
+Writing $n=pm$, these are $2/(pm^2)$ and $2/m$, so $D_{T_0}=n^2/(2p)$ when $n$ is
+even (then $p=2$) and $n^2/p$ when $n$ is odd. For even $n$, LCD repacking therefore
+covers this optimum with exactly $n^2/4$ trees, or symmetric pairs
+(Proposition~\ref{prop:lcd-ps}(c)), so the bound $n^2/(2p)$ of
+Theorem~\ref{thm:coset-lb}(b) is attained; here $\omega_{T_0}=4/n^2$, since every
+spanning tree has a crossing link. For odd $n$ it uses $n^2/p$, twice the bound.
+\end{remark}
+
+\setcounter{theorem}{54}\begin{proposition}[T55. Copies versus distinct trees]\label{prop:lcd-distinct}
+An equal-rate cover may repeat trees; merging the repeats leaves at most $D_T$
+distinct trees, with rates in $\frac{\mu_T}{D_T}\mathbb Z$.
+(a) Some equal-rate cover by $D_T$ trees has at most $\min(D_T,L_T)$ distinct
+trees.
+(b) $D_T$ can be exponentially larger than the number of distinct trees needed.
+Let ranks $u_0,\dots,u_k$ form a chain in which $u_{i-1}$ and $u_i$ are joined
+through $p_i$ switches (each linked to both, capacity $C$), with
+$p_1,\dots,p_k$ distinct primes, and let $H=\mathbb Z_{p_1}\times\dots\times
+\mathbb Z_{p_k}$ rotate the switches of each bundle. The path
+$T^\star=u_0\text{--}u_1\text{--}\cdots\text{--}u_k$, routed through the first
+switch of each bundle in both directions, is an optimal single representative,
+$D_{T^\star}=\prod_ip_i=|H\cdot T^\star|$, and an equal-rate cover by
+$D_{T^\star}$ trees with at most $1+\sum_i(p_i-1)$ distinct trees exists.
+(c) On a single switch with $n=5$ and $H=S_5$, $D_T=5$ for every tree $T$; the
+cover $T_1,T_1,T_2,T_3,T_4$ with $T_1=\{01,03,14,24\}$, $T_2=\{02,04,12,23\}$,
+$T_3=\{02,12,13,34\}$, $T_4=\{04,13,23,34\}$ has $4$ distinct trees, and no exact
+cover with any rates has fewer.
+(d) Let $\omega_T$ be the largest value of $\min_{\rho\in S}y^T_\rho$ over the
+spanning trees $S$ made of routed logical links with $y^T_\rho>0$ (a maximum
+spanning tree attains it). Every exact cover of $y^T$, with any rates, has at
+least $1/\omega_T$ distinct trees. So $D_T$ is the least number of distinct trees
+of any exact cover when $D_T\omega_T=1$: on a single switch with $H=S_n$ and $n$
+even ($D_T=n/2$); on the $d$-cube under the translations, for the binomial tree
+and for the Gray-code path ($D_T=2^{d-1}$); for the hierarchical trees of
+Remark~\ref{rem:lcd-examples}(ii),(iii); and for the optimum of
+Theorem~\ref{thm:coset-lb}(a) with $n$ even ($D_T=n^2/4$,
+Remark~\ref{rem:lcd-examples}(iv)). It is also the least number for the
+Hamiltonian path under $H=\mathbb Z_n$ ($D_T=n$), although there $1/\omega_T<2$.
+\end{proposition}
+\begin{proof}
+(a) Gijswijt and Regts (arXiv:1004.4552) show that matroid base polytopes have the
+integer Carath\'eodory property: every integer point of $kP$ is $\sum_in_ix_i$ with
+affinely independent integer points $x_i\in P$ and integers $n_i\ge1$,
+$\sum_in_i=k$. Apply this to the spanning-tree polytope $P$ of the graph of routed
+logical links with $y^T_\rho>0$ (the base polytope of its graphic matroid), with
+$k=D_T$ and the point $D_Ty^T\in D_TP$ (proof of Theorem~\ref{thm:lcd}, (i)). The
+$x_i$ are spanning trees; there are at most $\dim P+1\le L_T$ of them, and at most
+$\sum_in_i=D_T$.
+
+(b) Every spanning tree crosses each of the $k$ cuts between
+$\{u_0,\dots,u_{i-1}\}$ and the rest, and a routed logical link crossing cut $i$
+goes through a switch of bundle $i$ in each direction, so it loads each of the four
+link classes of bundle $i$ (into a switch from $u_{i-1}$, out of a switch to
+$u_i$, and the reverses) by at least $1$. $T^\star$ crosses each cut once and
+attains these minima, so it is optimal by Theorem~\ref{thm:simul}. Its class
+consists of the $\prod_ip_i$ paths that choose one switch per bundle; each routed
+logical link of bundle $i$ through a single switch lies in a class of size $p_i$
+with $\nu=1$, so $y=1/p_i$ there and $D_{T^\star}=\prod_ip_i$. For the small
+cover, cut $[0,1)$ at the points $j/p_i$ ($1\le j<p_i$, all $i$) into at most
+$1+\sum_i(p_i-1)$ intervals. For an interval $I$ let $T_I$ route bundle $i$
+through switch $\lfloor p_it\rfloor$, $t\in I$ (constant on $I$), and give it rate
+$|I|$. Switch $j$ of bundle $i$ is used by the intervals inside
+$[j/p_i,(j+1)/p_i)$, of total length $1/p_i$. All lengths are multiples of
+$1/\prod_ip_i$, so this is an equal-rate cover by $D_{T^\star}$ trees with
+repetitions.
+
+(c) There is one logical-link class (all $10$ pairs) and $\nu=4$, so $y=2/5$ on
+every pair and $D_T=5$. With rates $\frac25,\frac15,\frac15,\frac15$ every pair
+lies in trees of total rate $\frac25$ (direct check). Fewer than $4$ trees cannot
+work: two trees have $8<10$ link slots, and three have $12$, so at most two pairs
+lie in two of them; then each of the three has a pair lying in it alone, whose load
+$\frac25$ is its rate, and the rates add up to $\frac65$ instead of
+$\sum_\rho y_\rho/(n-1)=1$.
+
+(d) If $\sum_iw_i\mathbf 1_{T_i}=y^T$ with all $w_i>0$, every $T_i$ is a spanning
+tree made of links with $y^T_\rho>0$, so $w_i\le\min_{\rho\in T_i}y^T_\rho\le\omega_T$,
+while $(n-1)\sum_iw_i=\sum_\rho y^T_\rho=n-1$; so there are at least $1/\omega_T$
+trees. On a single switch with $S_n$, $y^T=2/n$ on every pair. On the $d$-cube the
+link classes of the translations are the $d$ directions, of $2^{d-1}$ links each.
+Both trees have $2^{d-1-b}$ links in direction $b$ (the binomial tree joins each
+$x\ne0$ to $x$ with its lowest set bit cleared, and step $i$ of the Gray-code path
+flips the lowest set bit of $i$), so $y^T=2^{-b}$ in direction $b$ and
+$D_T=2^{d-1}$; every spanning tree has a link in direction $d-1$, so
+$\omega_T=2^{1-d}$. For the Hamiltonian path, $y^T=(n-1)/n$ on the $n$ cycle links,
+so $D_T=n$, and Proposition~\ref{prop:repack-lb}(c) gives at least $n$ trees.
+\end{proof}
+
+\begin{remark}[Fewer distinct trees by peeling]\label{rem:lcd-peel}
+A packing algorithm returns some cover by $D_T$ trees, not necessarily one with
+few distinct trees. A simple refinement: in the current multigraph $M$, with $l$
+trees still to place, take a spanning tree $S$ of maximum bottleneck multiplicity
+and the largest $t$ such that $M-t\mathbf 1_S$ still contains $l-t$ edge-disjoint
+spanning trees; record $S$ with rate $t\mu_T/D_T$ and repeat until $l=0$. The test
+is monotone in $t$ (if $t$ passes, so does $t-1$: add $S$ back), so here binary
+search is valid. On the examples it gave $4$ distinct trees for $n=5$ (optimal by
+(c)), $6$ instead of $9$ for the comb on the $3\times3$ torus under translations
+(optimal by an exact MILP), $5$ instead of $7$ for $n=7$ under $S_7$, and $13$ for
+the chain with $p=2,3,5,7$ ($D_{T^\star}=210$). This is a heuristic: I have no
+bound for it beyond Proposition~\ref{prop:lcd-distinct}(a).
+\end{remark}
+
+\setcounter{theorem}{55}\begin{proposition}[T56. LCD repacking under packet spraying]\label{prop:lcd-ps}
+PS model. For a pair $P=(R,D)$ (in- and out-arborescence with a common root) and
+an ordered rank pair $a$, let $y^{\mathrm{in}}_a=\nu^{\mathrm{in}}_{c(a)}(P)/|c(a)|$
+and $y^{\mathrm{out}}_a=\nu^{\mathrm{out}}_{c(a)}(P)/|c(a)|$, where
+$\nu^{\mathrm{in}}_c(P)$ and $\nu^{\mathrm{out}}_c(P)$ count the arcs of $R$,
+resp.\ $D$, in the class $c$ of ordered rank pairs; $y^P=y^{\mathrm{in}}+y^{\mathrm{out}}$
+is the logical load of the class of $P$ per unit rate. Let $D_P$ be the least
+common denominator of the values of $y^P$, and $D^\pm_P$ that of the values of
+$y^{\mathrm{in}}$ and $y^{\mathrm{out}}$ together; then
+$D_P\mid D^\pm_P\mid|H\cdot P|$.
+(a) Every equal-rate cover of the class of $P$ by $l$ pairs has $D_P\mid l$.
+(b) There is an equal-rate cover by $D^\pm_P$ pairs whose in-arborescences cover
+$D^\pm_Py^{\mathrm{in}}$ and whose out-arborescences cover $D^\pm_Py^{\mathrm{out}}$;
+it is found by packing arborescences, and every equal-rate cover that splits the
+load this way has $D^\pm_P\mid l$.
+(c) If $y^P$ is direction-symmetric ($y^P_{(u,v)}=y^P_{(v,u)}$), for example when
+both arborescences of $P$ lie on the same tree (the oracle's output under property
+(R), Theorem~\ref{thm:tiered-oracle}), there is an equal-rate cover by $D_P$
+symmetric pairs $P(T_j)=(T_j,T_j)$.
+\end{proposition}
+\begin{proof}
+As in Theorem~\ref{thm:lcd}, $y^{\mathrm{in}}$ and $y^{\mathrm{out}}$ are the
+averages of $\mathbf 1_{R'}$ and $\mathbf 1_{D'}$ over the members $(R',D')$ of the
+class. So $|H\cdot P|\,y^{\mathrm{in}}$ and $|H\cdot P|\,y^{\mathrm{out}}$ are
+integral, which gives $D^\pm_P\mid|H\cdot P|$; the denominators of $y^P$ divide
+$D^\pm_P$; and (a) is proved as Theorem~\ref{thm:lcd}(a).
+
+(b) Let $k=D^\pm_P$ and let $\varrho(v)$ be the fraction of the class rooted at
+$v$. Every out-arborescence enters each non-root vertex once, so
+$\varrho(v)=1-y^{\mathrm{out}}(\delta^{\mathrm{in}}(v))$ and $k\varrho$ is
+integral. Edmonds' branching theorem: a multi-digraph contains $k$ arc-disjoint
+spanning out-arborescences with prescribed roots $r_1,\dots,r_k$ if and only if
+every nonempty $X\subseteq R$ is entered by at least $|\{j:r_j\notin X\}|$ arcs.
+Take $ky^{\mathrm{out}}_a$ copies of each arc $a$ and the roots $v$, each $k\varrho(v)$
+times. Every out-arborescence of the class whose root is outside $X$ enters $X$, so
+$y^{\mathrm{out}}(\delta^{\mathrm{in}}(X))\ge\varrho(R\setminus X)$, and the
+condition follows by multiplying with $k$. The $k$ arborescences have $k(n-1)$
+arcs, which are all of them. Reversing all arcs gives $k$ in-arborescences
+covering $ky^{\mathrm{in}}$ with the same roots
+($\varrho(v)=1-y^{\mathrm{in}}(\delta^{\mathrm{out}}(v))$). Pair them root by
+root. The divisibility is (a) applied to each half.
+
+(c) Let $\bar y_{\{u,v\}}=y^P_{(u,v)}=y^P_{(v,u)}$. It is the class average of
+$\frac12(\mathbf 1_{\bar R'}+\mathbf 1_{\bar D'})$, $\bar R',\bar D'$ the spanning
+trees underlying $R',D'$, so $2|H\cdot P|\,\bar y$ is the sum of the
+$2|H\cdot P|$ spanning trees $\bar R',\bar D'$ over the class, the entries of
+$\bar y$ sum to $n-1$, and $D_P\bar y$ is integral. The proof of
+Theorem~\ref{thm:lcd}(b), started from these $l'=2|H\cdot P|$ trees, gives $D_P$
+spanning trees $T_j$ with $\sum_j\mathbf 1_{T_j}=D_P\bar y$, and
+$\sum_j\mathbf 1_{P(T_j)}=D_Py^P$ because $P(T_j)$ uses each link of $T_j$ once
+in each direction.
+\end{proof}
+
+\setcounter{theorem}{56}\begin{proposition}[T57. Splitting a load into pairs]\label{prop:pair-split}
+PS model. Let $z\ge0$ be an integer load on the ordered rank pairs, $l\ge1$, and
+write $z^{\mathrm{in}}(v)$, $z^{\mathrm{out}}(v)$ for the load entering and
+leaving rank $v$.
+(a) \emph{Undirected form.} $z$ is the load of $l$ pairs if and only if its arc
+copies split into two parts $F$ and $B$ such that the undirected multigraphs
+underlying $F$ and $B$ are each the union of $l$ edge-disjoint spanning trees, and
+every rank $v$ has $F^{\mathrm{in}}(v)\le l$ and $\deg_F(v)=z^{\mathrm{out}}(v)$,
+where $\deg_F(v)$ counts the arcs of $F$ at $v$ in either direction. Then $F$ is
+the union of the out-arborescences, $B$ that of the in-arborescences, and
+$l-F^{\mathrm{in}}(v)$ of the pairs are rooted at $v$. Without the conditions at
+the ranks only an undirected question remains: whether the multigraph underlying
+$z$, which has $2l(n-1)$ edges, is the union of $2l$ edge-disjoint spanning trees
+(Nash-Williams--Tutte; matroid partition decides it).
+(b) \emph{$D_P$ is not always enough.} Take $n=6$ ranks $a,a',b,b',c,c'$,
+$H=\{1,h\}$ with $h$ exchanging $a\leftrightarrow a'$, $b\leftrightarrow b'$,
+$c\leftrightarrow c'$, and the pair $P=(R,D)$ rooted at $c$ with
+$R=\{ab,a'b,bc,b'a',c'a'\}$ and $D=\{ca,ab,ab',b'a',b'c'\}$ (the arc $uv$ goes
+from $u$ to $v$). Then $y^P$ is the $0/1$ vector of the ten arcs
+$ab,ab',a'b,a'b',ba,bc,b'a',b'c',ca,c'a'$, so $D_P=1$ and $D^\pm_P=2$, but an
+equal-rate cover of the class of $P$ by $l$ pairs exists if and only if $l$ is
+even. The multigraph underlying $y^P$ is two edge-disjoint spanning trees, so for
+odd $l$ it is the conditions at the ranks in (a) that fail. In general the fewest
+equal-rate pairs is the least multiple $l$ of $D_P$ for which $ly^P$ is the load
+of $l$ pairs, and it is at most $D^\pm_P$.
+(c) \emph{Hardness.} Deciding whether a $0/1$ load with $2(n-1)$ arcs is the load
+of one pair is NP-hard (under polynomial-time Turing reductions).
+\end{proposition}
+\begin{proof}
+(a) If $z$ is the load of $l$ pairs, let $F$ be the union of the
+out-arborescences, $B$ that of the in-arborescences, and $\rho(v)$ the number of
+pairs rooted at $v$. Every out-arborescence enters each non-root rank once and
+every in-arborescence leaves it once, so
+$F^{\mathrm{in}}(v)=B^{\mathrm{out}}(v)=l-\rho(v)\le l$ and
+$\deg_F(v)=F^{\mathrm{out}}(v)+B^{\mathrm{out}}(v)=z^{\mathrm{out}}(v)$.
+Conversely let $\rho(v)=l-F^{\mathrm{in}}(v)\ge0$; then $\sum_v\rho(v)=l$
+because $F$ has $l(n-1)$ arcs. For nonempty $X\subseteq R$, $F^{\mathrm{in}}(X)$
+is the number of arcs of $F$ inside $X$ plus $F(\delta^{\mathrm{in}}(X))$, so
+Edmonds' condition $F(\delta^{\mathrm{in}}(X))\ge\rho(R\setminus X)=l-\rho(X)$
+(proof of Proposition~\ref{prop:lcd-ps}(b)) says exactly that at most $l(|X|-1)$
+arcs of $F$ lie inside $X$, which holds because each of the $l$ spanning trees
+has at most $|X|-1$ edges inside $X$. Hence $F$ is the union of $l$
+out-arborescences with roots $\rho$. The degree condition gives
+$B^{\mathrm{out}}(v)=z^{\mathrm{out}}(v)-F^{\mathrm{out}}(v)=F^{\mathrm{in}}(v)=l-\rho(v)$,
+and the same argument on the reversed arcs of $B$ makes $B$ the union of $l$
+in-arborescences with roots $\rho$; pair them root by root. Without the
+conditions at the ranks, a split exists if and only if the multigraph underlying
+$z$ is the union of $2l$ edge-disjoint spanning trees.
+
+(b) The pair $hP$ is rooted at $c'$, with $hR=\{a'b',ab',b'c',ba,ca\}$ and
+$hD=\{c'a',a'b',a'b,ba,bc\}$. Each of the ten arcs lies in exactly two of
+$R,D,hR,hD$, and $R\cap hR=\emptyset$, so $y^P=\frac12(\mathbf 1_P+\mathbf 1_{hP})$
+is the stated $0/1$ vector and $y^{\mathrm{in}}$ takes the value $\frac12$. Take
+an equal-rate cover by $l$ pairs, so that the pairs have total load $ly^P$, and let
+$\rho(v)$ be the number of them rooted at $v$. At each rank $v$ the
+in-arborescences use $l-\rho(v)$ arcs leaving $v$, and the out-arborescences
+$l-\rho(v)$ arcs entering $v$. The only arc leaving $c$ is $ca$ and the only one
+entering $c$ is $bc$, so the out-arborescences use $ca$ exactly $\rho(c)$ times
+and the in-arborescences use $bc$ exactly $\rho(c)$ times. The arcs entering $a$
+are $ba$ and $ca$, so the out-arborescences use $ba$ exactly $l-\rho(a)-\rho(c)$
+times and the in-arborescences $\rho(a)+\rho(c)$ times. The arcs leaving $b$ are
+$ba$ and $bc$, so $\rho(a)+2\rho(c)=l-\rho(b)$. The same argument at $c',a',b'$
+(the load is invariant under $h$) gives $\rho(a')+2\rho(c')=l-\rho(b')$. Adding
+the two and subtracting $\sum_v\rho(v)=l$ gives $\rho(c)+\rho(c')=l$, so
+$\rho(a)=\rho(a')=\rho(b)=\rho(b')=0$ and $l=2\rho(c)$ is even. Conversely, for
+even $l$ the pairs $P$ and $hP$, each taken $l/2$ times, form a cover. The
+multigraph underlying $y^P$ is the union of the spanning trees
+$\{ab,ab',a'b',bc,b'c'\}$ and $\{ba,a'b,b'a',ca,c'a'\}$. The last statement
+follows from Proposition~\ref{prop:lcd-ps}(a) and~(b).
+
+(c) Bang-Jensen and Simonsen (arXiv:1203.4705, Theorem~3.1) prove that it is
+NP-complete to decide whether a digraph with all in- and out-degrees $2$ has an
+out-branching and an in-branching, both rooted at one given vertex $r$, that share
+no arc. Such branchings use $2n-2$ of the $2n$ arcs, so trying the $O(n^2)$
+choices of the two unused arcs reduces this to deciding whether a $0/1$ load with
+$2n-2$ arcs is the load of one pair rooted at $r$. To free the root, add ranks
+$w_1,w_2$ and arcs $rw_1,w_1w_2,w_2r,w_2w_1$. A pair with the new load is rooted
+at $w_1$ or $w_2$: otherwise $w_1$ needs its only outgoing arc $w_1w_2$ in the
+in-arborescence and $w_2$ needs the same arc, its only incoming one, in the
+out-arborescence. With root $w_1$, the arcs at $w_1$ put $rw_1,w_2w_1$ into the
+in-arborescence and $w_1w_2$ into the out-arborescence, and then $w_2r$ goes to
+the out-arborescence ($w_2$ already leaves through $w_2w_1$); with root $w_2$, the
+arcs at $w_2$ put $w_2r,w_2w_1$ into the out-arborescence and $w_1w_2$ into the
+in-arborescence, and then $rw_1$ goes to the in-arborescence ($w_1$ is already
+entered through $w_2w_1$). Either way $r$ leaves through $rw_1$ in the in-arborescence and
+is entered through $w_2r$ in the out-arborescence, so the old arcs form a pair
+rooted at $r$; conversely such a pair, with $rw_1,w_2w_1$ added to its
+in-arborescence and $w_1w_2,w_2r$ to its out-arborescence, is a pair rooted at
+$w_1$.
+\end{proof}
+
+\setcounter{theorem}{57}\begin{proposition}[T58. $D_P$ is not enough under regular symmetry]\label{prop:regular-gap}
+PS model. Let $H$ act regularly on the $n$ ranks, and name the ranks by the
+elements of $H$ (as after Theorem~\ref{thm:regular}), so that $h\in H$ acts by
+$u\mapsto hu$. The class of the ordered rank pair $(u,v)$ is then determined by
+$u^{-1}v$: the classes are $C_g=\{(u,ug):u\in H\}$ for $g\ne1$, each with $n$
+members. Suppose that $4\mid n$ and that $H$ is generated by an involution $a$ and
+an element $b$ of odd order. Call the sets $\{u,ua\}$ \emph{rungs}.
+(a) There are pairs $P=(R,D)$ in which $R$ and $D$ each consist of $n/2$ arcs of
+$C_a$ and $n/2-1$ arcs of $C_b$. Every such pair has $y^P=1$ on $C_a$ and
+$y^P=(n-2)/n$ on $C_b$, so $D_P=n/2$ and $D^\pm_P=n$.
+(b) Every equal-rate cover of the class of such a pair has a multiple of $n$ pairs,
+so the fewest is $D^\pm_P=n$, twice $D_P$.
+The smallest case is $H=A_4$ on $n=12$ ranks, with $a=(12)(34)$ and $b=(123)$:
+$D_P=6$, but $12$ pairs are needed. So $D_P$ is not enough for every regular,
+hence not for every transitive, rank symmetry, which P10 asked. $S_4$ on $24$
+ranks, with $a=(12)$ and $b=(234)$, is another case. No commutative $H$
+qualifies: there an involution and an element of odd order $k$ generate
+$\mathbb Z_2\times\mathbb Z_k$, whose order $2k$ is not divisible by $4$.
+\end{proposition}
+\begin{proof}
+(a) Consider the digraph on the rungs with an arc from the rung of $x$ to the
+rung of $xb$ for every rank $x$. It is strongly connected, because every rank is
+$x$ times a word in $a$ and $b$, multiplying by $a$ stays in the rung and
+multiplying by $b$ follows an arc. Take a spanning in-arborescence of it rooted
+at the rung of a rank $r$. In every other rung let $x$ be the rank whose arc it
+uses, let $x$ point to $xb$ (class $b$) and $xa$ point to $x$ (class $a$, since
+$(xa)^{-1}x=a$), and let $ra$ point to $r$. Every rank then reaches $r$, so this
+is an in-arborescence $R$ rooted at $r$ with one arc of class $a$ in each of the
+$n/2$ rungs and $n/2-1$ arcs of class $b$. Likewise a spanning out-arborescence
+of the rung digraph rooted at the rung of $r$ gives, in every other rung, the
+rank $y$ that its arc enters; let $yb^{-1}$ point to $y$, $y$ point to $ya$, and
+$r$ point to $ra$; this is an out-arborescence $D$ rooted at $r$ with the same
+counts. For any such pair, $C_a$ holds $n$ of its arcs and $C_b$ holds $n-2$, so
+$y^P$ is $1$ on $C_a$ and $(n-2)/n$ on $C_b$, and $D_P=n/2$ because
+$\gcd(n-2,n)=2$. On $C_b$, $y^{\mathrm{in}}=(n/2-1)/n$ in lowest terms, since
+$n/2-1$ is odd and $\gcd(n/2-1,n)$ divides $\gcd(n/2-1,2)=1$; so $D^\pm_P=n$.
+
+(b) Take an equal-rate cover by $l$ pairs. By Proposition~\ref{prop:lcd-ps}(a),
+$l=jn/2$ for an integer $j$, and the pairs have total load $ly^P$: $l$ on every
+arc of $C_a$, $j(n/2-1)$ on every arc of $C_b$, and nothing elsewhere. In an
+in-arborescence using only arcs of $C_a$ and $C_b$, the two ranks of a rung not
+containing the root cannot both leave by their arcs of class $a$, which form a
+$2$-cycle, so one of them leaves by its arc of class $b$; in an out-arborescence,
+likewise, one of them is entered by its arc of class $b$. So each of the $2l$
+arborescences has at least $n/2-1$ arcs of class $b$, while these arcs carry the
+total load $n\cdot j(n/2-1)=2l(n/2-1)$. Hence each has exactly $n/2-1$: an
+in-arborescence rooted at $r$ has in every other rung exactly one rank $x$ (its
+\emph{exit}) leaving by class $b$, the partner $xa$ points to $x$, and $ra$ points
+to $r$; an out-arborescence rooted at $r$ has in every other rung exactly one rank
+$y$ (its \emph{entry}) entered by class $b$, $y$ points to $ya$, and $r$ points to
+$ra$. Let $\rho(x)$, $\beta(x)$ and $\varepsilon(x)$ be the numbers of pairs of the
+cover rooted at $x$, of its in-arborescences with exit $x$, and of its
+out-arborescences with entry $x$. For a rung $\{x,x'\}$,
+$\beta(x)+\beta(x')=l-\rho(x)-\rho(x')$, since every in-arborescence not rooted in
+the rung has one exit there. The arc $(x,x')$ of class $a$ is used by the
+in-arborescences rooted at $x'$ or with exit $x'$, and by the out-arborescences
+rooted at $x$ or with entry $x$, so $\rho(x')+\beta(x')+\rho(x)+\varepsilon(x)=l$;
+therefore $\varepsilon(x)=\beta(x)$ at every rank. The arc $(x,xb)$ of class $b$
+is used by the in-arborescences with exit $x$ and the out-arborescences with entry
+$xb$, so $\beta(x)+\beta(xb)=j(n/2-1)$. Along $x,xb,xb^2,\dots$ the value of
+$\beta$ therefore alternates between $\beta(x)$ and $j(n/2-1)-\beta(x)$, and since
+the order of $b$ is odd, returning to $x$ gives $2\beta(x)=j(n/2-1)$. As $n/2-1$ is
+odd, $j$ is even, that is, $n\mid l$. Conversely the $n$ members of the class form
+a cover (Proposition~\ref{prop:lcd-ps}(b)). Finally, $(12)(34)$ and $(123)$
+generate $A_4$, and $(12)$ and $(234)$ generate $S_4$.
+\end{proof}
+
+\section{Several symmetric AllReduce sets}\label{sec:multi}
+
+Several AllReduce collectives often run at once, for example one per rail
+(data-parallel groups) or one per server. Let $R_1,\dots,R_K\subseteq V$
+($K\ge2$) be their rank sets, which may overlap; each set reduces its own data.
+A column is now a pair $(i,T)$ of an index $i$ and a routed tree $T$ on $R_i$ (in
+PS, a pair on $R_i$), with $A_{e,(i,T)}=A_{e,T}$. A packing $\lambda\ge0$ is
+feasible if $\sum_{(i,T)}A_{e,T}\lambda_{(i,T)}\le C_e$ for every link $e$, and it
+gives set $i$ the throughput $\lambda_i=\sum_T\lambda_{(i,T)}$. Let
+$\mathrm{OPT}_{\mathrm{sum}}=\max\sum_i\lambda_i$ (the total) and
+$\mathrm{OPT}_{\min}=\max\min_i\lambda_i$ (the slowest set), both over feasible
+packings.
+
+\emph{Symmetry.} $H$ is now a group of automorphisms (Definition~\ref{def:aut}
+with $R=\bigcup_iR_i$) that also acts on the indices, $i\mapsto h\cdot i$, with
+$h(R_i)=R_{h\cdot i}$; when the sets are distinct this action is determined by
+$h$. It acts on columns by $h(i,T)=(h\cdot i,hT)$, and
+Lemma~\ref{lem:invariance} gives $A_{he,h(i,T)}=A_{e,(i,T)}$. The sets are
+\emph{symmetric} if $H$ is transitive on the indices: every set is mapped onto
+every other set by some symmetry. Then $H_1=\{h\in H:h\cdot1=1\}$, the
+symmetries that map $R_1$ to itself, has $|H|/|H_1|=K$ (orbit--stabilizer) and
+acts on the routed trees and the logical links of $R_1$; $\mathcal L_{H_1}$ is
+the set of classes of routed logical links of $R_1$ under $H_1$. Since each set
+reduces its own data, the logical load of a packing is now indexed by the pairs
+$(i,\rho)$ of an index and a routed logical link $\rho$ on $R_i$: two sets that
+share a logical link have separate loads on it. An \emph{equal-rate cover} of a
+class of columns by $l$ columns is defined as before Theorem~\ref{thm:lcd}, with
+these pairs in place of the routed logical links.
+
+\setcounter{theorem}{59}\begin{theorem}[T60. Symmetric sets: one optimum for every objective]\label{thm:multi-obj}
+Let the sets be symmetric.
+(a) For every feasible $\lambda$, $\bar\lambda=\frac1{|H|}\sum_{h\in H}h\lambda$ is
+feasible, $H$-invariant, has the same total, and gives every set exactly
+$\frac1K\sum_i\lambda_i$.
+(b) $\mathrm{OPT}_{\min}=\mathrm{OPT}_{\mathrm{sum}}/K$. Every packing that
+maximizes the slowest set also maximizes the total and gives every set
+$\mathrm{OPT}_{\mathrm{sum}}/K$; for every packing $\lambda$ that maximizes the
+total, $\bar\lambda$ maximizes the slowest set. (A total-maximizing packing itself
+need not be fair.)
+(c) More generally, let $f:\mathbb R^K_{\ge0}\to\mathbb R\cup\{-\infty\}$ be
+concave, nondecreasing in every coordinate, and invariant under the permutations
+of the indices induced by $H$. Then the largest value of
+$f(\lambda_1,\dots,\lambda_K)$ over feasible packings is
+$f(\mathrm{OPT}_{\mathrm{sum}}/K,\dots,\mathrm{OPT}_{\mathrm{sum}}/K)$, attained by
+$\bar\lambda$ for every total-maximizing $\lambda$. Examples: the total, the
+slowest set, $\sum_i\log\lambda_i$, and, for equal data $B$ per set and an
+allocation that does not change with time, the completion time of the slowest
+set, $\max_iB/\lambda_i$, and the total completion time, $\sum_iB/\lambda_i$
+(both minimized, that is, their negatives maximized).
+(d) Among allocations that change with time, the slowest set still finishes no
+earlier than $B/\mathrm{OPT}_{\min}$, which $\bar\lambda$ attains. The total
+completion time can be smaller than $KB/\mathrm{OPT}_{\min}$: if one set alone
+reaches $\mathrm{OPT}_{\mathrm{sum}}$, running the sets one after another gives
+$\frac{K(K+1)}2B/\mathrm{OPT}_{\mathrm{sum}}<K^2B/\mathrm{OPT}_{\mathrm{sum}}=KB/\mathrm{OPT}_{\min}$.
+\end{theorem}
+\begin{proof}
+(a) By Lemma~\ref{lem:invariance} every $h\lambda$ is feasible with the same
+total, and the feasible set is convex. In $h\lambda$, set $j$ receives what set
+$h^{-1}\cdot j$ receives in $\lambda$. As $h$ runs over $H$, $h^{-1}\cdot j$ takes
+every index exactly $|H|/K$ times (orbit--stabilizer), so
+$\bar\lambda_j=\frac1K\sum_i\lambda_i$. Invariance is as in
+Corollary~\ref{cor:sym-opt}.
+
+(b) Every feasible $\lambda$ has
+$\min_i\lambda_i\le\frac1K\sum_i\lambda_i\le\mathrm{OPT}_{\mathrm{sum}}/K$, and by
+(a) $\bar\lambda$ attains this when $\lambda$ maximizes the total. If $\lambda$
+maximizes the slowest set, then
+$\sum_i\lambda_i\ge K\,\mathrm{OPT}_{\min}=\mathrm{OPT}_{\mathrm{sum}}$, so it
+maximizes the total; every $\lambda_i\ge\mathrm{OPT}_{\mathrm{sum}}/K$ while they
+add up to at most $\mathrm{OPT}_{\mathrm{sum}}$, so all are equal.
+
+(c) Write $\pi_h$ for the permutation of coordinates induced by $h$. The
+throughput vector of $\bar\lambda$ is $\frac1{|H|}\sum_h\pi_h(\lambda_1,\dots,\lambda_K)$,
+so by concavity and invariance
+$f(\bar\lambda)\ge\frac1{|H|}\sum_hf(\pi_h\lambda)=f(\lambda)$. By (a) every
+coordinate of $\bar\lambda$ is $\frac1K\sum_i\lambda_i\le\mathrm{OPT}_{\mathrm{sum}}/K$,
+and $f$ is nondecreasing, so
+$f(\lambda)\le f(\mathrm{OPT}_{\mathrm{sum}}/K,\dots,\mathrm{OPT}_{\mathrm{sum}}/K)$,
+with equality for $\bar\lambda$ when $\lambda$ maximizes the total. The examples
+are concave because $\lambda\mapsto B/\lambda$ is convex for $\lambda>0$ and a
+maximum or a sum of convex functions is convex.
+
+(d) If every set finishes by time $\tau$, the average of the allocation over
+$[0,\tau]$ is a feasible packing (convexity) in which every set gets at least
+$B/\tau$, so $B/\tau\le\mathrm{OPT}_{\min}$. If set $1$ alone reaches
+$\mathrm{OPT}_{\mathrm{sum}}$, so does every set (apply $h_i$), and running them
+one at a time they finish at $jB/\mathrm{OPT}_{\mathrm{sum}}$, $j=1,\dots,K$, which
+add up as stated; the inequality is $K+1<2K$.
+\end{proof}
+
+\setcounter{theorem}{60}\begin{theorem}[T61. Class-reduced LP for symmetric sets]\label{thm:multi-rlp}
+Let the sets be symmetric, and let $\mathrm{RLP}^K_H$ be $\mathrm{RLP}_H$
+(Definition~\ref{def:rlp}) with the routed trees on $R_1$ alone as columns and the
+link classes $\mathcal O_H$ of $H$ as rows: maximize $\sum_T\mu_T$ subject to
+$\sum_T\bar A_{o,T}\mu_T\le|o|C_o$ for every $o$. Its expansion
+$\Phi(\mu)=\sum_T\mu_T\frac1{|H|}\sum_{h\in H}\delta_{h(1,T)}$ puts trees on every
+set.
+(a) $\mathrm{OPT}(\mathrm{RLP}^K_H)=\mathrm{OPT}_{\mathrm{sum}}$. For feasible
+$\mu$, $\Phi(\mu)$ is a feasible packing with total $\sum_T\mu_T$, it loads every
+link $e$ by exactly $\sum_T\mu_T\bar A_{o(e),T}/|o(e)|$, and it gives every set
+exactly $\frac1K\sum_T\mu_T$. So an optimum of $\mathrm{RLP}^K_H$ gives every set
+$\mathrm{OPT}_{\min}$ and is optimal for every objective of
+Theorem~\ref{thm:multi-obj}(c).
+(b) Algorithm~1 of [DC] on $\mathrm{RLP}^K_H$ runs at most
+$m_H\lceil\epsilon^{-1}(1+\log_{1+\epsilon}m_H)\rceil$ iterations and returns
+$\hat\mu$ such that $\Phi(\hat\mu)$ is feasible and gives every set at least
+$(1-\epsilon)^2\mathrm{OPT}_{\min}$. Its oracle is DualColl's unchanged oracle
+with participating ranks $R_1$ and prices $y_e=\eta_{o(e)}$ on all links. So each
+iteration returns one representative tree on $R_1$, which stands for its
+symmetric trees on $R_1$ and on every other set; neither the number of rows nor
+the oracle grows with $K$.
+(c) The same holds for PS pairs.
+\end{theorem}
+\begin{proof}
+(a) For a column $x=(i,T)$ and $h\in H$,
+$\bar A_{o,hx}=\sum_{e\in o}A_{h^{-1}e,x}=\bar A_{o,x}$ because $h^{-1}$ permutes
+$o$, and $\Phi(\delta_{hx})=\Phi(\delta_x)$ because $h'\mapsto h'h$ permutes $H$.
+Summing the constraints of a feasible packing $\lambda$ over the links of each
+class gives $\sum_x\bar A_{o,x}\lambda_x\le|o|C_o$; moving every column $(i,T)$ to
+$h(i,T)=(1,hT)$ for some $h$ with $h\cdot i=1$ changes neither the coefficients
+nor the total, so $\mathrm{RLP}^K_H$ has a feasible point of value
+$\sum_i\lambda_i$, and $\mathrm{OPT}(\mathrm{RLP}^K_H)\ge\mathrm{OPT}_{\mathrm{sum}}$.
+Conversely, the proof of Lemma~\ref{lem:even} uses only
+$A_{e,hx}=A_{h^{-1}e,x}$, so $\Phi(\delta_{(1,T)})$ loads every $e\in o$ by
+$\bar A_{o,T}/|o|$, and $\Phi(\mu)$ is feasible with total $\sum_T\mu_T$ as in
+Theorem~\ref{thm:reduced}. In $\Phi(\delta_{(1,T)})$ set $i$ receives
+$|\{h:h\cdot1=i\}|/|H|=1/K$. The last sentence is Theorem~\ref{thm:multi-obj}.
+
+(b) $\mathrm{RLP}^K_H$ is a packing LP with $m_H$ rows. Regrouping as in
+Theorem~\ref{thm:reduced-oracle},
+$\sum_o\eta_o\bar A_{o,T}=\sum_ey_eA_{e,T}$, which [DC]'s oracle minimizes over the
+routed trees on $R_1$, so the argument of Theorem~\ref{thm:sym-gk} applies, and by
+(a) every set receives $\frac1K\sum_T\hat\mu_T\ge(1-\epsilon)^2\mathrm{OPT}_{\mathrm{sum}}/K$.
+
+(c) Lemma~\ref{lem:invariance} covers pairs, and the rest is unchanged.
+\end{proof}
+
+\setcounter{theorem}{61}\begin{theorem}[T62. LCD repacking for symmetric sets]\label{thm:multi-lcd}
+Let the sets be symmetric, let $T$ be a routed tree on $R_1$, and give its class
+the rate $\mu$, that is, take $\Phi(\mu\delta_T)$. For every set $i$ fix
+$h_i\in H$ with $h_i\cdot1=i$.
+(a) \emph{Equal parts.} Every set receives exactly $\mu/K$. The part on $R_1$ is
+$\frac\mu K\cdot\frac1{|H_1|}\sum_{g\in H_1}\delta_{gT}$, the single-set expansion
+of $T$ under $H_1$, with logical load $\frac\mu Ky^{T,1}$, where
+$y^{T,1}_\rho=\nu_{d(\rho)}(T)/|d(\rho)|$ over the classes $d\in\mathcal L_{H_1}$.
+The part on $R_i$ is the image of the part on $R_1$ under $h_i$.
+(b) Let $D^1_T$ be the least common denominator of the fractions $\nu_d(T)/|d|$,
+$d\in\mathcal L_{H_1}$ (the LCD number of Theorem~\ref{thm:lcd} for $T$ under
+$H_1$). The class of $(1,T)$ has an equal-rate cover by $l$ columns if and only
+if $l=Km$ with $D^1_T\mid m$; then every set has exactly $m$ of them. A cover by
+$KD^1_T$ trees: pack $D^1_T$ edge-disjoint spanning
+trees $T_1,\dots,T_{D^1_T}$ of the multigraph on $R_1$ with $D^1_Ty^{T,1}_\rho$
+copies of each $\rho$ (Theorem~\ref{thm:lcd}(b)), give set $i$ the trees
+$h_iT_1,\dots,h_iT_{D^1_T}$, and give all of them the rate $\mu/(KD^1_T)$. It has
+exactly the physical loads of $\Phi(\mu\delta_T)$, and $D^1_T$ divides
+$|H_1\cdot T|=|H\cdot(1,T)|/K$.
+(c) If $\mathrm{RLP}^K_H$ has an optimum on one representative $T^\star$, then
+instantiating these $KD^1_{T^\star}$ trees once each (a repeated tree as separate
+copies) gives, under tree-coupled
+max-min fairness, exactly $\mathrm{OPT}_{\mathrm{sum}}/(KD^1_{T^\star})$ per tree
+and exactly $\mathrm{OPT}_{\min}$ to every set.
+(d) Under PS the same holds for a pair $P$ on $R_1$, with the denominators
+$D^1_P\mid D^{\pm,1}_P$ of Proposition~\ref{prop:lcd-ps} under $H_1$: an equal-rate
+cover of the class of $(1,P)$ has the same number $m$ of pairs on every set, and
+$D^1_P\mid m$; $m=D^{\pm,1}_P$ always works, and so does $m=D^1_P$ when $y^P$ is
+direction-symmetric (symmetric pairs). In general the fewest $m$ is the least
+multiple of $D^1_P$ for which the load of the part on $R_1$ splits into $m$ pairs,
+which can exceed $D^1_P$ (Propositions~\ref{prop:pair-split}(b)
+and~\ref{prop:regular-gap}, on two copies of their networks joined by one link,
+one set on each copy).
+\end{theorem}
+\begin{proof}
+(a) $h(1,T)$ lies on set $h\cdot1$, and $\{h:h\cdot1=i\}=h_iH_1$ has
+$|H_1|=|H|/K$ elements. So the part of
+$\Phi(\mu\delta_T)=\frac\mu{|H|}\sum_h\delta_{h(1,T)}$ on set $i$ is
+$\frac\mu{|H|}\sum_{g\in H_1}\delta_{h_ig(1,T)}$: it has total $\mu/K$, it is the
+image under $h_i$ of the part on set $1$, and for $i=1$ it equals
+$\frac\mu K\cdot\frac1{|H_1|}\sum_{g\in H_1}\delta_{gT}$, whose logical load is
+$\frac\mu Ky^{T,1}$ by Lemma~\ref{lem:xload} for $H_1$ on $R_1$.
+
+(b) Give the $l$ columns of an equal-rate cover the rate $\mu/l$. Only the
+columns on set $i$ load the pairs $(i,\rho)$, so they alone reproduce the part on
+set $i$. Every tree on $R_i$ has $|R_i|-1=|R_1|-1$ logical links, and the part on
+set $i$ has total logical load $\frac\mu K(|R_1|-1)$ (by (a), as
+$\sum_\rho y^{T,1}_\rho=|R_1|-1$), so every set has $m=l/K$ columns. Those on
+$R_1$ satisfy $\frac\mu l\sum_j\mathbf 1_{T_j}=\frac\mu Ky^{T,1}$, that is,
+$\frac1m\sum_j\mathbf 1_{T_j}=y^{T,1}$: they form an equal-rate cover of the class
+of $T$ under $H_1$ by $m$ trees, so $D^1_T\mid m$ by Theorem~\ref{thm:lcd}(a). Conversely, by Theorem~\ref{thm:lcd}(b) the trees $T_j$
+use every edge of the multigraph once, so $\sum_j\mathbf 1_{T_j}=D^1_Ty^{T,1}$,
+and at rate $\mu/(KD^1_T)$ they reproduce the logical load of the part on $R_1$;
+by Lemma~\ref{lem:invariance} the trees $h_iT_j$ reproduce the part on set $i$.
+The physical load is the sum over all sets and routed logical links of rate times
+the route's use of the link, so it is the same as that of $\Phi(\mu\delta_T)$. For
+larger multiples of $D^1_T$ repeat the trees. Divisibility is
+Theorem~\ref{thm:lcd}(c) for $H_1$, and $|H\cdot(1,T)|=K|H_1\cdot T|$ by (a).
+
+(c) As in Theorem~\ref{thm:mmf-exact}: the equal allocation is feasible by (b),
+so by [DC]'s max-min lower bound lemma every tree gets at least
+$\mathrm{OPT}_{\mathrm{sum}}/(KD^1_{T^\star})$; the total of a feasible allocation
+is at most $\mathrm{OPT}_{\mathrm{sum}}$, so every tree gets exactly that, and the
+$D^1_{T^\star}$ trees of each set give it $\mathrm{OPT}_{\mathrm{sum}}/K=\mathrm{OPT}_{\min}$.
+
+(d) Parts (a) and (b) use only Lemma~\ref{lem:invariance}, which covers pairs,
+and Theorem~\ref{thm:lcd} for $H_1$ on $R_1$; replace the latter by
+Proposition~\ref{prop:lcd-ps} and Proposition~\ref{prop:pair-split}(b) for $H_1$
+on $R_1$, and map the pairs to the other sets by the $h_i$.
+\end{proof}
+
+\begin{remark}[What the repacking needs; an example]\label{rem:multi}
+LCD repacking for $K$ symmetric sets needs the counts $\nu_d(T)$ over the classes
+of logical links of $R_1$ under $H_1$ (these are the classes of the pairs
+$(1,\rho)$ under $H$), one packing of $D^1_T$ spanning trees on $R_1$, and one
+symmetry $h_i$ per set. The classes of logical links under all of $H$, ignoring the
+sets, can be coarser when the sets overlap: on a single switch with the $6$ cyclic
+windows $\{j,j+1,j+2,j+3\}$ of $6$ ranks under the dihedral group and
+$R_1=\{0,1,2,3\}$, the logical links $\{0,1\}$ and $\{1,2\}$ are symmetric, but
+$H_1=\{1,\ x\mapsto3-x\}$ keeps them apart; and
+coarser classes can overload links (Remark~\ref{rem:lcd-search}). Example: $S$ servers of $g$ GPUs, an NVLink
+switch in every server, one uplink of capacity $C_{\mathrm{up}}$ from every NVLink
+switch to a core switch, and the $g$ rails (GPU $j$ of every server) as the sets;
+$H$ rotates the GPU index and the servers, so $H_1$ rotates the servers. Every
+logical link of a rail crosses two uplinks in each direction, so
+$\mathrm{OPT}_{\mathrm{sum}}=SC_{\mathrm{up}}/(2(S-1))$ when the NVLink links are
+fast, and every rail gets $\mathrm{OPT}_{\mathrm{sum}}/g$. A star on one rail has
+$D^1_T=S/\gcd(S,2)$, so for even $S$ LCD uses $gS/2$ trees, $S/2$ per rail,
+instead of the $gS$ trees of the class. One rail alone can saturate every
+uplink, so a total-maximizing packing may give everything to one rail, and
+Theorem~\ref{thm:multi-obj}(d) applies: with $S=g=4$, running the rails one after
+another finishes them in $15B$ in total instead of $24B$, where $B$ is the data
+per rail and $C_{\mathrm{up}}=1$.
+\end{remark}
+
+\begin{remark}[Sets that are not all symmetric]
+If the sets fall into several classes, Theorem~\ref{thm:multi-obj} fails. On the
+path $a\text{--}b\text{--}c$ of three ranks with links of capacity $1$ and the sets
+$\{a,b\}$, $\{b,c\}$, $\{a,c\}$, the links $ab$ and $bc$ give
+$\lambda_{ab}+\lambda_{ac}\le1$ and $\lambda_{bc}+\lambda_{ac}\le1$, so the only
+packing that maximizes the total (value $2$) gives $\{a,c\}$ nothing, while the
+slowest set gets at most $\frac12$ (total $\frac32$). The reduction of
+Theorem~\ref{thm:multi-rlp} then needs one reference set per class of sets, and
+the total and the slowest set are different LPs; we have not worked this case out.
+\end{remark}
+
 \section{A faster oracle from class counts}\label{sec:fast-oracle}
 
 Under class-tied prices every rank pair has a minimum-cost route, and
@@ -844,9 +1591,12 @@ $O(m_Hn)$ pairs suffice, far below $L_x$. With weak symmetry, $\Theta(n^2)$
 can be unavoidable. The open middle case is rank-regular symmetry with
 many link classes, e.g.\ the complete graph with circulant capacities:
 there T30 gives $\lfloor n/2\rfloor\cdot n\approx n^2/2$ while T32 gives only
-$\lfloor n/2\rfloor$. Theorem~\ref{thm:circ-cover} below settles this test
-case: near-uniform circulant loads are covered by at most $7n-10$ pairs,
-so the answer there is $\Theta(n)$; the general rank-transitive case is P6.
+$\lfloor n/2\rfloor$. Theorems~\ref{thm:circ-cover}--\ref{thm:coset-lb}
+below settle this case: near-uniform circulant loads are covered by at most
+$7n-10$ pairs for every $n$; for prime $n$ every circulant load is covered
+by at most $2n-3$ pairs; for composite $n$ a tight cut between cosets forces
+at least $n^2/(2p)$ pairs ($p$ the smallest prime factor), $\Theta(n^2)$ for
+even $n$. So rank-regular symmetry alone does not give $o(n^2)$.
 \end{remark}
 
 \subsection*{Near-uniform circulant loads need only $O(n)$ pairs}
@@ -1048,7 +1798,8 @@ not a lower bound on the cover).
 $u\mapsto-u$; under rotations alone an $\mathrm{RLP}_H$ optimum could in
 principle have $x_{(u,v)}\ne x_{(v,u)}$ for $2(v-u)\not\equiv0$, and such
 loads, as well as circulant loads far from uniform, are not covered by
-Theorem~\ref{thm:circ-cover} (P6, updated).
+Theorem~\ref{thm:circ-cover}; for the latter see
+Theorems~\ref{thm:coprime-cover} and~\ref{thm:coset-lb}.
 (d) What the argument uses from symmetry is exactly that $x$ lies in the
 $\lfloor n/2\rfloor$-dimensional space spanned by chord-class indicators;
 the trees themselves break the symmetry. The same perturbation argument
@@ -1056,6 +1807,264 @@ works on any network and any $H$ as soon as one has $O(n)$ trees whose
 span contains all logical-link-class indicators and whose cone contains
 the uniform load in its relative interior; the construction of such
 trees is what is specific to circulants here.
+\end{remark}
+
+\subsection*{All circulant loads: prime versus composite $n$}
+
+Theorem~\ref{thm:circ-cover} covers circulant loads near the uniform one.
+On the whole circulant part of the tree cone the answer depends on the
+arithmetic of $n$. If $n$ is prime, every direction-symmetric circulant load
+is covered by at most $2n-3$ pairs, with no proximity condition
+(Theorem~\ref{thm:coprime-cover}). If $n$ is composite, a nearly tight cut
+between the cosets of a subgroup of $\mathbb Z_n$ forces many pairs
+(Lemma~\ref{lem:cut-count}), and for the capacities of
+Theorem~\ref{thm:coset-lb} that cut is tight at every optimum: every
+optimal packing, symmetric or not, then needs at least $n^2/(2p)$ pairs,
+$p$ the smallest prime factor of $n$, so $\Theta(n^2)$ for even $n$, and the
+bound persists at loads in the interior of the cone. This answers P6
+negatively in general.
+
+We keep the setting of the previous subsection: the complete graph on
+$R=\mathbb Z_n$ with direct links, chord classes $D_d$, and pairs $P(T)$.
+For a spanning tree $T$ let $\pi_d(T)=|T\cap D_d|$ (its \emph{profile}). A
+logical load $x$ is \emph{circulant} if it is constant on each set of arcs
+$\{(u,u+\delta):u\in\mathbb Z_n\}$ and \emph{direction-symmetric} if
+$x_{(u,v)}=x_{(v,u)}$; then $x=\sum_dc_d\mathbf 1_{D_d}$ in both
+directions with $c_d\ge0$, and its \emph{support} is $\{d:c_d>0\}$.
+
+\setcounter{theorem}{48}\begin{theorem}[T49. Circulant loads on coprime chord lengths: at most $n+2k-2$ pairs, $2n-3$ for prime $n$]\label{thm:coprime-cover}
+Let $n\ge3$ and let $x\ne0$ be a direction-symmetric circulant load whose
+support consists of $k$ chord lengths, all coprime to $n$. Then there are
+spanning trees $T_1,\dots,T_t$ with $t\le n+2k-2$, using only chord lengths
+of the support, and weights $w_i>0$ with
+$\sum_iw_i\mathbf 1_{P(T_i)}=x$. In particular, if $n$ is prime,
+\emph{every} direction-symmetric circulant load (every point of the
+circulant part of the tree cone, boundary included) is covered by at most
+$2n-3$ pairs. Consequently, for prime $n$, $H\supseteq\mathbb Z_n$ and any
+$H$-invariant capacities, the logical load of $\Phi(\mu)$ is covered by at
+most $2n-3$ pairs, which form an optimal packing
+(Theorem~\ref{thm:repack}), for every optimum $\mu$ of $\mathrm{RLP}_H$ if
+$H$ contains the reflection $u\mapsto-u$, and for a suitable optimum
+otherwise.
+\end{theorem}
+
+\begin{proof}
+List the support as $d_1,\dots,d_k$. Since $\gcd(d_j,n)=1$, each
+$D_{d_j}$ is a Hamiltonian cycle, so for every link $f$ of length
+$d(f)=d_j$ the graph $Q_f=D_{d(f)}-f$ is a Hamiltonian path, a spanning
+tree.
+
+\emph{Step 1: an identity.} For every spanning tree $S$ whose lengths are
+in the support,
+\begin{equation}\label{eq:path-identity}
+\mathbf 1_S+\sum_{f\in S}\mathbf 1_{Q_f}=\sum_{f\in S}\mathbf 1_{D_{d(f)}}=\sum_d\pi_d(S)\,\mathbf 1_{D_d},
+\end{equation}
+because $\mathbf 1_{Q_f}=\mathbf 1_{D_{d(f)}}-e_f$. If $S_1,\dots,S_q$ are
+such trees with weights $s_i\ge0$, $U=\bigcup_iS_i$ and
+$\sigma(f)=\sum_is_i\,[f\in S_i]$, then summing \eqref{eq:path-identity}
+with weights $s_i$ and collecting equal paths gives
+\begin{equation}\label{eq:chain-identity}
+\sum_is_i\mathbf 1_{S_i}+\sum_{f\in U}\sigma(f)\,\mathbf 1_{Q_f}=\sum_d\Bigl(\sum_is_i\,\pi_d(S_i)\Bigr)\mathbf 1_{D_d},
+\end{equation}
+a cover by at most $q+|U|$ trees. So it suffices to find trees whose
+weighted profiles add up to $(c_d)_d$ and which share most of their links.
+
+\emph{Step 2: profiles and swaps.} (i) Every vector $(k_d)$ of nonnegative
+integers on the support with sum $n-1$ is the profile of a spanning tree
+with lengths in the support: grow a tree from rank $0$, adding for each
+required length $d$ a link of $D_d$ that leaves the current vertex set $A$;
+one exists because $A$ is proper and nonempty and $D_d$ is connected.
+(ii) If $S$ is such a tree, $f\in S$ has length $d'$ and $d$ is in the
+support, then $S-f$ has two components and the connected graph $D_d$ has a
+link $e$ joining them, so $S-f+e$ is a spanning tree with profile
+$\pi(S)-\delta_{d'}+\delta_d$ that has exactly one link not in $S$.
+
+\emph{Step 3: rounding the profile.} Let $C=\sum_dc_d>0$, $N=n-1$,
+$y_j=Nc_{d_j}/C$ and $z_j=y_1+\dots+y_j$, so $z_0=0$ and $z_k=N$. For
+$t\in[0,1)$ let $k(t)_j=\lfloor z_j+t\rfloor-\lfloor z_{j-1}+t\rfloor$, a
+vector of nonnegative integers with sum $N$. Since
+$\int_0^1\lfloor z+t\rfloor\,dt=z$ for every real $z$,
+$\int_0^1k(t)\,dt=y$. On $[0,1)$ each $\lfloor z_j+t\rfloor$ with
+$1\le j\le k-1$ increases at most once (at $t=1-\{z_j\}$, if
+$z_j\notin\mathbb Z$) and $\lfloor z_0+t\rfloor$, $\lfloor z_k+t\rfloor$ are
+constant. So $k(t)$ takes values $k^{(1)},\dots,k^{(q)}$, $q\le k$, on
+consecutive intervals of lengths $\mu_1,\dots,\mu_q>0$, and
+$\sum_i\mu_ik^{(i)}=y$. Passing from $k^{(i)}$ to $k^{(i+1)}$ increases
+$\lfloor z_j+t\rfloor$ for $j$ in a set $J_i$, which adds
+$\sum_{j\in J_i}(\delta_j-\delta_{j+1})$ to the profile, and each $j$ lies
+in at most one $J_i$.
+
+\emph{Step 4: a chain of trees.} Take $S_1$ with profile $k^{(1)}$ by (i).
+Given $S_i$ with profile $k^{(i)}$, perform for $j\in J_i$, in decreasing
+order of $j$, a swap (ii) that removes a link of length $d_{j+1}$ and adds
+one of length $d_j$. When the move for $j$ is made, only the move for
+$j+1$ has changed the number of links of length $d_{j+1}$, so that number
+is $k^{(i)}_{j+1}+[j+1\in J_i]=k^{(i+1)}_{j+1}+1\ge1$ and the swap
+exists. The result $S_{i+1}$ has profile $k^{(i+1)}$. There are at most
+$k-1$ swaps in all, each adding one link, so $|U|\le(n-1)+(k-1)$.
+
+\emph{Step 5: weights.} With $s_i=(C/N)\mu_i>0$ we get
+$\sum_is_i\pi(S_i)=(C/N)\,y=(c_d)_d$, so by \eqref{eq:chain-identity} the
+trees $S_i$ (weights $s_i$) and $Q_f$, $f\in U$ (weights $\sigma(f)>0$)
+cover $\sum_dc_d\mathbf 1_{D_d}$. There are at most
+$q+|U|\le k+(n-1)+(k-1)=n+2k-2$ of them, all with lengths in the support,
+and since $\mathbf 1_{P(T)}$ is $\mathbf 1_T$ in both directions the pairs
+$P(\cdot)$ cover $x$.
+
+\emph{Prime $n$ and optima.} For prime $n$ every length is coprime to $n$
+and $k\le(n-1)/2$, so $t\le2n-3$; every nonnegative direction-symmetric
+circulant load is a nonnegative combination of the Hamiltonian cycles
+$D_d$, hence in the tree cone, and all of them are covered. For
+$H\supseteq\mathbb Z_n$ the logical load of $\Phi(\mu)$ is constant on
+classes of arcs (Lemma~\ref{lem:xload}), hence circulant. If $H$ contains
+$u\mapsto-u$, which maps the arc $(u,u+\delta)$ to $(-u,-u-\delta)$, an arc
+of offset $-\delta$, the load is also direction-symmetric. Otherwise
+reverse every pair: $(R_{\mathrm{in}},D_{\mathrm{out}})\mapsto
+(D_{\mathrm{out}}^{\mathrm{rev}},R_{\mathrm{in}}^{\mathrm{rev}})$ is again a
+pair with the same root. With direct links $A_{e,P^{\mathrm{rev}}}=A_{\bar e,P}$,
+reversal maps link classes to link classes ($h\bar e=\overline{he}$) and
+$C_{\bar e}=C_e$, so $\mu\mapsto\mu^{\mathrm{rev}}$ preserves feasibility
+for $\mathrm{RLP}_H$ and the value, commutes with $\Phi$, and reverses the
+logical load. For any optimum $\mu$, $(\mu+\mu^{\mathrm{rev}})/2$ is an
+optimum whose logical load $(x+x^{\mathrm{rev}})/2$ is direction-symmetric.
+\end{proof}
+
+\setcounter{theorem}{49}\begin{lemma}[T50. A nearly tight cut forces many pairs]\label{lem:cut-count}
+Any network, PS. Let $\sum_{i\in I}w_i\mathbf 1_{P_i}=x$ with all $w_i>0$
+be an exact cover of a logical load $x$ by pairs, and let $\mathcal P$ be a
+partition of the ranks into $r\ge2$ parts. Call an ordered rank pair
+\emph{crossing} if its two ranks lie in different parts. Let $X$ be the
+total load of $x$ on crossing pairs, $W=\sum_ax_a/(2(n-1))$ the value, and
+$s=X-2(r-1)W$ the \emph{slack} of $\mathcal P$. If $A$ crossing pairs each
+carry load at least $\epsilon_{\min}>0$, then $s\ge0$ and
+\[
+|I|\ \ge\ \frac{A-(2r-1)\,s/\epsilon_{\min}}{2(r-1)} .
+\]
+In particular, if $s=0$ then every $P_i$ contains exactly $2(r-1)$ crossing
+pairs (with multiplicity) and $|I|\ge A/(2(r-1))$. For SR trees the same
+holds with crossing links, $s=X-(r-1)W$ and
+$|I|\ge(A-r\,s/\epsilon_{\min})/(r-1)$.
+\end{lemma}
+
+\begin{proof}
+Every pair has $2(n-1)$ ordered rank pairs (with multiplicity), so
+$\sum_iw_i=W$. Let $a_i$ be the number of crossing pairs of $P_i$. Its
+in-arborescence connects all $r$ parts, so it contains at least $r-1$
+crossing pairs, and so does its out-arborescence; hence $a_i\ge2(r-1)$ and,
+as $\sum_iw_ia_i=X$, $s=\sum_iw_i(a_i-2(r-1))\ge0$. Let
+$I_0=\{i:a_i=2(r-1)\}$. For $i\notin I_0$ we have $a_i\ge2r-1$, hence
+$a_i\le(2r-1)(a_i-2(r-1))$ (the difference is $(2r-2)(a_i-2r+1)\ge0$), so
+the pairs outside $I_0$ carry crossing load
+$\sum_{i\notin I_0}w_ia_i\le(2r-1)s$. A crossing pair with load at least
+$\epsilon_{\min}$ that lies in no $P_i$ with $i\in I_0$ gets all its load
+from pairs outside $I_0$, so there are at most $(2r-1)s/\epsilon_{\min}$
+such crossing pairs. Each of the other at least
+$A-(2r-1)s/\epsilon_{\min}$ lies in some $P_i$ with $i\in I_0$, and each such
+$P_i$ contains at most $2(r-1)$ distinct crossing pairs. Hence
+$|I|\ge|I_0|\ge(A-(2r-1)s/\epsilon_{\min})/(2(r-1))$; if $s=0$ then
+$I_0=I$. For SR trees replace $2(r-1)$ by $r-1$ and use
+$a\le r(a-(r-1))$ for $a\ge r$.
+\end{proof}
+
+\setcounter{theorem}{50}\begin{theorem}[T51. A tight coset cut forces $n^2/(2p)$ pairs]\label{thm:coset-lb}
+Let $n$ be composite, $p$ its smallest prime factor and $0<\epsilon\le1/n$.
+Let the physical network be the complete graph on $R=\mathbb Z_n$ with
+direct links of capacity $1$ between ranks in the same coset of
+$p\mathbb Z_n$ and capacity $\epsilon$ between ranks in different cosets.
+The rotations $H=\mathbb Z_n$ (regular on the ranks, $m_H=n-1$) and the
+group $H'$ of all rank permutations that map cosets to cosets (transitive
+on the ranks, $m_{H'}=2$) are groups of automorphisms. Then:
+\begin{itemize}
+\item[(a)] $\mathrm{OPT}=\epsilon n^2/(2p)$, in the PS and in the SR model.
+\item[(b)] Every optimal packing has at least $n^2/(2p)$ pairs (trees). In
+particular, for every optimum $\mu$ of $\mathrm{RLP}_H$ or of
+$\mathrm{RLP}_{H'}$, every exact cover of the logical load of $\Phi(\mu)$
+(Theorem~\ref{thm:repack}) has at least $n^2/(2p)$ members: $n^2/4$ for even
+$n$, which is $\Theta(n^2)$ as $L_x\le n(n-1)$, and at least $n^{3/2}/2$
+for every composite $n$, as $p\le\sqrt n$.
+\item[(c)] The bound persists in the interior. Let $x^*$ be the
+direction-symmetric circulant load equal to $\epsilon n$ on arcs inside a
+coset and $\epsilon$ on arcs between cosets, and $\mathbf 1$ the all-ones
+load. For $0<\tau\le\epsilon/(4p)$ the load
+$c_\tau=(1-\tau)x^*+\tau\mathbf 1$ lies in the interior of the cone of pair
+loads (so in the relative interior of its circulant part), and every exact
+cover of $c_\tau$ by pairs has at least $n^2/(4p)$ members.
+\end{itemize}
+\end{theorem}
+
+\begin{proof}
+Let $\mathcal P$ be the partition into the $p$ cosets, each of size $n/p$.
+There are $A=n(n-n/p)=n^2(p-1)/p$ crossing arcs, i.e.\ $n^2(p-1)/(2p)$
+crossing links, and $n(n-p)/(2p)$ links inside cosets. Both groups preserve
+the links and the capacities. $H'$ is transitive on ordered pairs of
+distinct cosets and, within a coset, on ordered pairs of distinct ranks
+($n/p\ge2$), so it has one class of arcs inside cosets and one class of
+crossing arcs.
+
+(a) Upper bound: by the proof of Lemma~\ref{lem:cut-count} every pair has at
+least $2(p-1)$ crossing arcs, and the crossing arcs have total capacity
+$\epsilon A$, so $2(p-1)\sum_P\lambda_P\le\epsilon A$, i.e.
+$\sum_P\lambda_P\le\epsilon n^2/(2p)=:\kappa$; the same holds for SR trees
+with $p-1$ crossing links. Lower bound: let $T_0$ consist of a spanning tree
+inside each coset and $p-1$ crossing links joining the cosets, and give each
+of the trees $hT_0$, $h\in H'$, the rate $\kappa/|H'|$ (as the pair
+$P(hT_0)$ in PS). Since $H'$ is transitive on crossing links and on links
+inside cosets, the average of $\mathbf 1_{hT_0}$ over $h\in H'$ is $p-1$
+divided by the number of crossing links on every crossing link and $n-p$
+divided by the number of inside links on every inside link, i.e.\ $2p/n^2$
+and $2p/n$. So every crossing arc carries $\kappa\cdot2p/n^2=\epsilon$ and
+every inside arc $\kappa\cdot2p/n=\epsilon n\le1$: the packing is feasible,
+has value $\kappa$, and its logical load is $x^*$.
+
+(b) Let $\lambda$ be an optimal packing with logical load $x$. By (a),
+$W=\kappa$ and $X\le\epsilon A=2(p-1)\kappa$, while $s=X-2(p-1)W\ge0$; so
+$s=0$ and every crossing arc carries exactly $\epsilon$.
+Lemma~\ref{lem:cut-count} with $r=p$ and $\epsilon_{\min}=\epsilon$ gives at
+least $A/(2(p-1))=n^2/(2p)$ pairs, and in SR at least
+$(A/2)/(p-1)=n^2/(2p)$ trees. For every optimum $\mu$ of either reduced
+LP, $\Phi(\mu)$ is optimal (Theorem~\ref{thm:reduced}), and every exact
+cover of its logical load is an optimal packing
+(Theorem~\ref{thm:repack}).
+
+(c) $\mathbf 1$ is a positive multiple of the uniform vector, which lies in
+the interior of the cone of pair loads (proof of
+Theorem~\ref{thm:ps-lb}: $Q$ contains a neighbourhood of it in the
+hyperplane of coordinate sum $2(n-1)$), and $x^*$ lies in the cone by (a);
+hence $c_\tau$ lies in the interior for every $\tau\in(0,1]$, and it is
+circulant and direction-symmetric. $X$ and $W$ are linear in the load,
+$s(x^*)=0$ by (b), and $s(\mathbf 1)=A-2(p-1)\cdot\frac n2=(p-1)n(n-p)/p$;
+so $s(c_\tau)=\tau(p-1)n(n-p)/p$. Every crossing arc carries
+$(1-\tau)\epsilon+\tau\ge\epsilon$. Lemma~\ref{lem:cut-count} gives at least
+\[
+\frac{n^2(p-1)/p-(2p-1)\,\tau(p-1)n(n-p)/(p\epsilon)}{2(p-1)}
+=\frac{n^2}{2p}-\frac{(2p-1)\,\tau\,n(n-p)}{2p\,\epsilon}
+\ \ge\ \frac{n^2}{2p}-\frac{\tau n^2}{\epsilon}\ \ge\ \frac{n^2}{4p}
+\]
+pairs.
+\end{proof}
+
+\begin{remark}
+(a) \emph{Why primes.} The obstruction of Theorem~\ref{thm:coset-lb} is a
+partition into the cosets of a proper nontrivial subgroup of $\mathbb Z_n$,
+which exists exactly when $n$ is composite. For prime $n$ every chord graph
+is a Hamiltonian cycle and Theorem~\ref{thm:coprime-cover} applies to every
+circulant load; the proof never uses proximity to the uniform load.
+(b) \emph{What the obstruction needs.} Lemma~\ref{lem:cut-count} counts
+crossing logical links that carry load. Here every ordered rank pair has
+its own physical link, so a tight cut forces load on all $n^2(p-1)/p$
+crossing pairs. In switched networks crossing logical links share physical
+links, and with a regular rank symmetry and few link classes T30 still
+gives at most $m_Hn$ pairs. With $H'$ ($m_{H'}=2$, transitive but not
+regular), Theorem~\ref{thm:coset-lb} shows that the regularity assumption
+behind the $O(n)$ of T30 and T34(d) cannot be dropped.
+(c) \emph{What remains for composite $n$.} Known: $O(n)$ pairs near the
+uniform load (Theorem~\ref{thm:circ-cover}) and for loads supported on
+lengths coprime to $n$ (Theorem~\ref{thm:coprime-cover}); at least
+Lemma~\ref{lem:cut-count}'s bound near tight coset cuts. Whether nearly
+tight coset cuts are the only obstruction is P6 (revised). Direction-asymmetric
+circulant loads on a prime number of ranks under rotations alone are not
+covered by Theorem~\ref{thm:coprime-cover}, which handles a suitable optimum
+only.
 \end{remark}
 
 \section{Networks with $O(1)$ link classes}\label{sec:const}
@@ -1880,38 +2889,44 @@ logical load $x$ decomposes exactly into $O(m_H+|\{c:N_c>0\}|)$ trees,
 or does some symmetric topology force $\Omega(n)$ for every choice?
 \end{conjecture}
 
-\begin{conjecture}[P6, few trees for the logical load under rank-transitive symmetry]
+\begin{conjecture}[P6, which logical loads need few pairs under rank-transitive symmetry]
 PS model, $H$ transitive on the ranks, $m_H$ possibly large. Let $\mu$ be an
 optimum of $\mathrm{RLP}_H$ and $x$ the logical load of $\Phi(\mu)$
 (Lemma~\ref{lem:xload}): the rate on each ordered rank pair, constant
 on logical-link classes. By Theorem~\ref{thm:repack}, \emph{any} pairs $P_i$
 with weights $w_i\ge0$ and $\sum_i w_i\mathbf 1_{P_i}=x$ form an optimal
 packing with the same physical loads, whether or not the $P_i$ are symmetric
-under $H$ or under any other symmetry. Conjecture: $x$ always has such a
-decomposition with $O(n)$ pairs (or at least $o(n^2)$); a weaker version
-allows choosing the optimum $\mu$ (cf.\ P5).
+under $H$ or under any other symmetry.
+
+\emph{Original question, now answered.} Does $x$ always have such a
+decomposition with $O(n)$, or at least $o(n^2)$, pairs, for every optimum
+or for a suitable one? No: on the complete graph with a composite number
+$n$ of ranks, capacity $1$ inside the cosets of $p\mathbb Z_n$ and
+$\epsilon\le1/n$ between them, every optimal packing needs at least
+$n^2/(2p)$ pairs, $n^2/4$ for even $n$, both for $H$ the rotations
+(regular, $m_H=n-1$) and for $H$ the coset-preserving permutations
+($m_H=2$) (Theorem~\ref{thm:coset-lb}). The obstruction is a tight cut
+(Lemma~\ref{lem:cut-count}), not dimension: the argument of T32 gives at
+most $n-1$ here (Lemma~\ref{lem:dH}).
+
+\emph{Known positive cases.} At most $m_Hn$ pairs when $H$ is regular on the
+ranks (T30); at most $7n-10$ pairs for near-uniform circulant loads on the
+complete graph (Theorem~\ref{thm:circ-cover}); at most $2n-3$ pairs for every
+direction-symmetric circulant load on the complete graph with $n$ prime, and
+$n+2k-2$ for loads on $k$ chord lengths coprime to $n$
+(Theorem~\ref{thm:coprime-cover}).
+
+\emph{Still open.} (a) Complete graph, composite $n$: are nearly tight coset
+cuts the only obstruction? For instance, if for every proper nontrivial
+subgroup of $\mathbb Z_n$ the slack $s$ of its coset partition
+(Lemma~\ref{lem:cut-count}) is at least $\theta X$, is the load covered by
+$O_\theta(n)$ pairs? (b) Direction-asymmetric circulant loads on a prime
+number of ranks under rotations alone. (c) Networks with switches, where
+crossing logical links share physical links: when does a regular rank
+symmetry with many link classes still give $o(m_Hn)$ pairs?
 
 \emph{Not the question:} how many trees a \emph{symmetric} realization of
-$\mu$ needs. That number is at least $n/2$ (T20) and can be large, and T30's
-bound $m_H|H_R|$ concerns it; P6 asks about arbitrary, possibly asymmetric,
-decompositions of the logical load $x$, which can need far fewer trees
-(compare T21: $2$ trees versus $\ge n/2$ symmetric ones).
-
-Test case: complete graph with rotations and generic near-uniform circulant
-capacities. There $x=C$ is forced (proof of T32), and the bounds were
-$\lfloor n/2\rfloor$ (T31, T32) versus $\approx n^2/2$ (T30). This case is
-now settled by Theorem~\ref{thm:circ-cover}: every optimum's $x$ is covered
-by at most $7n-10$ pairs, so $\Theta(n)$ is the right order there, and by
-Lemma~\ref{lem:dH} the dimension argument of T32 can never give more than
-$n-1$ under rank-transitive symmetry of the complete graph. Still open:
-(a) circulant loads far from uniform (all of the circulant part of the
-spanning-tree cone), and direction-asymmetric loads $x_{(u,v)}\ne x_{(v,u)}$
-under rotations alone; (b) other rank-transitive $H$ on the complete graph,
-e.g.\ $H$ with $d_H\approx n-1$ link classes, where the method of
-Theorem~\ref{thm:circ-cover} needs $O(n)$ trees whose span contains all
-$d_H$ link-class indicators and whose cone has the uniform load in its
-relative interior; (c) general networks with switches, where $x$ is
-constant on logical-link classes but the trees are routed.
+$\mu$ needs (at least $n/2$ by T20; T30's bound $m_H|H_R|$ concerns it).
 \end{conjecture}
 
 \begin{conjecture}[P7, the best regular group]
@@ -1948,6 +2963,34 @@ is level-monotone (Theorem~\ref{thm:tiered-closed}(b)), and computing the load
 classes of Theorem~\ref{thm:rank-only} deterministically in $O(n(N+|E|))$.
 \end{conjecture}
 
+\begin{conjecture}[P10, equal-rate pair covers under commutative regular symmetry]
+Under packet spraying the necessary count $D_P$ of
+Proposition~\ref{prop:lcd-ps}(a) is not always enough, not even when $H$ acts
+regularly on the ranks (Propositions~\ref{prop:pair-split}(b)
+and~\ref{prop:regular-gap}). Is it enough when $H$ is commutative and acts
+regularly, as for rings and tori under rotations and translations? In the regular
+case every class of ordered rank pairs has $n$ members, so $D^\pm_P=n$ (the counts
+$\nu^{\mathrm{in}}_c(P)$ sum to $n-1$, which is prime to $n$) and $D_P$ is $n$ or
+$n/2$ (the numbers $s_c$ of arcs of $P$ in the classes $c$ sum to $2(n-1)$), the
+latter exactly when $n$ is even and every $s_c$ is even. The question is then
+whether the load $s_c/2$ on every ordered rank pair of class $c$ is the load of
+$n/2$ pairs. Another pair with the same class load does not help there, since it
+also has $D^\pm=n$, whereas for other groups Proposition~\ref{prop:lcd-ps}(b)
+applies to every pair $P'$ with $y^{P'}=y^P$. The obstruction of
+Proposition~\ref{prop:regular-gap} needs an involution and an element of odd order
+that generate a group of order divisible by $4$, which a commutative group never
+has. Also: for which other transitive groups is $D_P$ enough, and how fast can a
+class load be split? (For arbitrary loads the question is NP-hard,
+Proposition~\ref{prop:pair-split}(c).) Evidence in Appendix~\ref{app:evidence}:
+yes for every class load under $\mathbb Z_4$, $\mathbb Z_2^2$, $\mathbb Z_6$,
+$\mathbb Z_8$, $\mathbb Z_2\times\mathbb Z_4$, $\mathbb Z_2^3$ and for sampled ones
+under $\mathbb Z_{10}$, $\mathbb Z_{12}$, $\mathbb Z_2\times\mathbb Z_6$; up to
+order $8$ a cover is always formed by the $n/2$ translates of one pair by the
+elements of a subgroup of index $2$. Among other groups, yes under $S_3$, $D_4$,
+$Q_8$ (all class loads), under $D_5$, $D_6$ and the dicyclic group of order $12$
+(sampled), and for the transitive groups tested on $6$, $7$ and $8$ ranks.
+\end{conjecture}
+
 \appendix
 \section{Computational evidence (not proof)}\label{app:evidence}
 Exact LPs by column generation with [DC]'s MST pricing (scipy/HiGHS):
@@ -1980,11 +3023,120 @@ $\beta$ of the proof satisfies $M\beta=J$ to $10^{-15}$ with all entries
 positive, and the bound $\eta_n\ge\min\beta/\max\sum_d|\alpha_{d,\cdot}|$
 with least-norm $\alpha$ was $0.070, 0.048, 0.020, 0.022, 0.014, 0.012,
 0.0097, 0.0098, 0.0074, 0.0068, 0.0057$.
+\item Theorem~\ref{thm:coprime-cover}: the construction run in exact
+rational arithmetic for $n\in\{3,5,7,11,13,17,19,23\}$ (all chord lengths)
+and composite $n\in\{8,9,12,15,16,21,25,30,32\}$ (lengths coprime to $n$),
+40 random loads each with about a quarter of the lengths set to zero: every
+member is a spanning tree, the cover is exact, and the number of distinct
+trees never exceeded $n+2k-2$ (and reached it).
+\item Theorem~\ref{thm:coset-lb}: LP by column generation (SR) for
+$n\in\{4,6,8,9,10,12,15\}$ with $\epsilon=1/(2n)$: $\mathrm{OPT}$ equals
+$\epsilon n^2/(2p)$, every tree of the LP optimum has exactly $p-1$ crossing
+links, every crossing link is saturated, and the basic optimum used
+$4,9,16,21,28,43,61$ trees ($\ge n^2/(2p)$).
 \item P5: exact MILP over all $1296$ spanning trees on a single switch with
 $n=6$, $H=\mathbb Z_6$: the minimum number of trees whose weighted sum is
 rotation-invariant is exactly $3$ (vs.\ $6$ for the Hamiltonian-path
 representative, Proposition~\ref{prop:repack-lb}(c), and $2$ when matching
 physical loads only).
+\item {\sloppy Theorem~\ref{thm:lcd}, Propositions~\ref{prop:lcd-distinct}
+and~\ref{prop:lcd-ps}, Remark~\ref{rem:lcd-examples} and P10 (scripts
+\texttt{lcd\_repacking\_experiment.py}, \texttt{lcd\_ps\_experiment.py} and
+\texttt{lcd\_pair\_idp\_exhaustive.py} in \texttt{code/}; class loads in exact
+rational arithmetic, covers checked as integer identities). On
+$143$ cases (a single switch with $n=4,\dots,9$ under $S_n$, $D_n$ and $\mathbb Z_n$,
+with a Hamiltonian path, a star and the double star of Proposition~\ref{prop:star2};
+rings; tori $3\times3$ to $6\times6$ and hypercubes $d=3,4,5$ under the translations
+and the full group, with combs, snakes, binomial trees, Gray-code paths and random
+spanning trees; the $4$-ary fat-tree, leaf--spine $4\times4$ and tiered networks with
+digits $(2,3)$, $(3,2)$, $(2,2,2)$, $(4,2,4)$ under the digit shifts and the full
+wreath product; the coset network of Theorem~\ref{thm:coset-lb} with the tree $T_0$ of
+Remark~\ref{rem:lcd-examples}(iv), where $D_{T_0}=9,16,27,36$ under $H'$ for
+$n=6,8,9,12$) $D_T$ was computed, and in the $141$ with $D_T\le300$ matroid
+partition found $D_T$ edge-disjoint spanning trees of $M_T$, which covered $D_Ty^T$
+exactly, every time (the other two, random trees under the wreath product with
+digits $(4,2,4)$, have $D_T=384$, too many for the pure-Python packing). $D_T$ divided $|H\cdot T|$ in all
+$136$ cases where the class was enumerated (up to $181440$ trees) and was smaller in
+$62$ of them; the bound $1/\omega_T$ of Proposition~\ref{prop:lcd-distinct}(d)
+equalled $D_T$ in $51$ cases. An exact MILP over all spanning trees of the support
+($n\le7$, the $3\times3$ torus, the $3$-cube) found the least number of distinct trees
+with any rates in $47$ cases: it equalled $D_T$ in $36$ and was smaller in
+$11$ (e.g.\ $4$ vs.\ $5$ for $n=5$, $4$ vs.\ $6$ for the double star with $n=6$,
+$6$ vs.\ $9$ on the $3\times3$ torus under the translations). The proposed search
+over $l$ ($D_T=3,4,6$): only multiples of $D_T$ passed, the packing check never
+failed once the divisibility check passed, and a plain binary search on
+$[1,3D_T]$ returned $3D_T$. Distinct trees,
+plain packing vs.\ peeling: $5,7,9$ vs.\ $4,5,6$ under $S_5,S_7,S_9$; $9$ vs.\ $6$ for
+the comb on the $3\times3$ torus; $4,8,14$ vs.\ $4,8,13$ for chains with
+$p=(2,3),(2,3,5),(2,3,5,7)$ ($D_{T^\star}=6,30,210$). PS: for $216$ random pairs with
+the two arborescences on different trees ($n=4,\dots,8$,
+$H=\mathbb Z_n,D_n,S_n,\mathbb Z_2^d$), $D_P<D^\pm_P$ in $62$, and $D_Py^P$ always split into $D_P$ pairs (exact
+integer test of the split system). For the pair polytope
+$\Pi=\mathrm{conv}\{\mathbf 1_R+\mathbf 1_D\}$ (common root), every integer point
+of $l\Pi$ is a sum of $l$ pairs for $n=3$, $l\le4$, and $n=4$, $l\le3$
+(exhaustive; for $n=4$, $l=3$, $1\,277\,316$ integer points pass the cut tests, and
+the $134\,580$ that are not sums of $3$ pairs all lie outside $3\Pi$ by LP), and at
+all $7\,703$ integer points of $l\Pi$ visited by random walks ($n=5,6,7$,
+$l=2,3$).\par}
+\item {\sloppy Proposition~\ref{prop:pair-split} and P10 (script
+\texttt{lcd\_ps\_p10.py} in \texttt{code/}): for the pair of (b), all $96$ pairs
+inside the support of $y^P$ differ from $y^P$, and the exact split test finds covers
+by $l=2,4,6$ pairs and none by $l=1,3,5$. No example with fewer ranks has $D_P=1$:
+every integer point of $\Pi$ is one pair for $n\le5$ ($64\,635$ integer points pass
+the cut tests for $n=5$). For $n=6$ and $H$ generated by one involution $h$: if $h$
+fixes no rank, all $600$ invariant integer points of $\Pi$ are class loads with
+$D_P=1$ and $96$ of them are not one pair; if $h$ fixes $2$ or $4$ ranks, none of
+the $258$ resp.\ $13\,972$ fails. Regular groups: every class load with $D_P=n/2$
+splits into $n/2$ pairs under $\mathbb Z_4,\mathbb Z_2^2$ ($9$, $7$ class loads),
+$\mathbb Z_6,S_3$ ($115$, $105$) and
+$\mathbb Z_8,\mathbb Z_2\times\mathbb Z_4,\mathbb Z_2^3,D_4,Q_8$ ($1658$, $1554$,
+$1394$, $1510$, $1598$), each enumerated through all in- and out-arborescences, and
+at $500$, $100$, $100$ sampled class loads under $\mathbb Z_{10}$,
+$\mathbb Z_2\times\mathbb Z_6$, $\mathbb Z_{12}$. Transitive groups
+$S_3\times\mathbb Z_2$ and $A_4$ on $6$ ranks: all $5$ invariant integer points of
+$3\Pi$ split into $3$ pairs. The reduction in (c) agreed with brute force on $950$
+random loads ($n=3,4,5$).\par}
+\item {\sloppy Proposition~\ref{prop:regular-gap} and P10 (script
+\texttt{lcd\_ps\_p10b.py} in \texttt{code/}): for $A_4$ on $12$ ranks the pair of (a)
+rooted at the identity has $D_P=6$ and $D^\pm_P=12$; the $192$ in- and $192$
+out-arborescences with one arc of class $b$ in every rung but the root's give an
+exact cover by $l=12$ pairs and none by $l=6$ or $18$, and the general split test of
+Proposition~\ref{prop:pair-split} (all cut conditions, nothing else assumed) puts the
+load in $6\Pi$ but finds no $6$ pairs; for $S_4$ on $24$ ranks ($9216$ arborescences
+of each kind) there is a cover by $24$ pairs and none by $12$. The example was found by sampling class loads
+concentrated on $2$ or $3$ classes: $4$ of $120$ such loads under $A_4$ do not
+split into $6$ pairs, all of the type of Proposition~\ref{prop:regular-gap} ($6$
+on a class of order $2$ and $5$ on a class of order $3$), while all $150$ random
+class loads under $A_4$ split, as do $120$ concentrated and $150$ random ones under
+each of $D_5$, $D_6$ and the dicyclic group of order $12$, and $120$ concentrated
+ones under each of $\mathbb Z_{10}$, $\mathbb Z_{12}$, $\mathbb Z_2\times\mathbb Z_6$.
+Order $8$: every class load is covered by the $4$ translates $kQ$, $k\in K$, of one
+pair $Q$ rooted at the identity, for some subgroup $K$ of index $2$ (for
+$\mathbb Z_8$ by its only one; for $\mathbb Z_2\times\mathbb Z_4$, $\mathbb Z_2^3$,
+$D_4$ and $Q_8$ each single $K$ misses $40$ to $100$ class loads). Transitive groups
+that are not regular and have a class not closed under reversal (sampled pairs,
+exact split test of every class load whose $D_P$ is below every sampled $D^\pm$):
+$3$ groups on $6$ ranks and $5$ on $8$ ranks with $7$ to $41$ such loads each, no
+failure (the group of order $21$ found on $7$ ranks had none).\par}
+\item {\sloppy Theorems~\ref{thm:multi-obj}--\ref{thm:multi-lcd} (script
+\texttt{multi\_ar.py} in \texttt{code/}; PS, with the symmetric pairs $(T,T)$ of all
+spanning trees $T$ of every set as columns, an $H$-invariant family for which the
+proofs are the same; LPs with scipy/HiGHS, covers checked in exact rational
+arithmetic). On $7$ networks (rails of
+$4$ servers with $3$ and $4$ GPUs, one uplink of capacity $1$ per server and NVLink
+links of capacity $4$, under the rotations of the servers and of the GPU index, and
+with $3$ GPUs also under all permutations of both, $|H|=144$; the $4$-ary fat-tree
+with core links of capacity $\frac14$ and $1$, the sets being the hosts in the same
+position of every pod, under the digit shifts; a single switch with the overlapping
+cyclic windows of $4$ of $6$ and of $3$ of $7$ ranks under the dihedral group)
+$K\,\mathrm{OPT}_{\min}=\mathrm{OPT}_{\mathrm{sum}}=\mathrm{OPT}(\mathrm{RLP}^K_H)$,
+the expansion gave every set $\mathrm{OPT}_{\mathrm{sum}}/K$ with no link overloaded,
+and for every representative whose class alone is optimal ($16$ in each of the first
+six networks, $3$ in the last) the cover by $KD^1_T$ symmetric pairs of
+Theorem~\ref{thm:multi-lcd}(b),(d) reproduced the physical and the per-set logical
+loads exactly; $D^1_T\in\{1,2,4\}$, against class sizes $|H\cdot(1,T)|$ up to $36$. The
+solver's own total-maximizing optimum was unfair in $6$ of the $7$ networks, for
+example $(\frac23,0,0,0)$ on the rails with $4$ GPUs.\par}
 \item Proposition~\ref{prop:star2}: LP over $\{P,D\}$ equals OPT for
 $n=4,6,8,10$.
 \item Section~\ref{sec:find}: a pure-Python prototype
